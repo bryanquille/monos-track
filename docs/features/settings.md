@@ -5,6 +5,30 @@
 - Alcance: página de Settings + persistencia mínima necesaria
 - Relacionado: [Auditoría 2026-11-29](../audits/2026-11-29-app-review.md), [Backlog](../backlog.md)
 
+## 0. Estado de implementación
+
+- Fecha: 2026-11-29
+- Código: las cuatro secciones están implementadas (`ProfileSection`, `PreferencesSection`, `SecuritySection`, `DangerZoneSection`).
+- Refactors compartidos: `passwordSchema`, `PasswordStrength` y `useShowPassword` movidos a `src/shared/`; `queryClient` singleton con limpieza al cerrar sesión.
+- Migración: creada en `supabase/migrations/20261130041857_user_categories.sql`, pendiente de aplicar.
+- Edge Function: creada en `supabase/functions/delete-account/index.ts`, pendiente de desplegar.
+- Bloqueo de entorno: Supabase local no arranca porque no hay Docker/Podman; `.env` apunta al proyecto remoto.
+- Borrado de cuenta: sin feature flag; si la función no está desplegada, el cliente muestra un error controlado.
+- Tests: Vitest + React Testing Library quedan en backlog por decisión del usuario; verificación manual pendiente.
+
+### Pendiente para probar
+
+1. Aplicar la migración:
+   - Local: `pnpm run db:reset`
+   - Remoto: `pnpm run db:push` (requiere proyecto enlazado)
+2. Desplegar la Edge Function:
+   ```bash
+   supabase login
+   supabase functions deploy delete-account
+   ```
+3. Probar con un usuario de prueba: perfil, tema, auto-balance, categorías, contraseña y borrado.
+4. Verificar RLS con dos usuarios y que `anon` no puede leer `user_categories`.
+
 ## 1. Objetivo
 
 Construir una página de configuración con cuatro secciones:

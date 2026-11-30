@@ -1,139 +1,167 @@
-import { Edit, User } from "lucide-react";
-import { cn } from "../../../shared/utils/cn";
-import { useAuthStore } from "../../auth/store/authStore";
-import { useForm } from "react-hook-form";
-import type { ProfileFormData } from "../types/settingsTypes";
+import { zodResolver } from '@hookform/resolvers/zod'
+import { LoaderCircle, Mail, Save, UserCircle } from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import { sileo } from 'sileo'
+import { cn } from '../../../shared/utils/cn'
+import { useAuthStore } from '../../auth/store/authStore'
+import { useUpdateProfile } from '../hooks/useUpdateProfile'
+import { profileSchema } from '../schemas/settingsSchemas'
+import type { ProfileFormData } from '../types/settingsTypes'
+import { getErrorMessage } from '../utils/settingsErrors'
+import {
+  settingsErrorClassName,
+  settingsHelperClassName,
+  settingsInputClassName,
+  settingsLabelClassName,
+  settingsPrimaryButtonClassName,
+} from '../utils/settingsStyles'
+import SettingsCard from './SettingsCard'
 
 function ProfileSection() {
   const user = useAuthStore((state) => state.user)
-
-  const userFirstName = user?.user_metadata.first_name
-  const userLastName = user?.user_metadata.last_name
-  const userEmail = `${user?.email}`
+  const updateProfile = useUpdateProfile()
 
   const {
-    register
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
   } = useForm<ProfileFormData>({
+    resolver: zodResolver(profileSchema),
     defaultValues: {
-      first_name: userFirstName,
-      last_name: userLastName,
-      email: userEmail
-    }
+      first_name: user?.user_metadata.first_name ?? '',
+      last_name: user?.user_metadata.last_name ?? '',
+    },
   })
 
+  const onSubmit = async (data: ProfileFormData) => {
+    try {
+      const updatedUser = await updateProfile.mutateAsync(data)
+      reset({
+        first_name: updatedUser.user_metadata.first_name ?? '',
+        last_name: updatedUser.user_metadata.last_name ?? '',
+      })
+      sileo.success({
+        title: 'Perfil actualizado',
+        description: 'Tus datos se guardaron correctamente.',
+      })
+    } catch (error) {
+      sileo.error({
+        title: 'No se pudo actualizar el perfil',
+        description: getErrorMessage(error, 'Inténtalo de nuevo.'),
+      })
+    }
+  }
+
   return (
-    <section className={cn(
-      'w-[95%] max-w-7xl mx-auto p-4 overflow-hidden',
-      'flex flex-col justify-center gap-6',
-      'border border-neutral-light/50 rounded-xl',
-      'bg-neutral-light/50 dark:shadow-[unset]',
-      'dark:bg-tertiary-dark dark:text-neutral-dark'
-    )}>
-      <div className={cn('flex flex-row-reverse justify-end items-center gap-2')}>
-        <h2 className={cn('text-xl font-medium')}>Información personal</h2>
-        <User size={30} />
-      </div>
-      <div className={cn(
-        'w-full flex flex-col items-center gap-4',
-        'md:flex-row md:items-start md:gap-10',
-        'lg:justify-center',
-        'xl:items-center'
-      )}>
-        <div className={cn('relative z-10')}>
-          <div className={cn(
-            'w-36 h-36 flex justify-center items-center',
-            'rounded-full overflow-hidden bg-neutral-200',
-            'md:w-46 md:h-46',
-            'lg:w-50 lg:h-50',
-            'xl:w-60 xl:h-60'
-          )}>
-            <img
-              src="https://plus.unsplash.com/premium_vector-1728553012443-3cf619e7579d?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3DI"
-              alt="Avatar de usuario"
-              className={cn('w-4/5')}
-            />
-          </div>
-          <button
-            type="button"
-            className={cn(
-              'absolute top-4/5 left-3/4 cursor-pointer',
-              'p-1.5 rounded-lg bg-primary'
-            )}
-          >
-            <Edit className={cn('text-neutral-dark')} />
-          </button>
+    <SettingsCard
+      title="Información personal"
+      description="Actualiza tu nombre y apellido. El email de acceso no se puede cambiar aquí."
+      icon={UserCircle}
+    >
+      <div
+        className={cn(
+          'w-full flex flex-col items-center gap-6',
+          'md:flex-row md:items-start md:gap-10',
+        )}
+      >
+        <div
+          className={cn(
+            'w-32 h-32 shrink-0 flex justify-center items-center rounded-full',
+            'bg-white/60 text-primary dark:bg-primary-dark/40',
+            'md:w-40 md:h-40',
+          )}
+        >
+          <UserCircle size={96} strokeWidth={1.2} aria-hidden="true" />
         </div>
-        <form className={cn(
-          'w-full flex flex-col items-center gap-4',
-          'lg:w-1/2'
-        )}>
-          <div className={cn('w-full flex flex-col justify-center gap-1')}>
-            <label
-              htmlFor="first_name"
-              className={cn('text-secondary-light/60 dark:text-neutral-dark/60')}
-            >
-              Nombre
-            </label>
-            <input
-              type="text"
-              id="first_name"
-              className={cn(
-                'w-full px-5 py-3',
-                'border-2 border-secondary-light/70 rounded-md',
-                'dark:border-neutral-light/70 dark:text-neutral-dark'
+
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="w-full flex flex-col gap-4 lg:w-3/4"
+          noValidate
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="first_name" className={settingsLabelClassName}>
+                Nombre
+              </label>
+              <input
+                id="first_name"
+                type="text"
+                autoComplete="given-name"
+                aria-invalid={Boolean(errors.first_name)}
+                aria-describedby={errors.first_name ? 'first_name-error' : undefined}
+                className={settingsInputClassName}
+                {...register('first_name')}
+              />
+              {errors.first_name && (
+                <p id="first_name-error" role="alert" className={settingsErrorClassName}>
+                  {errors.first_name.message}
+                </p>
               )}
-              {...register('first_name')}
-            />
-          </div>
-          <div className={cn('w-full flex flex-col justify-center gap-1')}>
-            <label
-              htmlFor="last_name"
-              className={cn('text-secondary-light/60 dark:text-neutral-dark/60')}
-            >
-              Apellido
-            </label>
-            <input
-              type="text"
-              id="last_name"
-              className={cn(
-                'w-full px-5 py-3',
-                'border-2 border-secondary-light/70 rounded-md',
-                'dark:border-neutral-light/70 dark:text-neutral-dark'
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label htmlFor="last_name" className={settingsLabelClassName}>
+                Apellido
+              </label>
+              <input
+                id="last_name"
+                type="text"
+                autoComplete="family-name"
+                aria-invalid={Boolean(errors.last_name)}
+                aria-describedby={errors.last_name ? 'last_name-error' : undefined}
+                className={settingsInputClassName}
+                {...register('last_name')}
+              />
+              {errors.last_name && (
+                <p id="last_name-error" role="alert" className={settingsErrorClassName}>
+                  {errors.last_name.message}
+                </p>
               )}
-              {...register('last_name')}
-            />
+            </div>
           </div>
-          <div className={cn('w-full flex flex-col justify-center gap-1')}>
-            <label
-              htmlFor="email"
-              className={cn('text-secondary-light/60 dark:text-neutral-dark/60')}
-            >
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="email" className={settingsLabelClassName}>
               Correo electrónico
             </label>
-            <input
-              type="text"
-              id="email"
-              className={cn(
-                'w-full px-5 py-3',
-                'border-2 border-secondary-light/70 rounded-md',
-                'dark:border-neutral-light/70 dark:text-neutral-dark'
-              )}
-              {...register('email')}
-            />
+            <div className="relative">
+              <Mail
+                size={18}
+                aria-hidden="true"
+                className="absolute top-1/2 left-4 -translate-y-1/2 opacity-50"
+              />
+              <input
+                id="email"
+                type="email"
+                value={user?.email ?? ''}
+                readOnly
+                aria-readonly="true"
+                aria-describedby="email-help"
+                className={cn(settingsInputClassName, 'pl-11')}
+              />
+            </div>
+            <p id="email-help" className={settingsHelperClassName}>
+              El email se usa para iniciar sesión y no se puede cambiar aquí.
+            </p>
           </div>
+
           <button
             type="submit"
-            className={cn(
-              'cursor-pointer px-4 py-2.5 rounded-lg',
-              'bg-primary text-neutral-dark',
-              'md:ml-auto'
-            )}
+            disabled={updateProfile.isPending}
+            className={cn(settingsPrimaryButtonClassName, 'md:ml-auto')}
           >
-            Guardar cambios
+            {updateProfile.isPending ? (
+              <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <Save size={18} aria-hidden="true" />
+            )}
+            {updateProfile.isPending ? 'Guardando...' : 'Guardar cambios'}
           </button>
         </form>
       </div>
-    </section>
+    </SettingsCard>
   )
 }
 

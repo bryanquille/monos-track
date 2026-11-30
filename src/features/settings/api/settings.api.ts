@@ -1,15 +1,155 @@
-import { supabase } from "../../../shared/lib/supabase";
-import type { ProfileFormData } from "../types/settingsTypes";
+import type { User } from '@supabase/supabase-js'
+import { supabase } from '../../../shared/lib/supabase'
+import type {
+  CustomCategory,
+  NewCustomCategory,
+  ProfileFormData,
+  UserPreferences,
+} from '../types/settingsTypes'
 
-export const updateUserProfile = async ({ first_name, last_name, email }: ProfileFormData) => {
+export class CurrentPasswordError extends Error {
+  constructor() {
+    super('Contraseña actual incorrecta')
+    this.name = 'CurrentPasswordError'
+  }
+}
+
+const isFunctionsHttpError = (error: unknown): error is { context: Response } =>
+  typeof error === 'object' &&
+  error !== null &&
+  'context' in error &&
+  (error as { context?: unknown }).context instanceof Response
+
+export const updateProfile = async ({
+  first_name,
+  last_name,
+}: ProfileFormData): Promise<User> => {
+  const { data, error } = await supabase.auth.updateUser({
+    data: { first_name, last_name },
+  })
+
+  if (error) throw new Error('No se pudo actualizar el perfil.')
+  if (!data.user) throw new Error('No se pudo actualizar el perfil.')
+
+  return data.user
+}
+
+export const updatePreferences = async (
+  preferences: Partial<UserPreferences>,
+): Promise<User> => {
+  const { data: userData, error: userError } = await supabase.auth.getUser()
+
+  if (userError || !userData.user) {
+    throw new Error('No se pudo leer tu perfil.')
+  }
+
+  const currentPreferences = (userData.user.user_metadata?.preferences ?? {}) as Partial<UserPreferences>
+
   const { data, error } = await supabase.auth.updateUser({
     data: {
-      first_name,
-      last_name,
-      email
+      preferences: {
+        ...currentPreferences,
+        ...preferences,
+      },
     },
-  });
+  })
 
-  if (error) throw new Error(error.message);
-  return data.user;
+  if (error) throw new Error('No se pudieron guardar tus preferencias.')
+  if (!data.user) throw new Error('No se pudieron guardar tus preferencias.')
+
+  return data.user
+}
+
+export const listCustomCategories = async (userId: string): Promise<CustomCategory[]> => {
+  const { data, error } = await supabase
+    .from('user_categories')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: true })
+
+  if (error) throw new Error('No se pudieron cargar tus categorías.')
+
+  return (data ?? []) as CustomCategory[]
+}
+
+export const createCustomCategory = async (
+  input: NewCustomCategory,
+): Promise<CustomCategory> => {
+  const { data, error } = await supabase
+    .from('user_categories')
+    .insert(input)
+    .select()
+    .single()
+
+  if (error) {
+    if (error.code === '23505') {
+      throw new Error('Ya existe una categoría con ese nombre.')
+    }
+    throw new Error('No se pudo crear la categoría.')
+  }
+
+  return data as CustomCategory
+}
+
+export const changePassword = async ({
+  currentPassword,
+  newPassword,
+}: {
+  currentPassword: string
+  newPassword: string
+}): Promise<void> => {
+  const { data: userData, error: userError } = await supabase.auth.getUser()
+
+  if (userError || !userData.user?.email) {
+    throw new Error('No se pudo verificar tu sesión.')
+  }
+
+  const { error: reauthError } = await supabase.auth.signInWithPassword({
+    email: userData.user.email,
+    password: currentPassword,
+  })
+
+  if (reauthError) {
+    const isWrongPassword =
+      reauthError.status === 400 ||
+      /invalid login credentials/i.test(reauthError.message)
+
+    if (isWrongPassword) throw new CurrentPasswordError()
+
+    throw new Error('No se pudo verificar tu contraseña. Inténtalo de nuevo.')
+  }
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    password: newPassword,
+  })
+
+  if (updateError) throw new Error('No se pudo actualizar la contraseña.')
+
+  const { error: signOutError } = await supabase.auth.signOut({ scope: 'others' })
+
+  if (signOutError) {
+    throw new Error('La contraseña se actualizó, pero no se pudieron cerrar las otras sesiones.')
+  }
+}
+
+export const deleteAccount = async (confirmation: string): Promise<void> => {
+  const { error } = await supabase.functions.invoke('delete-account', {
+    body: { confirmation },
+  })
+
+  if (!error) return
+
+  if (isFunctionsHttpError(error)) {
+    if (error.context.status === 404) {
+      throw new Error('La eliminación de cuenta aún no está disponible. Inténtalo más tarde.')
+    }
+    if (error.context.status === 400) {
+      throw new Error('La frase de confirmación no es válida.')
+    }
+    if (error.context.status === 401) {
+      throw new Error('Tu sesión expiró. Inicia sesión de nuevo.')
+    }
+  }
+
+  throw new Error('No se pudo eliminar la cuenta. Inténtalo de nuevo.')
 }

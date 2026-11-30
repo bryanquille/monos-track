@@ -3,7 +3,7 @@ import { useForm, type SubmitHandler } from "react-hook-form"
 import { LoginSchema, type LoginData } from "../schemas/loginSchema"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { cn } from "../../../shared/utils/cn";
-import { useShowPassword } from "../hooks/useShowPassword";
+import { useShowPassword } from "../../../shared/hooks/useShowPassword";
 import Loader from "../../../shared/components/Loader";
 import { useLoginForm } from "../hooks/useLoginForm";
 

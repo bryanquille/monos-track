@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { type User } from '@supabase/supabase-js'
+import { queryClient } from '../../../shared/lib/queryClient'
 
 interface AuthState {
   user: User | null
@@ -16,7 +17,11 @@ export const useAuthStore = create<AuthState>((set) => ({
   setLoading: (isLoading) => set({ isLoading }),
   logout: async () => {
     const { supabase } = await import('../../../shared/lib/supabase')
-    await supabase.auth.signOut()
-    set({ user: null, isLoading: false })
+    try {
+      await supabase.auth.signOut()
+    } finally {
+      queryClient.clear()
+      set({ user: null, isLoading: false })
+    }
   }
 }))

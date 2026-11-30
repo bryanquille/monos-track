@@ -1,7 +1,5 @@
 import { z } from 'zod';
-
-// Regular expression for: 1 uppercase letter, 1 number and 1 special character
-const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+={}[\]:;"'<>,.?/\\|`~]).*$/;
+import { passwordSchema } from '../../../shared/schemas/passwordSchema';
 
 export const RegisterSchema = z.object({
   firstName: z
@@ -16,12 +14,7 @@ export const RegisterSchema = z.object({
     .string()
     .min(1, { message: "El correo es obligatorio" })
     .email({ message: "Formato de correo inválido" }),
-  password: z
-    .string()
-    .min(8, { message: "La contraseña debe tener al menos 8 caracteres" })
-    .regex(passwordRegex, {
-      message: "La contraseña debe incluir al menos una mayúscula, un número y un carácter especial",
-    }),
+  password: passwordSchema,
   confirmPassword: z
     .string()
     .min(1, { message: "Debes confirmar tu contraseña" }),

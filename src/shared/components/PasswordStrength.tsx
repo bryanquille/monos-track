@@ -1,18 +1,19 @@
-import { useWatch, type Control } from "react-hook-form";
-import type { RegisterData } from "../schemas/registerSchema";
-import { cn } from "../../../shared/utils/cn";
+import { useWatch, type Control, type FieldValues, type Path } from "react-hook-form";
+import { cn } from "../utils/cn";
 import { Check, X } from "lucide-react";
+import {
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_NUMBER_REGEX,
+  PASSWORD_REQUIREMENTS,
+  PASSWORD_SPECIAL_CHAR_REGEX,
+  PASSWORD_UPPERCASE_REGEX,
+} from "../schemas/passwordSchema";
 
-interface PasswordStrengthProps {
-  control: Control<RegisterData>
+interface PasswordStrengthProps<T extends FieldValues> {
+  control: Control<T>
+  name?: Path<T>
+  className?: string
 }
-
-const PASSWORD_REQUIREMENTS = [
-  { label: 'Mínimo 8 caracteres', test: (pwd: string) => pwd.length >= 8 },
-  { label: 'Al menos una mayúscula (A-Z)', test: (pwd: string) => /[A-Z]/.test(pwd) },
-  { label: 'Al menos un número (0-9)', test: (pwd: string) => /\d/.test(pwd) },
-  { label: 'Al menos un carácter especial (@$!%*?&)', test: (pwd: string) => /[@$!%*?&]/.test(pwd) },
-];
 
 const passwordStates = [
   { score: 1, label: 'Muy Débil 😡', color: 'bg-red-500' },
@@ -21,12 +22,13 @@ const passwordStates = [
   { score: 4, label: 'Fuerte 💪', color: 'bg-emerald-500' },
 ]
 
-function PasswordStrength({ control }: PasswordStrengthProps) {
-  const retrievedPassword = useWatch({
+function PasswordStrength<T extends FieldValues>({ control, name, className }: PasswordStrengthProps<T>) {
+  const watchedPassword = useWatch({
     control,
-    name: 'password',
-    defaultValue: '',
+    name: (name ?? 'password') as Path<T>,
   })
+
+  const retrievedPassword = typeof watchedPassword === 'string' ? watchedPassword : ''
 
   const passwordChecks = PASSWORD_REQUIREMENTS.map((req) => ({
     ...req,
@@ -37,10 +39,10 @@ function PasswordStrength({ control }: PasswordStrengthProps) {
     if (!pass) return { score: 0, label: 'Vacía', color: 'bg-zinc-300 dark:bg-zinc-700' }
 
     let score = 0
-    if (pass.length >= 8) score++
-    if (/[A-Z]/.test(pass)) score++
-    if (/[0-9]/.test(pass)) score++
-    if (/[@$!%*?&]/.test(pass)) score++
+    if (pass.length >= PASSWORD_MIN_LENGTH) score++
+    if (PASSWORD_UPPERCASE_REGEX.test(pass)) score++
+    if (PASSWORD_NUMBER_REGEX.test(pass)) score++
+    if (PASSWORD_SPECIAL_CHAR_REGEX.test(pass)) score++
 
     return passwordStates[score - 1] || passwordStates[0]
   }
@@ -48,7 +50,7 @@ function PasswordStrength({ control }: PasswordStrengthProps) {
   const { score, label, color } = calculateStrength(retrievedPassword)
 
   return (
-    <article className={cn('absolute bottom-full p-3 rounded-xl shadow-xs shadow-secondary-light bg-neutral-dark')}>
+    <article className={cn('absolute bottom-full p-3 rounded-xl shadow-xs shadow-secondary-light bg-neutral-dark', className)}>
       <h3 className={cn('mb-2 text-xs font-semibold')}>Requisitos y seguridad de la contraseña:</h3>
       <ul className={cn('flex flex-col justify-center gap-1')}>
         {passwordChecks.map((req, index) => (
@@ -56,7 +58,7 @@ function PasswordStrength({ control }: PasswordStrengthProps) {
             key={index}
             className={cn(
               'flex items-start gap-1 text-xs',
-              req.met ? 'text-green-600' : 'text-gray-text',
+              req.met ? 'text-green-600' : 'text-secondary-light/60 dark:text-neutral-dark/60',
             )}
           >
             {req.met ? (
