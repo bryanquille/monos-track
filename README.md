@@ -59,6 +59,13 @@ Monos Track is a personal finance tracking app built with React, TypeScript, Vit
 - `src/shared/` — reusable UI, stores, utilities, and Supabase client configuration
 - `src/routes/` — route tree and protected route guards
 
+## Documentation
+
+- [Documentation index](docs/README.md) — audits, backlog, and feature specs
+- [App review 2026-11-29](docs/audits/2026-11-29-app-review.md) — full application audit
+- [Backlog](docs/backlog.md) — pending work and priorities
+- [Settings feature](docs/features/settings.md) — settings spec
+
 ## Environment variables
 
 Create a `.env` file in the project root with the following values:
@@ -186,6 +193,13 @@ Monos Track es una aplicación para controlar finanzas personales construida con
 - `src/features/settings/` — pantalla de configuración y UI para perfil
 - `src/shared/` — UI reutilizable, stores, utilidades y configuración del cliente de Supabase
 - `src/routes/` — árbol de rutas y guardas de rutas protegidas
+
+## Documentación
+
+- [Índice de documentación](docs/README.md) — auditorías, backlog y specs de features
+- [Auditoría 2026-11-29](docs/audits/2026-11-29-app-review.md) — revisión completa de la aplicación
+- [Backlog](docs/backlog.md) — trabajo pendiente y prioridades
+- [Feature Settings](docs/features/settings.md) — spec de configuración
 
 ## Variables de entorno
 
