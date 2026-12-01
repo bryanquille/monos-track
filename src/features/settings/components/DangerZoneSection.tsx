@@ -1,5 +1,6 @@
-import { TriangleAlert, Trash2 } from 'lucide-react'
+import { Trash2, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
+import { Button } from '../../../shared/components/ui'
 import { useAuthStore } from '../../auth/store/authStore'
 import DeleteAccountModal from './DeleteAccountModal'
 import SettingsCard from './SettingsCard'
@@ -19,19 +20,19 @@ function DangerZoneSection() {
         tone="danger"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-2xl text-sm opacity-80">
+          <p className="max-w-2xl text-sm text-gray-text dark:text-neutral-light/80">
             Eliminar tu cuenta borrará todos tus movimientos, recibos, categorías
             y preferencias. No podrás recuperar esta información.
           </p>
-          <button
-            type="button"
+          <Button
+            variant="danger"
             onClick={() => setIsModalOpen(true)}
             disabled={!canDeleteAccount}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-red-600/50"
+            leftIcon={<Trash2 size={18} aria-hidden="true" />}
+            className="w-full sm:w-auto"
           >
-            <Trash2 size={18} aria-hidden="true" />
             Eliminar cuenta
-          </button>
+          </Button>
         </div>
       </SettingsCard>
 

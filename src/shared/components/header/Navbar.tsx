@@ -1,19 +1,21 @@
+import { Link, useNavigate } from "@tanstack/react-router"
+import { LogOut } from "lucide-react"
+import type { CSSProperties } from "react"
 import { cn } from "../../utils/cn"
 import { useHambMenu } from "../../stores/hambMenuStore"
 import LoginButton from "../../../features/auth/components/LoginButton"
 import RegisterButton from "../../../features/auth/components/RegisterButton"
-import { useAuthStore } from "../../../features/auth/store/authStore";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
-import DarkThemeButton from "../../../shared/components/DarkThemeButton";
+import { useAuthStore } from "../../../features/auth/store/authStore"
+import DarkThemeButton from "../DarkThemeButton"
 
 interface NavbarProps {
   headerHeight: number
-  headerWidth: number
-  headerLeftPosition: number
 }
 
-function Navbar({ headerHeight, headerWidth, headerLeftPosition }: NavbarProps) {
+const navLinkClasses =
+  "rounded-md text-sm font-medium text-gray-text transition-colors hover:text-secondary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 dark:text-neutral-light/80 dark:hover:text-neutral-dark"
+
+function Navbar({ headerHeight }: NavbarProps) {
   const isHambMenuOpen = useHambMenu((state) => state.isHambMenuOpen)
   const closeHambMenu = useHambMenu((state) => state.closeHambMenu)
   const user = useAuthStore((state) => state.user)
@@ -28,26 +30,33 @@ function Navbar({ headerHeight, headerWidth, headerLeftPosition }: NavbarProps) 
 
   return (
     <nav
-      style={{
-        '--header-offset-top': `${headerHeight + 28}px`,
-        '--header-offset-left': `${headerWidth + headerLeftPosition}px`
-      } as React.CSSProperties}
+      id="main-navigation"
+      aria-label="Navegación principal"
+      style={{ top: `${headerHeight + 24}px` } as CSSProperties}
       className={cn(
-        "fixed top-(--header-offset-top) left-(--header-offset-left) w-3/5 p-4 flex flex-col justify-center items-center gap-3 rounded-xl bg-white transform transition-transform duration-300 md:relative md:inset-0 md:w-[unset] md:ml-auto md:p-0 md:translate-0 md:bg-[unset] lg:gap-8 dark:bg-tertiary-dark dark:text-neutral-dark md:dark:bg-[unset]",
-        {
-          "-translate-x-full": isHambMenuOpen,
-          "translate-x-[300%]": isHambMenuOpen === false,
-        }
+        'fixed right-3 left-3 z-50 flex flex-col gap-4 rounded-xl border border-neutral-light/60 bg-white p-4 shadow-lg transition-all duration-200',
+        'dark:border-white/10 dark:bg-tertiary-dark',
+        'md:static md:inset-auto md:z-auto md:ml-auto md:w-auto md:translate-x-0 md:border-0 md:bg-transparent md:p-0 md:opacity-100 md:shadow-none md:visible dark:md:bg-transparent',
+        isHambMenuOpen
+          ? 'visible translate-x-0 opacity-100'
+          : 'invisible translate-x-[110%] opacity-0 md:visible md:translate-x-0 md:opacity-100',
       )}
     >
       {user ? (
         <>
-          <DarkThemeButton className={cn('ml-auto md:hidden')} />
-          <ul className={cn('w-full h-full flex flex-col justify-center items-end gap-3 text-right md:flex-row lg:gap-6')}>
+          <div className="flex items-center justify-between md:hidden">
+            <span className="text-xs font-medium tracking-wide text-gray-text uppercase dark:text-neutral-light/70">
+              Menú
+            </span>
+            <DarkThemeButton />
+          </div>
+          <ul className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2">
             <li>
               <Link
                 to="/dashboard"
                 onClick={closeHambMenu}
+                className={cn(navLinkClasses, 'block px-2 py-2 md:py-1.5')}
+                activeProps={{ className: 'text-primary dark:text-primary' }}
               >
                 Panel principal
               </Link>
@@ -56,14 +65,18 @@ function Navbar({ headerHeight, headerWidth, headerLeftPosition }: NavbarProps) 
               <Link
                 to="/dashboard/movements"
                 onClick={closeHambMenu}
+                className={cn(navLinkClasses, 'block px-2 py-2 md:py-1.5')}
+                activeProps={{ className: 'text-primary dark:text-primary' }}
               >
-                Registrar Movimientos
+                Movimientos
               </Link>
             </li>
             <li>
               <Link
                 to="/dashboard/settings"
                 onClick={closeHambMenu}
+                className={cn(navLinkClasses, 'block px-2 py-2 md:py-1.5')}
+                activeProps={{ className: 'text-primary dark:text-primary' }}
               >
                 Perfil
               </Link>
@@ -72,23 +85,24 @@ function Navbar({ headerHeight, headerWidth, headerLeftPosition }: NavbarProps) 
           <button
             type="button"
             onClick={handleLogout}
-            className={cn('w-full cursor-pointer flex justify-end items-center gap-1 md:hidden')}
+            className="flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-gray-text transition-colors hover:text-secondary-light focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none md:hidden dark:text-neutral-light/80 dark:hover:text-neutral-dark"
           >
-            <span>Cerrar sesión</span> <LogOut />
+            <LogOut size={17} aria-hidden="true" />
+            Cerrar sesión
           </button>
         </>
       ) : (
-        <ul className={cn('w-full h-full flex flex-col justify-center items-center gap-4 md:flex-row md:gap-6')}>
+        <ul className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
           <li>
             <LoginButton
               handleClick={closeHambMenu}
-              className={cn('border-b-4 border-b-transparent [&.active]:font-semibold hover:border-b-primary transition-colors duration-200')}
+              className={cn(navLinkClasses, 'block px-2 py-2 md:py-1.5')}
             />
           </li>
           <li>
             <RegisterButton
               handleClick={closeHambMenu}
-              className="cursor-pointer px-4 py-2.5 rounded-md bg-primary text-neutral-dark hover:bg-primary/80 transition-all duration-200"
+              className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-offset-primary-dark"
             />
           </li>
         </ul>

@@ -1,37 +1,31 @@
-import { useEffect, useState } from "react";
-import { cn } from "../../../shared/utils/cn";
-import UserName from "../../../shared/components/UserName";
-import { MONTH_NAMES } from "../../../shared/constants/constants";
+import { Link } from "@tanstack/react-router"
+import { Plus } from "lucide-react"
+import UserName from "../../../shared/components/UserName"
+import { PageHeader } from "../../../shared/components/ui"
+import { formatMonthYear } from "../../../shared/utils/date"
 
 function DashboardHeader() {
-  const [currentDate, setCurrentDate] = useState<string>('')
-  useEffect(() => {
-    const getDate = () => {
-      const todayDate = new Date()
-      const year = todayDate.getFullYear()
-      const month = todayDate.getMonth()
-      setCurrentDate(`${MONTH_NAMES[month]}, ${year}`)
-    }
-    getDate()
-  }, [])
-
   return (
-    <header className={cn('p-4 flex flex-col justify-center gap-8 bg-neutral-light/50 dark:bg-secondary-light md:p-8')}>
+    <header className="flex flex-col gap-6 p-5 md:p-8">
       <UserName />
-      <div className={cn('flex flex-col justify-evenly items-start md:flex-row')}>
-        <div>
-          <h1 className={cn('font-semibold text-xl')}>Panel principal</h1>
-          <p className={cn('opacity-60')}>Resumen de Finanzas</p>
-        </div>
-        {currentDate &&
-          (<time
-            className={cn('opacity-60')}
-            dateTime={String(currentDate)}
-          >
-            {String(currentDate)}
-          </time>)
+      <PageHeader
+        title="Panel principal"
+        description="Revisa tus ingresos, gastos y balance del periodo seleccionado."
+        actions={
+          <>
+            <time className="text-sm text-gray-text dark:text-neutral-light/80">
+              {formatMonthYear()}
+            </time>
+            <Link
+              to="/dashboard/movements"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-white transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-offset-primary-dark"
+            >
+              <Plus size={16} aria-hidden="true" />
+              Registrar movimiento
+            </Link>
+          </>
         }
-      </div>
+      />
     </header>
   )
 }

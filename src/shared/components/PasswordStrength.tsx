@@ -1,13 +1,13 @@
-import { useWatch, type Control, type FieldValues, type Path } from "react-hook-form";
-import { cn } from "../utils/cn";
-import { Check, X } from "lucide-react";
+import { Check, X } from "lucide-react"
+import { useWatch, type Control, type FieldValues, type Path } from "react-hook-form"
+import { cn } from "../utils/cn"
 import {
   PASSWORD_MIN_LENGTH,
   PASSWORD_NUMBER_REGEX,
   PASSWORD_REQUIREMENTS,
   PASSWORD_SPECIAL_CHAR_REGEX,
   PASSWORD_UPPERCASE_REGEX,
-} from "../schemas/passwordSchema";
+} from "../schemas/passwordSchema"
 
 interface PasswordStrengthProps<T extends FieldValues> {
   control: Control<T>
@@ -16,13 +16,17 @@ interface PasswordStrengthProps<T extends FieldValues> {
 }
 
 const passwordStates = [
-  { score: 1, label: 'Muy Débil 😡', color: 'bg-red-500' },
-  { score: 2, label: 'Débil 😟', color: 'bg-orange-500' },
-  { score: 3, label: 'Moderada 😐', color: 'bg-yellow-500' },
-  { score: 4, label: 'Fuerte 💪', color: 'bg-emerald-500' },
+  { score: 1, label: 'Muy débil', color: 'bg-red-500' },
+  { score: 2, label: 'Débil', color: 'bg-orange-500' },
+  { score: 3, label: 'Moderada', color: 'bg-yellow-500' },
+  { score: 4, label: 'Fuerte', color: 'bg-emerald-500' },
 ]
 
-function PasswordStrength<T extends FieldValues>({ control, name, className }: PasswordStrengthProps<T>) {
+function PasswordStrength<T extends FieldValues>({
+  control,
+  name,
+  className,
+}: PasswordStrengthProps<T>) {
   const watchedPassword = useWatch({
     control,
     name: (name ?? 'password') as Path<T>,
@@ -32,11 +36,11 @@ function PasswordStrength<T extends FieldValues>({ control, name, className }: P
 
   const passwordChecks = PASSWORD_REQUIREMENTS.map((req) => ({
     ...req,
-    met: req.test(retrievedPassword)
+    met: req.test(retrievedPassword),
   }))
 
   const calculateStrength = (pass: string) => {
-    if (!pass) return { score: 0, label: 'Vacía', color: 'bg-zinc-300 dark:bg-zinc-700' }
+    if (!pass) return { score: 0, label: 'Vacía', color: 'bg-neutral-light/60 dark:bg-white/10' }
 
     let score = 0
     if (pass.length >= PASSWORD_MIN_LENGTH) score++
@@ -50,37 +54,60 @@ function PasswordStrength<T extends FieldValues>({ control, name, className }: P
   const { score, label, color } = calculateStrength(retrievedPassword)
 
   return (
-    <article className={cn('absolute bottom-full p-3 rounded-xl shadow-xs shadow-secondary-light bg-neutral-dark', className)}>
-      <h3 className={cn('mb-2 text-xs font-semibold')}>Requisitos y seguridad de la contraseña:</h3>
-      <ul className={cn('flex flex-col justify-center gap-1')}>
-        {passwordChecks.map((req, index) => (
+    <article
+      className={cn(
+        'rounded-lg border border-neutral-light/60 bg-white p-3 dark:border-white/10 dark:bg-tertiary-dark',
+        className,
+      )}
+    >
+      <h3 className="mb-2 text-xs font-semibold text-secondary-light dark:text-neutral-dark">
+        Seguridad de la contraseña
+      </h3>
+      <ul className="flex flex-col gap-1">
+        {passwordChecks.map((req) => (
           <li
-            key={index}
+            key={req.label}
             className={cn(
-              'flex items-start gap-1 text-xs',
-              req.met ? 'text-green-600' : 'text-secondary-light/60 dark:text-neutral-dark/60',
+              'flex items-start gap-1.5 text-xs',
+              req.met
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-gray-text dark:text-neutral-light/80',
             )}
           >
             {req.met ? (
-              <Check size={14} className={cn('shrink-0')} />
+              <Check size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
             ) : (
-              <X size={14} className={cn('shrink-0')} />
+              <X size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
             )}
             <span>{req.label}</span>
           </li>
         ))}
       </ul>
-      <div className="flex flex-col gap-1 mt-2 col-span-2">
-        <div className="flex justify-between text-xs font-medium">
-          <span>{label}</span>
+      <div className="mt-3 flex flex-col gap-1.5">
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-gray-text dark:text-neutral-light/80">Nivel</span>
+          <span
+            aria-live="polite"
+            className="font-medium text-secondary-light dark:text-neutral-dark"
+          >
+            {label}
+          </span>
         </div>
-        {/* Contenedor de las barras */}
-        <div className="flex gap-1 h-2 w-full mt-1">
-          {[...Array(4)].map((_, index) => (
+        <div
+          role="progressbar"
+          aria-valuenow={score}
+          aria-valuemin={0}
+          aria-valuemax={4}
+          aria-label="Seguridad de la contraseña"
+          className="flex h-1.5 w-full gap-1"
+        >
+          {[1, 2, 3, 4].map((index) => (
             <div
               key={index}
-              className={`h-full flex-1 rounded-full transition-all duration-300 ${index < score ? color : 'bg-zinc-300 dark:bg-zinc-800'
-                }`}
+              className={cn(
+                'h-full flex-1 rounded-full transition-colors',
+                index <= score ? color : 'bg-neutral-light/60 dark:bg-white/10',
+              )}
             />
           ))}
         </div>

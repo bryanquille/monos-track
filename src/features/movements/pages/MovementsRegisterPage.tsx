@@ -1,17 +1,23 @@
-import { RefreshCcw, ShieldCheck } from "lucide-react"
-import { cn } from "../../../shared/utils/cn"
-import { useState } from "react"
-import MovementsRegisterForm from "../components/MovementsRegisterForm"
-import UserName from "../../../shared/components/UserName"
-import { MovementList } from "../components/MovementsList"
 import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
+import { useAuthStore } from "../../auth/store/authStore"
+import {
+  ErrorState,
+  PageHeader,
+  Skeleton,
+} from "../../../shared/components/ui"
+import UserName from "../../../shared/components/UserName"
+import { useCustomCategories } from "../../../shared/hooks/useCustomCategories"
 import { supabase } from "../../../shared/lib/supabase"
-import MovementDetailsModal from "../components/MovementDetailsModal";
-import { useReadMovement } from "../hooks/useReadMovement";
-import { useEditMovement } from "../hooks/useEditMovement";
-import MovementEditModal from "../components/MovementEditModal";
-import MovementDeleteModal from "../components/MovementDeleteModal";
-import { useDeleteMovementModal } from "../hooks/useDeleteMovementModal";
+import { cn } from "../../../shared/utils/cn"
+import MovementDeleteModal from "../components/MovementDeleteModal"
+import MovementDetailsModal from "../components/MovementDetailsModal"
+import MovementEditModal from "../components/MovementEditModal"
+import MovementsRegisterForm from "../components/MovementsRegisterForm"
+import { MovementList } from "../components/MovementsList"
+import { useDeleteMovementModal } from "../hooks/useDeleteMovementModal"
+import { useEditMovement } from "../hooks/useEditMovement"
+import { useReadMovement } from "../hooks/useReadMovement"
 
 export interface FinancialDataListTypes {
   amount: number
@@ -20,7 +26,7 @@ export interface FinancialDataListTypes {
   description: string
   id: string
   movement_date: string
-  movement_type: 'income' | 'expense'
+  movement_type: "income" | "expense"
   payment_method: string
   receipt_path: string
   user_id: string
@@ -28,143 +34,157 @@ export interface FinancialDataListTypes {
 
 function MovementsRegisterPage() {
   const [isIncome, setIsIncome] = useState(true)
+  const user = useAuthStore((state) => state.user)
+  const { data: customCategories = [] } = useCustomCategories(user?.id)
 
-  // Get data for movements
   const {
     data: movements,
+    isPending,
+    isError,
+    refetch,
   } = useQuery<FinancialDataListTypes[]>({
-    queryKey: ['financial-data'],
+    queryKey: ["financial-data", "movements"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('movements')
-        .select('*')
-        .order('movement_date', { ascending: false })
+        .from("movements")
+        .select("*")
+        .order("movement_date", { ascending: false })
 
       if (error) throw new Error(error.message)
-      return data as FinancialDataListTypes[] ?? []
-    }
+      return (data as FinancialDataListTypes[]) ?? []
+    },
   })
 
-  // Read movement
   const {
     isDetailsModalOpen,
     selectedMovement,
     handleViewDetails,
-    handleCloseModal
+    handleCloseModal,
   } = useReadMovement()
 
-  // Edit movement
   const {
     isEditModalOpen,
     handleOpenEdit,
     handleCloseEdit,
-    selectedMovementToEdit
+    selectedMovementToEdit,
   } = useEditMovement()
 
-  // Delete movement
   const {
     isDeleteModalOpen,
     handleOpenDelete,
     handleCloseDelete,
-    selectedMovementToDelete
+    selectedMovementToDelete,
   } = useDeleteMovementModal()
 
   return (
     <>
-      {/* Blur screen when a modal is open */}
-      <div className={cn(
-        'absolute top-0 left-0 z-50 w-full h-full backdrop-blur-sm bg-neutral-light/50 dark:bg-tertiary-dark/50',
-        isDetailsModalOpen || isEditModalOpen || isDeleteModalOpen ? 'block' : 'hidden'
-      )}></div>
-      {/* Register Form */}
-      <section className={cn('w-[95%] max-w-7xl mx-auto mb-6 overflow-hidden border border-neutral-light/50 rounded-xl bg-white dark:shadow-[unset] dark:bg-tertiary-dark dark:text-neutral-dark')}>
-        <header className={cn('p-4 flex flex-col justify-center gap-8 bg-neutral-light/50 dark:bg-secondary-light md:p-8')}>
+      <section className="mx-auto mb-6 w-[95%] max-w-7xl overflow-hidden rounded-xl border border-neutral-light/60 bg-white dark:border-white/10 dark:bg-tertiary-dark dark:text-neutral-dark">
+        <header className="flex flex-col gap-6 p-5 md:p-8">
           <UserName />
-          <div className={cn('flex flex-col justify-center items-center gap-3 md:flex-row md:justify-evenly')}>
-            <div>
-              <h1 className={cn('font-semibold text-xl')}>Registrar Movimiento</h1>
-              <p className={cn('text-gray-text dark:text-neutral-dark/70')}>Ingresa los detalles de tu nueva operación financiera.</p>
-            </div>
-            <button
-              type="button"
-              className={cn('relative cursor-pointer py-2 px-4 overflow-hidden grid grid-cols-2 gap-2 rounded-xl bg-neutral-light dark:bg-primary-dark dark:border dark:border-neutral-dark')}
-              onClick={() => setIsIncome(!isIncome)}
-            >
-              <span
-                className={cn(
-                  'absolute w-1/2 h-full bg-primary transform transition-all duration-200',
-                  isIncome ? 'translate-x-full' : '',
-                )}
-              ></span>
-              <span>Ingreso</span>
-              <span>Gasto</span>
-            </button>
-          </div>
+          <PageHeader
+            title="Registrar movimiento"
+            description="Añade un ingreso o gasto con su fecha, categoría y comprobante."
+            actions={
+              <div
+                role="group"
+                aria-label="Tipo de movimiento"
+                className="inline-flex w-fit rounded-lg border border-neutral-light/60 bg-blue-50/60 p-1 dark:border-white/10 dark:bg-white/[0.03]"
+              >
+                <button
+                  type="button"
+                  aria-pressed={isIncome}
+                  onClick={() => setIsIncome(true)}
+                  className={cn(
+                    "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                    isIncome
+                      ? "bg-primary text-white"
+                      : "text-gray-text hover:text-secondary-light dark:text-neutral-light/80 dark:hover:text-neutral-dark",
+                  )}
+                >
+                  Ingreso
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={!isIncome}
+                  onClick={() => setIsIncome(false)}
+                  className={cn(
+                    "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                    !isIncome
+                      ? "bg-primary text-white"
+                      : "text-gray-text hover:text-secondary-light dark:text-neutral-light/80 dark:hover:text-neutral-dark",
+                  )}
+                >
+                  Gasto
+                </button>
+              </div>
+            }
+          />
         </header>
-        <main className={cn('p-4 md:p-8')}>
+        <main className="p-5 md:p-8">
           <MovementsRegisterForm
             isIncome={isIncome}
+            customCategories={customCategories}
           />
         </main>
-        <footer className={cn('p-4 grid grid-cols-1 grid-rows-2 gap-4 md:p-8 md:grid-cols-2 md:grid-rows-1')}>
-          <article className={cn('w-full p-4 flex flex-row-reverse justify-end items-center gap-4 rounded-xl bg-neutral-light/50 dark:bg-primary-dark')}>
-            <div>
-              <h3 className={cn('font-semibold')}>Seguridad</h3>
-              <p className={cn('text-gray-text dark:text-neutral-dark/70')}>Transacción encriptada de extremo a extremo</p>
-            </div>
-            <div className={cn('p-2 rounded-full bg-neutral-light dark:bg-primary/25')}>
-              <ShieldCheck size={26} className={cn('text-green-600 dark:text-green-500')} />
-            </div>
-          </article>
-          <article className={cn('w-full p-4 flex flex-row-reverse justify-end items-center gap-4 rounded-xl bg-neutral-light/50 dark:bg-primary-dark')}>
-            <div>
-              <h3 className={cn('font-semibold')}>Sincronización</h3>
-              <p className={cn('text-gray-text dark:text-neutral-dark/70')}>Actualización en tiempo real</p>
-            </div>
-            <div className={cn('p-2 rounded-full bg-neutral-light dark:bg-primary/25')}>
-              <RefreshCcw size={26} className={cn('text-primary dark:text-secondary-dark')} />
-            </div>
-          </article>
-        </footer>
       </section>
-      {/* Registered movements list */}
-      <section className={cn('w-[95%] max-w-7xl mx-auto overflow-hidden border border-neutral-light/50 rounded-xl bg-white dark:shadow-[unset] dark:bg-tertiary-dark dark:text-neutral-dark')}>
-        <header className={cn('pt-6 px- flex justify-center items-center bg-neutral-light/50 dark:bg-secondary-light md:p-8')}>
-          <h2 className={cn('text-4xl')}>Lista de registros</h2>
+
+      <section className="mx-auto mb-6 w-[95%] max-w-7xl overflow-hidden rounded-xl border border-neutral-light/60 bg-white dark:border-white/10 dark:bg-tertiary-dark dark:text-neutral-dark">
+        <header className="p-5 md:p-8">
+          <PageHeader
+            title="Historial"
+            description="Consulta, edita o elimina los movimientos registrados."
+            actions={
+              <span className="text-sm text-gray-text dark:text-neutral-light/80">
+                {movements?.length ?? 0} registros
+              </span>
+            }
+          />
         </header>
-        <main className={cn('p-4 md:p-8')}>
-          <MovementList
-            movements={movements}
-            onViewDetails={handleViewDetails}
-            onEdit={handleOpenEdit}
-            onDelete={handleOpenDelete}
-          />
+        <main className="p-5 md:p-8">
+          {isPending ? (
+            <div className="flex flex-col gap-3">
+              {[0, 1, 2].map((item) => (
+                <Skeleton key={item} className="h-20 w-full" />
+              ))}
+            </div>
+          ) : isError ? (
+            <ErrorState onRetry={() => void refetch()} />
+          ) : (
+            <MovementList
+              movements={movements}
+              onViewDetails={handleViewDetails}
+              onEdit={handleOpenEdit}
+              onDelete={handleOpenDelete}
+              customCategories={customCategories}
+            />
+          )}
         </main>
       </section>
-      {/* Render the movement details modal */}
-      {selectedMovement &&
+
+      {selectedMovement && (
         <MovementDetailsModal
           isOpen={isDetailsModalOpen}
           movement={selectedMovement}
           handleCloseModal={handleCloseModal}
+          customCategories={customCategories}
         />
-      }
-      {/* Render the edit movement modal */}
-      {selectedMovementToEdit &&
+      )}
+      {selectedMovementToEdit && (
         <MovementEditModal
           isOpen={isEditModalOpen}
           onClose={handleCloseEdit}
           movement={selectedMovementToEdit}
+          customCategories={customCategories}
         />
-      }
-      {/* Render the delete movement modal */}
-      {selectedMovementToDelete &&
+      )}
+      {selectedMovementToDelete && (
         <MovementDeleteModal
           isOpen={isDeleteModalOpen}
           onClose={handleCloseDelete}
           movement={selectedMovementToDelete}
+          customCategories={customCategories}
         />
-      }
+      )}
     </>
   )
 }

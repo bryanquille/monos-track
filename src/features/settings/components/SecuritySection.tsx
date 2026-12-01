@@ -1,29 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eye, EyeOff, KeyRound, LoaderCircle } from 'lucide-react'
+import { Eye, EyeOff, KeyRound } from 'lucide-react'
 import { useState } from 'react'
 import type { FocusEventHandler } from 'react'
-import {
-  useForm,
-  type UseFormRegisterReturn,
-} from 'react-hook-form'
+import { useForm, type UseFormRegisterReturn } from 'react-hook-form'
 import { sileo } from 'sileo'
 import PasswordStrength from '../../../shared/components/PasswordStrength'
+import { Button, Field, Input } from '../../../shared/components/ui'
 import { useShowPassword } from '../../../shared/hooks/useShowPassword'
-import { cn } from '../../../shared/utils/cn'
 import { CurrentPasswordError } from '../api/settings.api'
 import { useChangePassword } from '../hooks/useChangePassword'
 import { passwordChangeSchema } from '../schemas/settingsSchemas'
 import type { PasswordChangeData } from '../types/settingsTypes'
 import { getErrorMessage } from '../utils/settingsErrors'
-import {
-  settingsErrorClassName,
-  settingsInputClassName,
-  settingsLabelClassName,
-  settingsPrimaryButtonClassName,
-} from '../utils/settingsStyles'
 import SettingsCard from './SettingsCard'
 
-interface PasswordInputProps {
+interface PasswordFieldProps {
   id: string
   label: string
   autoComplete: string
@@ -31,12 +22,12 @@ interface PasswordInputProps {
   onToggle: () => void
   registration: UseFormRegisterReturn
   error?: string
-  describedBy?: string
+  hint?: string
   onFocus?: FocusEventHandler<HTMLInputElement>
   onBlur?: FocusEventHandler<HTMLInputElement>
 }
 
-function PasswordInput({
+function PasswordField({
   id,
   label,
   autoComplete,
@@ -44,49 +35,44 @@ function PasswordInput({
   onToggle,
   registration,
   error,
-  describedBy,
+  hint,
   onFocus,
   onBlur,
-}: PasswordInputProps) {
+}: PasswordFieldProps) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className={settingsLabelClassName}>
-        {label}
-      </label>
-      <div className="relative">
-        <input
-          id={id}
-          type={showPassword ? 'text' : 'password'}
-          autoComplete={autoComplete}
-          aria-invalid={Boolean(error)}
-          aria-describedby={describedBy}
-          className={cn(settingsInputClassName, 'pr-12')}
-          {...registration}
-          onFocus={onFocus}
-          onBlur={(event) => {
-            registration.onBlur(event)
-            onBlur?.(event)
-          }}
-        />
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={showPassword ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`}
-          className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-1 text-secondary-light/60 hover:text-primary dark:text-neutral-dark/60 dark:hover:text-primary"
-        >
-          {showPassword ? (
-            <EyeOff size={18} aria-hidden="true" />
-          ) : (
-            <Eye size={18} aria-hidden="true" />
-          )}
-        </button>
-      </div>
-      {error && (
-        <p role="alert" className={settingsErrorClassName}>
-          {error}
-        </p>
+    <Field id={id} label={label} error={error} hint={hint} required>
+      {({ id: fieldId, ...control }) => (
+        <div className="relative">
+          <Input
+            id={fieldId}
+            type={showPassword ? 'text' : 'password'}
+            autoComplete={autoComplete}
+            className="pr-12"
+            {...registration}
+            {...control}
+            onFocus={onFocus}
+            onBlur={(event) => {
+              registration.onBlur(event)
+              onBlur?.(event)
+            }}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onToggle}
+            aria-label={showPassword ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`}
+            className="absolute top-1/2 right-1 -translate-y-1/2"
+          >
+            {showPassword ? (
+              <EyeOff size={18} aria-hidden="true" />
+            ) : (
+              <Eye size={18} aria-hidden="true" />
+            )}
+          </Button>
+        </div>
       )}
-    </div>
+    </Field>
   )
 }
 
@@ -145,10 +131,10 @@ function SecuritySection() {
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="flex w-full flex-col gap-4 lg:w-2/3"
+        className="flex w-full flex-col gap-4"
         noValidate
       >
-        <PasswordInput
+        <PasswordField
           id="currentPassword"
           label="Contraseña actual"
           autoComplete="current-password"
@@ -158,28 +144,30 @@ function SecuritySection() {
           error={errors.currentPassword?.message}
         />
 
-        <div className="relative">
-          <PasswordInput
-            id="newPassword"
-            label="Nueva contraseña"
-            autoComplete="new-password"
-            showPassword={showNew}
-            onToggle={toggleNew}
-            registration={register('newPassword')}
-            error={errors.newPassword?.message}
-            onFocus={() => setShowRequirements(true)}
-            onBlur={() => setShowRequirements(false)}
-          />
-          {showRequirements && (
-            <PasswordStrength
-              control={control}
-              name="newPassword"
-              className="static mt-2 border border-secondary-light/20 bg-white dark:border-neutral-light/20 dark:bg-primary-dark"
-            />
-          )}
-        </div>
+        <PasswordField
+          id="newPassword"
+          label="Nueva contraseña"
+          autoComplete="new-password"
+          showPassword={showNew}
+          onToggle={toggleNew}
+          registration={register('newPassword')}
+          error={errors.newPassword?.message}
+          hint="Mínimo 8 caracteres, una mayúscula, un número y un carácter especial."
+          onFocus={() => setShowRequirements(true)}
+          onBlur={(event) => {
+            const nextTarget = event.relatedTarget
+            const staysInside =
+              nextTarget instanceof Node &&
+              event.currentTarget.parentElement?.contains(nextTarget)
+            if (!staysInside) setShowRequirements(false)
+          }}
+        />
 
-        <PasswordInput
+        {showRequirements && (
+          <PasswordStrength control={control} name="newPassword" />
+        )}
+
+        <PasswordField
           id="confirmPassword"
           label="Confirmar nueva contraseña"
           autoComplete="new-password"
@@ -189,18 +177,14 @@ function SecuritySection() {
           error={errors.confirmPassword?.message}
         />
 
-        <button
+        <Button
           type="submit"
-          disabled={changePassword.isPending}
-          className={cn(settingsPrimaryButtonClassName, 'md:ml-auto')}
+          isLoading={changePassword.isPending}
+          leftIcon={<KeyRound size={18} aria-hidden="true" />}
+          className="w-full md:ml-auto md:w-auto"
         >
-          {changePassword.isPending ? (
-            <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-          ) : (
-            <KeyRound size={18} aria-hidden="true" />
-          )}
           {changePassword.isPending ? 'Actualizando...' : 'Cambiar contraseña'}
-        </button>
+        </Button>
       </form>
     </SettingsCard>
   )

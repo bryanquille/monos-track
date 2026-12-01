@@ -1,9 +1,1 @@
-import { useQuery } from '@tanstack/react-query'
-import { listCustomCategories } from '../api/settings.api'
-
-export const useCustomCategories = (userId?: string) =>
-  useQuery({
-    queryKey: ['user-categories', userId],
-    queryFn: () => listCustomCategories(userId as string),
-    enabled: Boolean(userId),
-  })
+export { useCustomCategories } from '../../../shared/hooks/useCustomCategories'

@@ -1,60 +1,99 @@
-import Logo from '../../../shared/components/Logo';
-import { cn } from '../../../shared/utils/cn';
-import DarkThemeButton from '../../../shared/components/DarkThemeButton';
-import LoginButton from '../components/LoginButton';
-import RegisterForm from '../components/RegisterForm';
-import { ChartNoAxesCombined, ShieldCheck } from 'lucide-react';
+import { Link } from '@tanstack/react-router'
+import { ChartNoAxesCombined, ReceiptText, ShieldCheck } from 'lucide-react'
+import Logo from '../../../shared/components/Logo'
+import DarkThemeButton from '../../../shared/components/DarkThemeButton'
+import LoginButton from '../components/LoginButton'
+import RegisterForm from '../components/RegisterForm'
+
+const highlights = [
+  {
+    icon: ShieldCheck,
+    title: 'Acceso con tu cuenta',
+    description: 'Tus movimientos quedan asociados a tu usuario.',
+  },
+  {
+    icon: ChartNoAxesCombined,
+    title: 'Resumen mensual',
+    description: 'Consulta ingresos, gastos y categorías en un vistazo.',
+  },
+  {
+    icon: ReceiptText,
+    title: 'Comprobantes',
+    description: 'Guarda una imagen del recibo junto a cada movimiento.',
+  },
+]
 
 function RegisterPage() {
   return (
-    <div className={cn('relative w-full flex flex-row-reverse')}>
-      <DarkThemeButton className='absolute top-4 right-6' />
-      <section className={cn('w-full h-full min-h-screen p-8 flex flex-col justify-center items-center gap-4 dark:bg-primary-dark dark:shadow-xl/50 dark:shadow-neutral-light lg:w-1/2')}>
-        <header className={cn('flex flex-col-reverse justify-center items-center gap-4 md:max-w-120')}>
-          <div>
-            <h1 className={cn('sr-only')}>Registro</h1>
-            <strong className={cn('font-semibold dark:text-neutral-dark md:block md:text-center md:text-xl')}>Comienza ahora</strong>
-            <p className={cn('text-gray-text text-pretty dark:text-neutral-light md:text-center md:mt-4')}>Registrate para gestionar tus movimientos con precisión técnica.</p>
-          </div>
-          <div className={cn('flex justify-center items-center gap-1 lg:hidden')}>
-            <Logo className='w-14' />
-            <strong className='font-bold text-2xl text-primary-dark dark:text-neutral-dark md:text-4xl'>Monos Track</strong>
-          </div>
-        </header>
-        <RegisterForm />
-        <hr className={cn('w-full border border-gray-text/50 dark:border-neutral-light md:max-w-120')} />
-        <footer className={cn('flex justify-center items-center gap-1.5 md:max-w-120')}>
-          <p className={cn('text-gray-text dark:text-neutral-light')}>¿Ya tienes una cuenta? </p>
-          <LoginButton
-            className='text-primary font-semibold hover:text-primary/80 transition-all duration-200'
-            text='Inicia Sesión'
-          />
-        </footer>
+    <div className="grid min-h-dvh lg:grid-cols-2">
+      <section className="relative flex flex-col justify-center px-6 py-12">
+        <DarkThemeButton className="absolute top-4 right-4" />
+        <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
+          <Link
+            to="/"
+            className="flex w-fit items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
+          >
+            <Logo className="size-9" />
+            <span className="font-Plus-Jakarta-Sans text-lg font-bold text-secondary-light dark:text-neutral-dark">
+              Monos Track
+            </span>
+          </Link>
+          <header className="flex flex-col gap-1">
+            <h1 className="text-2xl font-semibold text-secondary-light dark:text-neutral-dark">
+              Crea tu cuenta
+            </h1>
+            <p className="text-sm text-gray-text dark:text-neutral-light/80">
+              Empieza a registrar tus movimientos con una cuenta propia.
+            </p>
+          </header>
+          <RegisterForm />
+          <p className="text-sm text-gray-text dark:text-neutral-light/80">
+            ¿Ya tienes una cuenta?{' '}
+            <LoginButton
+              text="Inicia sesión"
+              className="font-medium text-primary hover:text-primary/80 focus-visible:underline focus-visible:outline-none"
+            />
+          </p>
+        </div>
       </section>
-      <div className={cn('hidden lg:w-1/2 lg:p-12 lg:flex lg:flex-col lg:justify-center lg:items-center lg:gap-4 lg:bg-linear-180 lg:from-primary/70 lg:to-primary/20 dark:bg-linear-120 dark:from-tertiary-dark dark:to-primary-dark')}>
-        <div className={cn('flex flex-col justify-center items-center gap-2')}>
-          <Logo className='w-14' />
-          <strong className='font-bold text-2xl text-primary-dark dark:text-neutral-dark md:text-4xl'>Monos Track</strong>
+
+      <aside className="hidden flex-col justify-between border-l border-white/10 bg-secondary-light p-10 text-white lg:flex dark:bg-tertiary-dark">
+        <Link to="/" className="flex w-fit items-center gap-2">
+          <Logo className="size-10" />
+          <span className="font-Plus-Jakarta-Sans text-xl font-bold">Monos Track</span>
+        </Link>
+        <div className="flex max-w-md flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <h2 className="text-3xl font-semibold text-balance">
+              Menos planillas, más claridad.
+            </h2>
+            <p className="text-sm text-white/80">
+              Una herramienta directa para saber qué entra, qué sale y en qué se
+              está usando tu dinero.
+            </p>
+          </div>
+          <ul className="flex flex-col gap-4">
+            {highlights.map((highlight) => {
+              const Icon = highlight.icon
+
+              return (
+                <li key={highlight.title} className="flex items-start gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10">
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <div className="flex flex-col gap-0.5">
+                    <p className="text-sm font-medium">{highlight.title}</p>
+                    <p className="text-sm text-white/75">{highlight.description}</p>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
         </div>
-        <strong className={cn('dark:text-neutral-dark/80')}>Gestión finaciera de alto nivel.</strong>
-        <p className={cn('text-center text-pretty dark:text-neutral-dark/65')}>Únete a la plataforma preferida por analístas para el seguimiento preciso de flujos de capital y activos digitales.</p>
-        <div className={cn('flex justify-center items-center gap-3')}>
-          <article className={cn('p-6 bg-neutral-light/40 rounded-xl dark:bg-primary-dark/60 dark:shadow-2xs dark:shadow-neutral-dark/50')}>
-            <div className={cn('flex flex-col-reverse justify-center items-start gap-2')}>
-              <h3 className={cn('text-lg font-semibold dark:text-neutral-dark/90')}>Seguridad bancaria</h3>
-              <ShieldCheck size={30} className={cn('dark:text-neutral-light')} />
-            </div>
-            <p className={cn('dark:text-neutral-dark/75')}>Tus datos están encriptados con los más altos estándares.</p>
-          </article>
-          <article className={cn('p-6 bg-neutral-light/40 rounded-xl dark:bg-primary-dark/60 dark:shadow-2xs dark:shadow-neutral-dark/50')}>
-            <div className={cn('flex flex-col-reverse justify-center items-start gap-2')}>
-              <h3 className={cn('text-lg font-semibold dark:text-neutral-dark/90')}>Análisis inteligente</h3>
-              <ChartNoAxesCombined size={30} className={cn('dark:text-neutral-light')} />
-            </div>
-            <p className={cn('dark:text-neutral-dark/75')}>Información en tiempo real sobre tus hábitos de gasto.</p>
-          </article>
-        </div>
-      </div>
+        <p className="text-xs text-white/60">
+          Monos Track. Finanzas técnicamente empáticas.
+        </p>
+      </aside>
     </div>
   )
 }

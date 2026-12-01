@@ -7,12 +7,15 @@ function BrandLogo() {
 
   return (
     <Link
-      to='/'
-      className='flex items-center gap-1.5'
+      to="/"
+      aria-label="Ir al inicio de Monos Track"
+      className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
       onClick={closeHambMenu}
     >
-      <Logo className='w-9' />
-      <strong className="font-Plus-Jakarta-Sans text-gray-text text-lg lg:text-xl dark:text-neutral-dark">Monos Track</strong>
+      <Logo className="size-9" />
+      <strong className="font-Plus-Jakarta-Sans text-lg font-bold text-secondary-light lg:text-xl dark:text-neutral-dark">
+        Monos Track
+      </strong>
     </Link>
   )
 }

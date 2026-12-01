@@ -8,9 +8,6 @@ export const filterDataForChartBars = (
   monthNames: string[],
   neededMonths: string
 ) => {
-  const selectedYearData = incomesVsExpenses
-    .filter(item => item.movement_date.slice(0, 4) === selectedYear)
-
   let requiredMonths: { year: number, month: string }[] = []
 
   if (neededMonths === 'available') {
@@ -34,17 +31,17 @@ export const filterDataForChartBars = (
   }
 
   const requiredMonthsData = requiredMonths.map(item => {
-    const dataByMonth = selectedYearData.filter(data => {
-      const dataYear = data.movement_date.slice(0, 4)
+    const dataByMonth = incomesVsExpenses.filter(data => {
+      const dataYear = Number(data.movement_date.slice(0, 4))
       const dataMonth = monthNames[Number(data.movement_date.slice(5, 7)) - 1]
-      return item.year === Number(dataYear) && item.month === dataMonth
+      return item.year === dataYear && item.month === dataMonth
     })
 
-    const incomes = dataByMonth?.filter(item => item.movement_type === 'income')
-    const expenses = dataByMonth?.filter(item => item.movement_type === 'expense')
+    const incomes = dataByMonth.filter(item => item.movement_type === 'income')
+    const expenses = dataByMonth.filter(item => item.movement_type === 'expense')
 
-    const incomesAmount = incomes?.reduce((acc, item) => acc + item.amount, 0)
-    const expensesAmount = expenses?.reduce((acc, item) => acc + item.amount, 0)
+    const incomesAmount = incomes.reduce((acc, item) => acc + item.amount, 0)
+    const expensesAmount = expenses.reduce((acc, item) => acc + item.amount, 0)
 
     return {
       month: item.month,
@@ -56,7 +53,7 @@ export const filterDataForChartBars = (
 
   return {
     labels: requiredMonthsData.map(item => `${item.month} ${item.year}`),
-    incomesValues: requiredMonthsData.map(item => item.incomesAmount ?? 0),
-    expensesValues: requiredMonthsData.map(item => item.expensesAmount ?? 0),
+    incomesValues: requiredMonthsData.map(item => item.incomesAmount),
+    expensesValues: requiredMonthsData.map(item => item.expensesAmount),
   }
 }

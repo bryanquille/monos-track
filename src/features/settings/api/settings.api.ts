@@ -1,11 +1,11 @@
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '../../../shared/lib/supabase'
-import type {
-  CustomCategory,
-  NewCustomCategory,
-  ProfileFormData,
-  UserPreferences,
-} from '../types/settingsTypes'
+import type { ProfileFormData, UserPreferences } from '../types/settingsTypes'
+
+export {
+  createCustomCategory,
+  listCustomCategories,
+} from '../../../shared/api/categories.api'
 
 export class CurrentPasswordError extends Error {
   constructor() {
@@ -58,37 +58,6 @@ export const updatePreferences = async (
   if (!data.user) throw new Error('No se pudieron guardar tus preferencias.')
 
   return data.user
-}
-
-export const listCustomCategories = async (userId: string): Promise<CustomCategory[]> => {
-  const { data, error } = await supabase
-    .from('user_categories')
-    .select('*')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: true })
-
-  if (error) throw new Error('No se pudieron cargar tus categorías.')
-
-  return (data ?? []) as CustomCategory[]
-}
-
-export const createCustomCategory = async (
-  input: NewCustomCategory,
-): Promise<CustomCategory> => {
-  const { data, error } = await supabase
-    .from('user_categories')
-    .insert(input)
-    .select()
-    .single()
-
-  if (error) {
-    if (error.code === '23505') {
-      throw new Error('Ya existe una categoría con ese nombre.')
-    }
-    throw new Error('No se pudo crear la categoría.')
-  }
-
-  return data as CustomCategory
 }
 
 export const changePassword = async ({

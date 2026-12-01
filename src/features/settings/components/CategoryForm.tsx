@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { LoaderCircle, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { sileo } from 'sileo'
-import { cn } from '../../../shared/utils/cn'
+import { Button, Field, Input } from '../../../shared/components/ui'
 import {
   customCategorySchema,
   type CustomCategoryFormData,
@@ -15,11 +15,6 @@ import type {
 import { pickCategoryColor } from '../utils/categoryColors'
 import { isDuplicateCategory, slugifyCategory } from '../utils/categorySlug'
 import { getErrorMessage } from '../utils/settingsErrors'
-import {
-  settingsErrorClassName,
-  settingsInputClassName,
-  settingsPrimaryButtonClassName,
-} from '../utils/settingsStyles'
 
 interface CategoryFormProps {
   kind: CategoryKind
@@ -83,42 +78,39 @@ function CategoryForm({ kind, categories, isPending, onCreate }: CategoryFormPro
       className="flex flex-col gap-2"
       noValidate
     >
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="flex-1">
-          <label htmlFor={`category-${kind}`} className="sr-only">
-            Nombre de la nueva categoría de {kind === 'expense' ? 'gasto' : 'ingreso'}
-          </label>
-          <input
-            id={`category-${kind}`}
-            type="text"
-            placeholder={kind === 'expense' ? 'Ej. Mascotas, Viajes...' : 'Ej. Bonos, Alquileres...'}
-            aria-invalid={Boolean(errors.label)}
-            aria-describedby={errors.label ? `category-${kind}-error` : undefined}
-            className={settingsInputClassName}
-            {...register('label')}
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={isPending}
-          className={cn(settingsPrimaryButtonClassName, 'sm:self-start')}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+        <Field
+          id={`category-${kind}`}
+          label={kind === 'expense' ? 'Nueva categoría de gasto' : 'Nueva categoría de ingreso'}
+          error={errors.label?.message}
+          className="flex-1"
         >
-          {isPending ? (
-            <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-          ) : (
-            <Plus size={18} aria-hidden="true" />
+          {({ id, ...control }) => (
+            <Input
+              id={id}
+              type="text"
+              placeholder={
+                kind === 'expense'
+                  ? 'Ej. Mascotas, Viajes...'
+                  : 'Ej. Bonos, Alquileres...'
+              }
+              {...register('label')}
+              {...control}
+            />
           )}
+        </Field>
+        <Button
+          type="submit"
+          isLoading={isPending}
+          leftIcon={<Plus size={18} aria-hidden="true" />}
+          className="w-full sm:mt-6 sm:w-auto"
+        >
           Añadir
-        </button>
+        </Button>
       </div>
 
-      {errors.label && (
-        <p id={`category-${kind}-error`} role="alert" className={settingsErrorClassName}>
-          {errors.label.message}
-        </p>
-      )}
       {errors.root?.message && (
-        <p role="alert" className={settingsErrorClassName}>
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {errors.root.message}
         </p>
       )}

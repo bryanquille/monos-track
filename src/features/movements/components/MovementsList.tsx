@@ -1,206 +1,198 @@
-import { cn } from "../../../shared/utils/cn"
-import { Eye, Edit, Trash2 } from "lucide-react"
-import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage"
-import { EXPENSE_CATEGORIES, MONEY_METHOD_CATEGORIES, INCOME_CATEGORIES } from "../../../shared/constants/constants"
+import { Edit, Eye, History, Trash2 } from "lucide-react"
 import { useState } from "react"
+import { Button, EmptyState, IconButton, Money } from "../../../shared/components/ui"
+import { MONEY_METHOD_CATEGORIES } from "../../../shared/constants/constants"
+import type { CustomCategory } from "../../../shared/types/categories"
+import { getCategoryLabel } from "../../../shared/utils/categories"
+import { formatDate } from "../../../shared/utils/date"
+import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage"
 
 interface MovementListProps {
   movements: FinancialDataListTypes[] | undefined
   onViewDetails: (movement: FinancialDataListTypes) => void
   onEdit: (movement: FinancialDataListTypes) => void
   onDelete: (movement: FinancialDataListTypes) => void
+  customCategories?: CustomCategory[]
 }
+
+const getPaymentMethodLabel = (value: string) =>
+  MONEY_METHOD_CATEGORIES.find((method) => method.value === value)?.label ?? value
 
 export const MovementList = ({
   movements,
   onViewDetails,
   onEdit,
   onDelete,
+  customCategories = [],
 }: MovementListProps) => {
-  const [visibleCount, setVisibleCount] = useState<number>(10)
+  const [visibleCount, setVisibleCount] = useState(10)
 
   if (!movements || movements.length === 0) {
     return (
-      <div className="w-full p-8 text-center text-secondary-light/80 dark:text-neutral-dark/80">
-        No hay movimientos registrados todavía.
-      </div>
+      <EmptyState
+        icon={<History size={20} aria-hidden="true" />}
+        title="Sin movimientos registrados"
+        description="Cuando registres un ingreso o gasto aparecerá aquí."
+      />
     )
   }
 
   const visibleMovements = movements.slice(0, visibleCount)
   const hasMoreItems = visibleCount < movements.length
 
-  const handleLoadMore = () => {
-    setVisibleCount(prev => prev + 10)
-  }
-
   return (
-    <>
-      { }
-      <div className="w-full space-y-4">
-        <h3 className="text-lg font-semibold px-2">Historial de Movimientos</h3>
+    <div className="flex w-full flex-col gap-4">
+      <h3 className="text-lg font-semibold text-secondary-light dark:text-neutral-dark">
+        Historial de movimientos
+      </h3>
 
-        {/* MOBILE VIEW: VERTICALLY STACKED CARDS */}
-        <div className="block md:hidden space-y-3">
-          {visibleMovements.map((item) => (
-            <div
-              key={item.id}
-              className={cn(
-                "p-4",
-                "border border-neutral-light/80 dark:border-neutral-dark/30 rounded-xl",
-                "shadow-sm flex flex-col gap-2"
-              )}
-            >
-              <div className="flex justify-between items-center">
-                <span className="font-semibold capitalize text-sm text-secondary-light dark:text-neutral-dark">
-                  {
-                    EXPENSE_CATEGORIES.find(expenseItem => expenseItem.value === item.category)?.label ||
-                    INCOME_CATEGORIES.find(incomeItem => incomeItem.value === item.category)?.label
-                  }
-                </span>
-                <span
-                  className={cn(
-                    "font-bold text-base font-Geist-Mono",
-                    item.movement_type === "income"
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-red-600 dark:text-red-400"
+      <div className="flex flex-col gap-3 md:hidden">
+        {visibleMovements.map((item) => (
+          <article
+            key={item.id}
+            className="flex flex-col gap-2 rounded-lg border border-neutral-light/60 p-4 dark:border-white/10"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-sm font-medium text-secondary-light dark:text-neutral-dark">
+                  {getCategoryLabel(
+                    item.movement_type,
+                    item.category,
+                    customCategories,
                   )}
-                >
-                  {item.movement_type === "income" ? "+" : "-"}$
-                  {item.amount.toFixed(2)}
+                </span>
+                <span className="text-xs text-gray-text dark:text-neutral-light/80">
+                  {formatDate(item.movement_date)}
                 </span>
               </div>
-
-              <p className="text-xs text-secondary-light/80 dark:text-neutral-dark/80 line-clamp-2">
-                {item.description || "Sin descripción"}
-              </p>
-
-              <div className="flex justify-between items-center text-xs text-secondary-light/60 dark:text-neutral-dark/60 mt-2 pt-2 border-t border-t-secondary-light/20 dark:border-t-neutral-dark/20">
-                <span>Fecha: {item.movement_date}</span>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => onViewDetails(item)}
-                    title="Ver detalles"
-                    className="cursor-pointer p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-md transition-colors"
-                  >
-                    <Eye size={16} />
-                  </button>
-                  <button
-                    onClick={() => onEdit(item)}
-                    title="Editar"
-                    className="cursor-pointer p-1.5 text-yellow-500 hover:bg-yellow-50 dark:hover:bg-yellow-950/40 rounded-md transition-colors"
-                  >
-                    <Edit size={16} />
-                  </button>
-                  <button
-                    onClick={() => onDelete(item)}
-                    title="Eliminar"
-                    className="cursor-pointer p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md transition-colors"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
+              <span
+                className={
+                  item.movement_type === "income"
+                    ? "flex shrink-0 items-baseline gap-0.5 text-sm font-semibold text-emerald-700 dark:text-emerald-400"
+                    : "flex shrink-0 items-baseline gap-0.5 text-sm font-semibold text-red-700 dark:text-red-400"
+                }
+              >
+                {item.movement_type === "income" ? "+" : "−"}
+                <Money
+                  value={item.amount}
+                  tone={item.movement_type === "income" ? "income" : "expense"}
+                  className="text-sm font-semibold"
+                />
+              </span>
+            </div>
+            <p className="line-clamp-2 text-xs text-gray-text dark:text-neutral-light/80">
+              {item.description || "Sin descripción"}
+            </p>
+            <div className="flex items-center justify-between border-t border-neutral-light/60 pt-2 dark:border-white/10">
+              <span className="text-xs text-gray-text dark:text-neutral-light/80">
+                {getPaymentMethodLabel(item.payment_method)}
+              </span>
+              <div className="flex items-center gap-1">
+                <IconButton
+                  label="Ver detalles"
+                  icon={<Eye size={16} aria-hidden="true" />}
+                  onClick={() => onViewDetails(item)}
+                />
+                <IconButton
+                  label="Editar movimiento"
+                  icon={<Edit size={16} aria-hidden="true" />}
+                  onClick={() => onEdit(item)}
+                />
+                <IconButton
+                  label="Eliminar movimiento"
+                  icon={<Trash2 size={16} aria-hidden="true" />}
+                  onClick={() => onDelete(item)}
+                  className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                />
               </div>
             </div>
-          ))}
-        </div>
-
-        {/* TABLET AND DESKTOP VIEW: TRADITIONAL STRUCTURED TABLE */}
-        <div className="hidden md:block overflow-x-auto border border-secondary-light/50 dark:border-neutral-dark/40 rounded-xl">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-neutral-light/40 dark:bg-primary-dark/30 text-xs uppercase font-semibold text-secondary-light dark:text-neutral-dark/80 border-b border-neutral-light/50 dark:border-neutral-dark/30">
-                <th className="p-3.5">Fecha</th>
-                <th className="p-3.5">Categoría</th>
-                <th className="p-3.5">Descripción</th>
-                <th className="p-3.5">Método</th>
-                <th className="p-3.5">Monto</th>
-                <th className="p-3.5 text-center">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-secondary-light/30 dark:divide-neutral-dark/30 text-sm">
-              {visibleMovements.map((item) => (
-                <tr
-                  key={item.id}
-                  className="hover:bg-neutral-light/50 dark:hover:bg-primary-dark/50 transition-colors"
-                >
-                  <td className="p-3.5 text-secondary-light/70 dark:text-neutral-dark/70">
-                    {item.movement_date}
-                  </td>
-                  <td className="p-3.5 font-medium capitalize">
-                    {
-                      EXPENSE_CATEGORIES.find(expenseItem => expenseItem.value === item.category)?.label ||
-                      INCOME_CATEGORIES.find(incomeItem => incomeItem.value === item.category)?.label
-                    }
-                  </td>
-                  <td className="p-3.5 text-secondary-light/80 dark:text-neutral-light max-w-xs truncate">
-                    {item.description || "-"}
-                  </td>
-                  <td className="p-3.5 capitalize text-secondary-light/80 dark:text-neutral-light">
-                    {
-                      MONEY_METHOD_CATEGORIES.find(metItem => metItem.value === item.payment_method)?.label
-                      || "-"
-                    }
-                  </td>
-                  <td
-                    className={cn(
-                      "p-3.5 font-bold",
-                      item.movement_type === "income"
-                        ? "text-green-600 dark:text-green-400"
-                        : "text-red-600 dark:text-red-400"
-                    )}
-                  >
-                    {item.movement_type === "income" ? "+" : "-"}$
-                    {item.amount.toFixed(2)}
-                  </td>
-                  <td className="p-3.5">
-                    <div className="flex justify-center items-center gap-1.5">
-                      <button
-                        onClick={() => onViewDetails(item)}
-                        title="Ver detalles"
-                        className="cursor-pointer p-1.5 text-blue-500 hover:bg-blue-300 dark:hover:bg-blue-950 rounded-md transition-colors"
-                      >
-                        <Eye size={18} />
-                      </button>
-                      <button
-                        onClick={() => onEdit(item)}
-                        title="Editar"
-                        className="cursor-pointer p-1.5 text-yellow-500 hover:bg-yellow-200 dark:hover:bg-yellow-950 rounded-md transition-colors"
-                      >
-                        <Edit size={18} />
-                      </button>
-                      <button
-                        onClick={() => onDelete(item)}
-                        title="Eliminar"
-                        className="cursor-pointer p-1.5 text-red-500 hover:bg-red-300 dark:hover:bg-red-950 rounded-md transition-colors"
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Button to load more elements */}
-        {hasMoreItems && (
-          <div className="flex justify-center pt-4">
-            <button
-              onClick={handleLoadMore}
-              className={cn(
-                "px-6 py-2.5 rounded-lg font-medium text-sm transition-colors cursor-pointer",
-                "bg-primary text-white",
-                "border border-blue-600",
-                "hover:opacity-60"
-              )}
-            >
-              Cargar más movimientos ({Math.min(visibleCount, movements.length)} de {movements.length})
-            </button>
-          </div>
-        )}
+          </article>
+        ))}
       </div>
-    </>
+
+      <div className="hidden overflow-x-auto rounded-lg border border-neutral-light/60 md:block dark:border-white/10">
+        <table className="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-neutral-light/60 text-xs font-medium tracking-wide text-gray-text uppercase dark:border-white/10 dark:text-neutral-light/70">
+              <th className="p-3.5">Fecha</th>
+              <th className="p-3.5">Categoría</th>
+              <th className="p-3.5">Descripción</th>
+              <th className="p-3.5">Método</th>
+              <th className="p-3.5 text-right">Monto</th>
+              <th className="p-3.5 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-neutral-light/60 dark:divide-white/10">
+            {visibleMovements.map((item) => (
+              <tr
+                key={item.id}
+                className="transition-colors hover:bg-blue-50/60 dark:hover:bg-white/[0.03]"
+              >
+                <td className="p-3.5 text-gray-text dark:text-neutral-light/80">
+                  {formatDate(item.movement_date)}
+                </td>
+                <td className="p-3.5 font-medium text-secondary-light dark:text-neutral-dark">
+                  {getCategoryLabel(
+                    item.movement_type,
+                    item.category,
+                    customCategories,
+                  )}
+                </td>
+                <td className="max-w-xs truncate p-3.5 text-gray-text dark:text-neutral-light/80">
+                  {item.description || "—"}
+                </td>
+                <td className="p-3.5 text-gray-text dark:text-neutral-light/80">
+                  {getPaymentMethodLabel(item.payment_method)}
+                </td>
+                <td
+                  className={
+                    item.movement_type === "income"
+                      ? "p-3.5 text-right font-semibold text-emerald-700 dark:text-emerald-400"
+                      : "p-3.5 text-right font-semibold text-red-700 dark:text-red-400"
+                  }
+                >
+                  <span className="inline-flex items-baseline gap-0.5">
+                    {item.movement_type === "income" ? "+" : "−"}
+                    <Money
+                      value={item.amount}
+                      tone={item.movement_type === "income" ? "income" : "expense"}
+                      className="font-semibold"
+                    />
+                  </span>
+                </td>
+                <td className="p-3.5">
+                  <div className="flex items-center justify-center gap-1">
+                    <IconButton
+                      label="Ver detalles"
+                      icon={<Eye size={17} aria-hidden="true" />}
+                      onClick={() => onViewDetails(item)}
+                    />
+                    <IconButton
+                      label="Editar movimiento"
+                      icon={<Edit size={17} aria-hidden="true" />}
+                      onClick={() => onEdit(item)}
+                    />
+                    <IconButton
+                      label="Eliminar movimiento"
+                      icon={<Trash2 size={17} aria-hidden="true" />}
+                      onClick={() => onDelete(item)}
+                      className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                    />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {hasMoreItems && (
+        <div className="flex justify-center pt-2">
+          <Button variant="secondary" size="sm" onClick={() => setVisibleCount((prev) => prev + 10)}>
+            Cargar más ({Math.min(visibleCount, movements.length)} de {movements.length})
+          </Button>
+        </div>
+      )}
+    </div>
   )
 }

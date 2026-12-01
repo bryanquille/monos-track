@@ -1,8 +1,6 @@
 import { z } from 'zod'
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, MONEY_METHOD_CATEGORIES } from '../../../shared/constants/constants';
+import { MONEY_METHOD_CATEGORIES } from '../../../shared/constants/constants';
 
-const INCOME_VALUES = INCOME_CATEGORIES.map(c => c.value) as [string, ...string[]]
-const EXPENSE_VALUES = EXPENSE_CATEGORIES.map(c => c.value) as [string, ...string[]]
 const MONEY_METHOD_VALUES = MONEY_METHOD_CATEGORIES.map(c => c.value) as [string, ...string[]]
 
 const ACCEPTED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -42,22 +40,6 @@ export const MovementsSchema = z.object({
       (files) => !files || files.length === 0 || ACCEPTED_FILE_TYPES.includes(files[0].type),
       'Solo se aceptan formatos .png, .jpg o .webp'
     )
-})
-  .superRefine((data, ctx) => {
-    if (data.movementType !== 'income' && data.movementType !== 'expense') return
-
-    const allowedCategories = data.movementType === 'income' ? INCOME_VALUES : EXPENSE_VALUES
-
-    if (!allowedCategories.includes(data.category)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['category'],
-        message:
-          data.movementType === 'income'
-            ? 'Selecciona una categoría de ingreso válida.'
-            : 'Selecciona una categoría de gasto válida.'
-      })
-    }
   })
 
 export type MovementsData = z.infer<typeof MovementsSchema>

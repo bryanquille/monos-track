@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { RegisterData } from "../schemas/registerSchema";
 import { supabase } from "../../../shared/lib/supabase";
+import { sileo } from "sileo";
 
 export const useRegisterForm = () => {
   const navigate = useNavigate()
@@ -20,11 +21,17 @@ export const useRegisterForm = () => {
       if (signUpError) throw signUpError
     },
     onSuccess: () => {
-      alert('¡Registro exitoso! Revisa tu correo para revisar tu cuenta.')
+      sileo.success({
+        title: 'Cuenta creada.',
+        description: 'Revisa tu correo para confirmar tu cuenta.',
+      })
       navigate({ to: '/login' })
     },
     onError: (error: Error) => {
-      alert(error.message)
+      sileo.error({
+        title: 'No se pudo crear la cuenta.',
+        description: error.message,
+      })
     }
   })
 

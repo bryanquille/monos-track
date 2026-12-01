@@ -1,52 +1,79 @@
-import Logo from '../../../shared/components/Logo';
-import DarkThemeButton from '../../../shared/components/DarkThemeButton';
-import LoginForm from '../components/LoginForm';
-import RegisterButton from '../components/RegisterButton';
+import { Link } from '@tanstack/react-router'
+import { Check } from 'lucide-react'
+import Logo from '../../../shared/components/Logo'
+import DarkThemeButton from '../../../shared/components/DarkThemeButton'
+import LoginForm from '../components/LoginForm'
+import RegisterButton from '../components/RegisterButton'
+
+const highlights = [
+  'Registra ingresos y gastos en segundos.',
+  'Adjunta comprobantes y consúltalos después.',
+  'Revisa tu balance por mes y categoría.',
+]
 
 function LoginPage() {
   return (
-    <>
-      <div className='relative w-full flex flex-row-reverse justify-center items-center'>
-        <DarkThemeButton className='absolute top-4 right-6' />
-        <section className='w-full h-screen flex flex-col justify-center items-center dark:bg-primary-dark dark:shadow-xl/50 dark:shadow-neutral-light lg:w-1/2'>
-          <header className='w-full flex flex-col-reverse justify-center items-center'>
-            <div className='w-[95%] mt-6 text-center'>
-              <h1 className='text-2xl font-bold dark:text-neutral-dark'>Bienvenido de nuevo</h1>
-              <p className='dark:text-neutral-light'>Ingresa a tu cuenta para continuar</p>
-            </div>
-            <div className='w-[95%] flex flex-col justify-center items-center gap-1 md:hidden'>
-              <Logo className='w-14' />
-              <strong className='font-bold text-2xl dark:text-neutral-dark'>Monos Track</strong>
-            </div>
+    <div className="grid min-h-dvh lg:grid-cols-2">
+      <section className="relative flex flex-col justify-center px-6 py-12">
+        <DarkThemeButton className="absolute top-4 right-4" />
+        <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
+          <Link
+            to="/"
+            className="flex w-fit items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
+          >
+            <Logo className="size-9" />
+            <span className="font-Plus-Jakarta-Sans text-lg font-bold text-secondary-light dark:text-neutral-dark">
+              Monos Track
+            </span>
+          </Link>
+          <header className="flex flex-col gap-1">
+            <h1 className="text-2xl font-semibold text-secondary-light dark:text-neutral-dark">
+              Bienvenido de nuevo
+            </h1>
+            <p className="text-sm text-gray-text dark:text-neutral-light/80">
+              Ingresa a tu cuenta para continuar.
+            </p>
           </header>
           <LoginForm />
-          <footer className='w-[95%] mt-8 text-center'>
-            <p>
-              <span className='dark:text-neutral-light'>¿No tienes una cuenta? </span>
-              <RegisterButton
-                text='Registrate aquí'
-                className='text-primary font-semibold hover:text-primary/80 transition-all duration-200'
-              />
-            </p>
-          </footer>
-        </section>
-        <div className='hidden w-[50%] h-screen lg:flex lg:flex-col justify-center items-center gap-2 bg-radial from-secondary-dark from-5% to-primary dark:from-secondary-light dark:from-30% dark:to-primary-dark'>
-          <div className='w-[90%] max-w-107.5 mt-10 flex flex-col justify-center items-center gap-1 md:mt-[unset] md:flex-row md:gap-2 lg:w-[85%]'>
-            <Logo className='w-14' alt="Monos Track Logo" />
-            <strong className='font-bold text-2xl text-primary-dark dark:text-neutral-dark md:text-4xl'>Monos Track</strong>
-          </div>
-          <p className='w-[90%] max-w-107.5 text-center text-lg text-primary-dark/70 lg:w-[85%] dark:text-neutral-dark/70'>El centro de mando para tus activos financieros. Seguro, rápido y diseñado para la precisión.</p>
-          <div className="w-[90%] max-w-100 mt-10 bg-surface-container-low rounded-xl p-4 h-48 border border-neutral-dark bg-neutral-dark/90 hidden md:flex md:items-end md:gap-2 lg:w-[85%] dark:bg-primary-dark/80">
-            <div className="flex-1 bg-primary/40 rounded-t-lg h-[40%]"></div>
-            <div className="flex-1 bg-primary/60 rounded-t-lg h-[60%]"></div>
-            <div className="flex-1 bg-primary/50 rounded-t-lg h-[50%]"></div>
-            <div className="flex-1 bg-primary rounded-t-lg h-[90%]"></div>
-            <div className="flex-1 bg-primary/80 rounded-t-lg h-[75%]"></div>
-            <div className="flex-1 bg-primary/40 rounded-t-lg h-[30%]"></div>
-          </div>
+          <p className="text-sm text-gray-text dark:text-neutral-light/80">
+            ¿No tienes una cuenta?{' '}
+            <RegisterButton
+              text="Regístrate aquí"
+              className="font-medium text-primary hover:text-primary/80 focus-visible:underline focus-visible:outline-none"
+            />
+          </p>
         </div>
-      </div>
-    </>
+      </section>
+
+      <aside className="hidden flex-col justify-between border-l border-white/10 bg-secondary-light p-10 text-white lg:flex dark:bg-tertiary-dark">
+        <Link to="/" className="flex w-fit items-center gap-2">
+          <Logo className="size-10" />
+          <span className="font-Plus-Jakarta-Sans text-xl font-bold">Monos Track</span>
+        </Link>
+        <div className="flex max-w-md flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <h2 className="text-3xl font-semibold text-balance">
+              Un lugar claro para tus números.
+            </h2>
+            <p className="text-sm text-white/80">
+              Sin gráficos decorativos ni promesas que no puedas comprobar. Solo
+              tus movimientos, tus categorías y tu balance.
+            </p>
+          </div>
+          <ul className="flex flex-col gap-3">
+            {highlights.map((item) => (
+              <li key={item} className="flex items-start gap-2 text-sm text-white/90">
+                <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="text-xs text-white/60">
+          Monos Track. Finanzas técnicamente empáticas.
+        </p>
+      </aside>
+    </div>
   )
 }
 

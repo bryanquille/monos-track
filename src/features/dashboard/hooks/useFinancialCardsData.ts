@@ -15,8 +15,6 @@ export interface FinancialCardData {
   cardType: CardType
   title: string
   amount?: number
-  iconBg: string
-  iconColor: string
   diffText?: string
   trend?: 'positive' | 'negative' | 'neutral'
   lastUpdatedDate?: number
@@ -41,9 +39,9 @@ export const useFinancialCardsData = ({
   return useMemo<FinancialCardData[]>(() => {
     if (selectedYear === 'noYearSelected') {
       return [
-        { cardType: 'incomes', title: 'Ingresos', iconBg: 'bg-cyan-100', iconColor: 'text-primary' },
-        { cardType: 'expenses', title: 'Gastos', iconBg: 'bg-red-100', iconColor: 'text-red-500' },
-        { cardType: 'balance', title: 'Balance', iconBg: 'bg-sky-100', iconColor: 'text-sky-500', lastUpdatedDate }
+        { cardType: 'incomes', title: 'Ingresos', },
+        { cardType: 'expenses', title: 'Gastos', },
+        { cardType: 'balance', title: 'Balance', lastUpdatedDate }
       ]
     }
 
@@ -111,8 +109,6 @@ export const useFinancialCardsData = ({
         cardType: 'incomes',
         title: 'Ingresos',
         amount: currentIncomes,
-        iconBg: 'bg-cyan-100',
-        iconColor: 'text-primary',
         diffText: incomeTrend.text,
         trend: incomeTrend.trend
       },
@@ -120,8 +116,6 @@ export const useFinancialCardsData = ({
         cardType: 'expenses',
         title: 'Gastos',
         amount: currentExpenses,
-        iconBg: 'bg-red-100',
-        iconColor: 'text-red-500',
         diffText: expenseTrend.text,
         trend: expenseTrend.trend
       },
@@ -129,8 +123,6 @@ export const useFinancialCardsData = ({
         cardType: 'balance',
         title: 'Balance',
         amount: currentBalance,
-        iconBg: 'bg-sky-100',
-        iconColor: 'text-sky-500',
         lastUpdatedDate
       }
     ]

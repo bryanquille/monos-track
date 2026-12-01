@@ -1,207 +1,216 @@
-import { useForm, type SubmitHandler } from "react-hook-form";
-import { RegisterSchema, type RegisterData } from "../schemas/registerSchema";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { cn } from "../../../shared/utils/cn";
-import { useShowPassword } from "../../../shared/hooks/useShowPassword";
-import { Eye, EyeOff } from "lucide-react";
-import PasswordStrength from "../../../shared/components/PasswordStrength";
-import { useState } from "react";
-import Loader from "../../../shared/components/Loader";
-import { useRegisterForm } from "../hooks/useRegisterForm";
+import { Eye, EyeOff } from "lucide-react"
+import { useState } from "react"
+import { useForm, type SubmitHandler } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { RegisterSchema, type RegisterData } from "../schemas/registerSchema"
+import { useShowPassword } from "../../../shared/hooks/useShowPassword"
+import PasswordStrength from "../../../shared/components/PasswordStrength"
+import { useRegisterForm } from "../hooks/useRegisterForm"
+import { Button, Field, Input } from "../../../shared/components/ui"
+import { cn } from "../../../shared/utils/cn"
 
 function RegisterForm() {
-  const { register, handleSubmit, reset, formState: { errors }, control } = useForm<RegisterData>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+    control,
+  } = useForm<RegisterData>({
     resolver: zodResolver(RegisterSchema),
-    mode: 'onChange'
+    mode: "onChange",
   })
   const { showPassword, toggleShowPassword } = useShowPassword()
-  const { showPassword: showConfirmPassword, toggleShowPassword: toggleShowConfirmPassword } = useShowPassword()
+  const {
+    showPassword: showConfirmPassword,
+    toggleShowPassword: toggleShowConfirmPassword,
+  } = useShowPassword()
   const [showPasswordReq, setShowPasswordReq] = useState(false)
-
   const { mutate, isPending } = useRegisterForm()
 
-  const onSubmit: SubmitHandler<RegisterData> = async (data) => {
-    mutate(data)
-    reset()
+  const onSubmit: SubmitHandler<RegisterData> = (data) => {
+    mutate(data, {
+      onSuccess: () => reset(),
+    })
   }
-
-  if (isPending) return <Loader className="my-10" text="Creando cuenta" />
 
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className={cn(
-        'w-full p-6 grid grid-cols-2 gap-3 inset-shadow-sm inset-shadow-neutral-light rounded-xl xl:items-start dark:inset-shadow-[unset] dark:bg-secondary-light dark:shadow-sm dark:shadow-neutral-light/50 md:max-w-120',
-      )}
+      className="grid grid-cols-1 gap-4 md:grid-cols-2"
     >
-      <div className={cn('flex flex-col justify-center items-start gap-0.5 col-span-2 md:col-span-1')}>
-        <label
-          htmlFor="firstName"
-          className='dark:text-neutral-dark'
-        >
-          Nombre(s)
-        </label>
-        <input
-          type="text"
-          id="firstName"
-          placeholder="Alejandro"
-          className={cn('w-full px-5 py-3 border-2 border-secondary-light/70 rounded-md dark:border-neutral-light/70 dark:text-neutral-dark')}
-          {...register('firstName')}
-        />
-        {errors.firstName && (
-          <p className='text-sm text-red-500 mt-1'>
-            {errors.firstName.message}
-          </p>
+      <Field
+        id="firstName"
+        label="Nombre(s)"
+        error={errors.firstName?.message}
+        required
+      >
+        {(fieldProps) => (
+          <Input
+            {...fieldProps}
+            type="text"
+            placeholder="Alejandro"
+            autoComplete="given-name"
+            invalid={Boolean(errors.firstName)}
+            {...register("firstName")}
+          />
         )}
-      </div>
-      <div className={cn('flex flex-col justify-center items-start gap-0.5 col-span-2 md:col-span-1')}>
-        <label
-          htmlFor="lastName"
-          className='dark:text-neutral-dark'
-        >
-          Apellido(s)
-        </label>
-        <input
-          type="text"
-          id="lastName"
-          placeholder="Martínez"
-          className={cn('w-full px-5 py-3 border-2 border-secondary-light/70 rounded-md dark:border-neutral-light/70 dark:text-neutral-dark')}
-          {...register('lastName')}
-        />
-        {errors.lastName && (
-          <p className='text-sm text-red-500 mt-1'>
-            {errors.lastName.message}
-          </p>
+      </Field>
+
+      <Field
+        id="lastName"
+        label="Apellido(s)"
+        error={errors.lastName?.message}
+        required
+      >
+        {(fieldProps) => (
+          <Input
+            {...fieldProps}
+            type="text"
+            placeholder="Martínez"
+            autoComplete="family-name"
+            invalid={Boolean(errors.lastName)}
+            {...register("lastName")}
+          />
         )}
-      </div>
-      <div className={cn('flex flex-col justify-center items-start gap-0.5 col-span-2')}>
-        <label
-          htmlFor="email"
-          className='dark:text-neutral-dark'
-        >
-          Correo electrónico
-        </label>
-        <input
-          type="email"
-          id="email"
-          placeholder="alejandro_martinez@email.com"
-          className={cn('w-full px-5 py-3 border-2 border-secondary-light/70 rounded-md dark:border-neutral-light/70 dark:text-neutral-dark')}
-          {...register('email')}
-        />
-        {errors.email && (
-          <p className='text-sm text-red-500 mt-1'>
-            {errors.email.message}
-          </p>
+      </Field>
+
+      <Field
+        id="email"
+        label="Correo electrónico"
+        error={errors.email?.message}
+        required
+        className="md:col-span-2"
+      >
+        {(fieldProps) => (
+          <Input
+            {...fieldProps}
+            type="email"
+            placeholder="alejandro_martinez@email.com"
+            autoComplete="email"
+            invalid={Boolean(errors.email)}
+            {...register("email")}
+          />
         )}
+      </Field>
+
+      <div className="flex flex-col gap-2">
+        <Field
+          id="password"
+          label="Contraseña"
+          error={errors.password?.message}
+          required
+        >
+          {(fieldProps) => (
+            <div className="relative">
+              <Input
+                {...fieldProps}
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••••"
+                autoComplete="new-password"
+                invalid={Boolean(errors.password)}
+                className="pr-11"
+                onFocus={() => setShowPasswordReq(true)}
+                {...register("password", {
+                  onBlur: () => setShowPasswordReq(false),
+                })}
+              />
+              <button
+                type="button"
+                onClick={toggleShowPassword}
+                onMouseDown={(event) => event.preventDefault()}
+                aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                aria-controls="password"
+                className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-gray-text transition-colors hover:bg-slate-100 hover:text-secondary-light focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none dark:text-neutral-light/80 dark:hover:bg-white/5 dark:hover:text-neutral-dark"
+              >
+                {showPassword ? (
+                  <EyeOff size={18} aria-hidden="true" />
+                ) : (
+                  <Eye size={18} aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          )}
+        </Field>
+        {showPasswordReq && <PasswordStrength control={control} />}
       </div>
-      <div className="relative col-span-2 xl:col-span-1">
-        <div className={cn('flex flex-col justify-center items-start gap-0.5')}>
-          <label
-            htmlFor="password"
-            className='dark:text-neutral-dark'
-          >
-            Contraseña
-          </label>
-          <div className={cn('relative w-full')}>
-            <input
-              type={showPassword ? 'text' : 'password'}
-              id="password"
+
+      <Field
+        id="confirmPassword"
+        label="Confirmar contraseña"
+        error={errors.confirmPassword?.message}
+        required
+      >
+        {(fieldProps) => (
+          <div className="relative">
+            <Input
+              {...fieldProps}
+              type={showConfirmPassword ? "text" : "password"}
               placeholder="••••••••••"
-              onFocus={() => setShowPasswordReq(true)}
-              className={cn('w-full px-5 py-3 border-2 border-secondary-light/70 rounded-md dark:border-neutral-light/70 dark:text-neutral-dark')}
-              {...register('password', {
-                onBlur: () => {
-                  setShowPasswordReq(false)
-                }
-              })}
+              autoComplete="new-password"
+              invalid={Boolean(errors.confirmPassword)}
+              className="pr-11"
+              {...register("confirmPassword")}
             />
             <button
               type="button"
-              className={cn('absolute top-1/2 right-4 cursor-pointer transform -translate-y-1/2 dark:text-neutral-dark')}
-              onClick={toggleShowPassword}
-              onMouseDown={(e) => e.preventDefault()}
+              onClick={toggleShowConfirmPassword}
+              aria-label={
+                showConfirmPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+              }
+              aria-controls="confirmPassword"
+              className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-gray-text transition-colors hover:bg-slate-100 hover:text-secondary-light focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none dark:text-neutral-light/80 dark:hover:bg-white/5 dark:hover:text-neutral-dark"
             >
-              {showPassword ? (
-                <EyeOff className='dark:text-neutral-dark/70 hover:opacity-70 transition-all duration-200' />
+              {showConfirmPassword ? (
+                <EyeOff size={18} aria-hidden="true" />
               ) : (
-                <Eye className='dark:text-neutral-dark/70 hover:opacity-70 transition-all duration-200' />
+                <Eye size={18} aria-hidden="true" />
               )}
             </button>
           </div>
-          {errors.password && (
-            <p className='text-sm text-red-500 mt-1'>
-              {errors.password.message}
-            </p>
-          )}
-        </div>
-        {
-          showPasswordReq && <PasswordStrength control={control} />
-        }
-      </div>
-      <div className={cn('flex flex-col justify-center items-start gap-0.5 col-span-2 xl:col-span-1')}>
-        <label
-          htmlFor="confirmPassword"
-          className='dark:text-neutral-dark'
-        >
-          Confirmar contraseña
-        </label>
-        <div className="relative w-full">
-          <input
-            type={showConfirmPassword ? 'text' : 'password'}
-            id="confirmPassword"
-            placeholder="••••••••••"
-            className={cn('w-full px-5 py-3 border-2 border-secondary-light/70 rounded-md dark:border-neutral-light/70 dark:text-neutral-dark')}
-            {...register('confirmPassword')}
-          />
-          <button
-            type="button"
-            className={cn('absolute top-1/2 right-4 cursor-pointer transform -translate-y-1/2 dark:text-neutral-dark')}
-            onClick={toggleShowConfirmPassword}
-          >
-            {showConfirmPassword ? (
-              <EyeOff className='dark:text-neutral-dark/70 hover:opacity-70 transition-all duration-200' />
-            ) : (
-              <Eye className='dark:text-neutral-dark/70 hover:opacity-70 transition-all duration-200' />
-            )}
-          </button>
-        </div>
-        {errors.confirmPassword && (
-          <p className='text-sm text-red-500 mt-1'>
-            {errors.confirmPassword.message}
-          </p>
         )}
-      </div>
-      <div className={cn('w-full flex flex-col justify-center items-start col-span-2')}>
-        <div className={cn('flex justify-center items-center gap-4')}>
+      </Field>
+
+      <div className="flex flex-col gap-1.5 md:col-span-2">
+        <div className="flex items-start gap-2.5">
           <input
             type="checkbox"
             id="termsAndConditions"
-            className={cn('cursor-pointer transform scale-150 align-middle')}
-            {...register('termsAndConditions')}
+            aria-invalid={Boolean(errors.termsAndConditions)}
+            aria-describedby={
+              errors.termsAndConditions ? "termsAndConditions-error" : undefined
+            }
+            className={cn(
+              "mt-0.5 size-4 shrink-0 rounded border-neutral-light text-primary accent-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none",
+              errors.termsAndConditions && "border-red-500",
+            )}
+            {...register("termsAndConditions")}
           />
           <label
             htmlFor="termsAndConditions"
-            className='dark:text-neutral-dark'
+            className="text-sm text-gray-text dark:text-neutral-light/80"
           >
-            Acepto los Términos de Servicio y la Política de Privacidad de Monos Track.
+            Acepto los términos de uso y la política de privacidad de Monos Track.
           </label>
         </div>
         {errors.termsAndConditions && (
-          <p className='text-sm text-red-500 mt-1'>
+          <p
+            id="termsAndConditions-error"
+            role="alert"
+            className="text-sm text-red-600 dark:text-red-400"
+          >
             {errors.termsAndConditions.message}
           </p>
         )}
       </div>
-      <button
+
+      <Button
         type="submit"
-        disabled={isPending}
-        className={cn(
-          'cursor-pointer p-2.5 flex flex-col justify-center items-center col-span-2 rounded-lg font-semibold text-lg bg-primary text-neutral-dark hover:bg-primary/70 dark:text-primary-dark',
-          isPending ? 'cursor-not-allowed bg-primary/50' : ''
-        )}
+        isLoading={isPending}
+        className="w-full md:col-span-2"
       >
-        {isPending ? 'Creando cuenta...' : 'Registrarse'}
-      </button>
+        Crear cuenta
+      </Button>
     </form>
   )
 }

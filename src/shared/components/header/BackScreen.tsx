@@ -3,17 +3,19 @@ import { cn } from "../../utils/cn"
 
 function BackScreen() {
   const isHambMenuOpen = useHambMenu((state) => state.isHambMenuOpen)
+  const closeHambMenu = useHambMenu((state) => state.closeHambMenu)
 
   return (
-    <div
+    <button
+      type="button"
+      aria-label="Cerrar menú"
+      tabIndex={-1}
+      onClick={closeHambMenu}
       className={cn(
-        "fixed inset-0 w-full h-screen bg-secondary-light/70 transform transition-transform duration-300 md:relative md:hidden dark:bg-neutral-light/50 backdrop-blur-sm",
-        {
-          "translate-x-0": isHambMenuOpen,
-          "translate-x-[300%]": isHambMenuOpen === false,
-        }
+        'fixed inset-0 z-30 bg-secondary-light/50 backdrop-blur-sm transition-opacity duration-200 md:hidden',
+        isHambMenuOpen ? 'visible opacity-100' : 'invisible opacity-0',
       )}
-    ></div>
+    />
   )
 }
 

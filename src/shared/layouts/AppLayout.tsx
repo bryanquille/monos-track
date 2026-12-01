@@ -1,13 +1,12 @@
 import { Outlet } from "@tanstack/react-router"
 import Footer from "../components/Footer"
-import { cn } from "../utils/cn";
-import Header from "../components/header/Header";
+import Header from "../components/header/Header"
 
 function AppLayout() {
   return (
     <>
       <Header />
-      <main className={cn('w-full')}>
+      <main className="flex w-full flex-1 flex-col">
         <Outlet />
       </main>
       <Footer />

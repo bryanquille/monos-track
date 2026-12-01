@@ -1,7 +1,14 @@
-import { cn } from "../../../shared/utils/cn"
-import { BanknoteArrowDown, BanknoteArrowUp, CircleEqual, Info, TrendingDown, TrendingUp } from "lucide-react"
-import { useTimeAgo } from "../hooks/useTimeAgo"
+import {
+  BanknoteArrowDown,
+  BanknoteArrowUp,
+  CircleEqual,
+  Info,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react"
+import { Money, Surface } from "../../../shared/components/ui"
 import type { FinancialCardData } from "../hooks/useFinancialCardsData"
+import { useTimeAgo } from "../hooks/useTimeAgo"
 
 interface FinancialCardProps extends FinancialCardData {
   selectedYear: string
@@ -11,96 +18,85 @@ function FinancialCard({
   cardType,
   title,
   amount,
-  iconBg,
-  iconColor,
   diffText,
   trend,
   lastUpdatedDate,
-  selectedYear
+  selectedYear,
 }: FinancialCardProps) {
-
   const updatedDateMessage = useTimeAgo(lastUpdatedDate ?? 0)
-  const Icon = cardType === 'incomes' ? BanknoteArrowUp : cardType === 'expenses' ? BanknoteArrowDown : Info
+  const Icon =
+    cardType === "incomes"
+      ? BanknoteArrowUp
+      : cardType === "expenses"
+        ? BanknoteArrowDown
+        : Info
+
+  const iconColor =
+    cardType === "incomes"
+      ? "text-emerald-600 dark:text-emerald-400"
+      : cardType === "expenses"
+        ? "text-red-600 dark:text-red-400"
+        : "text-primary"
+
+  const moneyTone =
+    cardType === "incomes" ? "income" : cardType === "expenses" ? "expense" : "default"
 
   const renderFooter = () => {
-    if (selectedYear === 'noYearSelected') {
+    if (selectedYear === "noYearSelected") {
       return (
-        <span className="flex items-center gap-2 text-indigo-500">
-          <Info size={18} /> Selecciona un año para ver la información
+        <span className="flex items-center gap-2 text-gray-text dark:text-neutral-light/80">
+          <Info size={16} aria-hidden="true" />
+          Selecciona un año para ver la información
         </span>
       )
     }
 
-    if (cardType === 'balance') {
+    if (cardType === "balance") {
       return (
-        <span className="flex items-center gap-2 text-indigo-500">
-          <Info size={18} /> Última actualización {updatedDateMessage}
+        <span className="flex items-center gap-2 text-gray-text dark:text-neutral-light/80">
+          <Info size={16} aria-hidden="true" />
+          Última actualización {updatedDateMessage || "sin movimientos"}
         </span>
       )
     }
 
-    if (cardType === 'incomes') {
-      if (trend === 'positive') {
-        return (
-          <span className="flex items-center gap-2 text-green-500 font-medium">
-            <TrendingUp size={18} /> {diffText}
-          </span>
-        )
-      }
-
-      if (trend === 'negative') {
-        return (
-          <span className="flex items-center gap-2 text-red-500 font-medium">
-            <TrendingDown size={18} /> {diffText}
-          </span>
-        )
-      }
+    if (!trend || trend === "neutral") {
+      return (
+        <span className="flex items-center gap-2 text-gray-text dark:text-neutral-light/80">
+          <CircleEqual size={16} aria-hidden="true" />
+          {diffText ?? "Sin cambios frente al periodo anterior"}
+        </span>
+      )
     }
 
-    if (cardType === 'expenses') {
-      if (trend === 'negative') {
-        return (
-          <span className="flex items-center gap-2 text-red-500 font-medium">
-            <TrendingUp size={18} /> {diffText}
-          </span>
-        )
-      }
-
-      if (trend === 'positive') {
-        return (
-          <span className="flex items-center gap-2 text-green-500 font-medium">
-            <TrendingDown size={18} /> {diffText}
-          </span>
-        )
-      }
-    }
+    const isPositive = trend === "positive"
+    const TrendIcon = isPositive ? TrendingUp : TrendingDown
 
     return (
-      <span className="flex items-center gap-2 text-indigo-500 font-medium">
-        <CircleEqual size={18} /> {diffText}
+      <span
+        className={
+          isPositive
+            ? "flex items-center gap-2 font-medium text-emerald-700 dark:text-emerald-400"
+            : "flex items-center gap-2 font-medium text-red-700 dark:text-red-400"
+        }
+      >
+        <TrendIcon size={16} aria-hidden="true" />
+        {diffText}
       </span>
     )
   }
 
   return (
-    <article className={cn('p-4 flex flex-col justify-center gap-4 rounded-2xl bg-neutral-light/60 dark:bg-neutral-light/20')}>
-      <div className={cn('flex flex-row-reverse justify-end items-center gap-2')}>
-        <h3 className={cn('font-Plus-Jakarta-Sans font-medium text-[18px] opacity-65')}>
+    <Surface className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm font-medium text-gray-text dark:text-neutral-light/80">
           {title}
         </h3>
-        <div className={cn('p-1 rounded-md grid place-items-center', iconBg)}>
-          <Icon className={cn(iconColor)} />
-        </div>
+        <Icon size={18} aria-hidden="true" className={iconColor} />
       </div>
-
-      <p className={cn('font-Geist-Mono font-semibold text-2xl')}>
-        ${amount !== undefined ? amount.toFixed(2) : '--,--'}
-      </p>
-
-      <div className={cn('text-sm')}>
-        {renderFooter()}
-      </div>
-    </article>
+      <Money value={amount} tone={moneyTone} className="text-2xl font-semibold" />
+      <div className="text-sm">{renderFooter()}</div>
+    </Surface>
   )
 }
 

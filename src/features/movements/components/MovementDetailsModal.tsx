@@ -1,210 +1,120 @@
-import { EXPENSE_CATEGORIES, MONEY_METHOD_CATEGORIES, INCOME_CATEGORIES, MONTH_NAMES } from "../../../shared/constants/constants";
-import { BanknoteArrowDown, BanknoteArrowUp, Calendar, Clock, CreditCard, MessageSquareText, X } from "lucide-react";
-import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage";
-import { useSignedReceiptUrl } from "../hooks/useSignedReceiptUrl";
-import { cn } from "../../../shared/utils/cn";
-import { useEffect } from "react";
+import { Button, Dialog, Money, Skeleton } from "../../../shared/components/ui"
+import { MONEY_METHOD_CATEGORIES } from "../../../shared/constants/constants"
+import type { CustomCategory } from "../../../shared/types/categories"
+import { getCategoryLabel } from "../../../shared/utils/categories"
+import { formatDate, formatTimestamp } from "../../../shared/utils/date"
+import { useSignedReceiptUrl } from "../hooks/useSignedReceiptUrl"
+import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage"
 
 interface MovementDetailsModalPropsTypes {
   movement: FinancialDataListTypes
   isOpen: boolean
   handleCloseModal: () => void
+  customCategories?: CustomCategory[]
 }
 
-function MovementDetailsModal({ movement, isOpen, handleCloseModal }: MovementDetailsModalPropsTypes) {
-  const receiptPath = movement.receipt_path
+function MovementDetailsModal({
+  movement,
+  isOpen,
+  handleCloseModal,
+  customCategories = [],
+}: MovementDetailsModalPropsTypes) {
   const { receiptUrl, isLoadingImage } = useSignedReceiptUrl({
-    receiptPath,
-    isOpen
+    receiptPath: movement.receipt_path,
+    isOpen,
   })
 
-  // Block the body to scroll when open the modal
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
-    }
+  const categoryLabel = getCategoryLabel(
+    movement.movement_type,
+    movement.category,
+    customCategories,
+  )
 
-    return () => {
-      document.body.style.overflow = 'unset'
-    }
-  }, [isOpen])
-
-  // Search the category
-  const categoryLabel = movement.movement_type === 'income'
-    ? INCOME_CATEGORIES.find(item => item.value === movement.category)?.label || movement.category
-    : EXPENSE_CATEGORIES.find(item => item.value === movement.category)?.label || movement.category
-
-  const paymentMethodLabel = MONEY_METHOD_CATEGORIES.find(
-    method => method.value === movement.payment_method
-  )?.label || movement.payment_method
-
-  // Format creating date
-  const createdDate = new Date(movement.created_at)
-  const formattedDay = String(createdDate.getDate()).padStart(2, '0')
-  const formattedMonth = MONTH_NAMES[createdDate.getMonth()]
-  const formattedYear = createdDate.getFullYear()
+  const paymentMethodLabel =
+    MONEY_METHOD_CATEGORIES.find(
+      (method) => method.value === movement.payment_method,
+    )?.label ?? movement.payment_method
 
   return (
-    <section
-      className={cn(
-        'fixed top-1/2 left-1/2 -translate-1/2 z-50',
-        'w-full h-full max-w-140 p-4 bg-white overflow-y-auto',
-        'dark:bg-primary-dark dark:text-neutral-dark',
-        'shadow-lg shadow-tertiary-light/40 dark:shadow-secondary-dark/40',
-        isOpen ? 'block' : 'hidden',
-        'md:h-[unset] md:max-h-11/12 md:rounded-2xl'
-      )}
+    <Dialog
+      open={isOpen}
+      onClose={handleCloseModal}
+      title="Detalle del movimiento"
+      description={`${movement.movement_type === "income" ? "Ingreso" : "Gasto"} · ${categoryLabel}`}
+      footer={
+        <Button variant="secondary" onClick={handleCloseModal}>
+          Cerrar
+        </Button>
+      }
     >
-      <header className={cn('pb-4 mb-8 flex flex-col gap-6 border-b border-neutral-light')}>
-        <div className={cn('relative')}>
-          <h2 className={cn('font-semibold text-center text-xl')}>
-            Detalle del movimiento
-          </h2>
-          <button
-            type="button"
-            className={cn(
-              'cursor-pointer absolute top-0 right-0 p-1 bg-tertiary-light/25 rounded-full',
-              'dark:bg-tertiary-light'
-            )}
-            onClick={handleCloseModal}
-          >
-            <X
-              size={18}
-              strokeWidth={4}
-              className={cn('text-tertiary-light dark:text-neutral-dark')} />
-          </button>
+      <div className="flex flex-col gap-5">
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-sm text-gray-text dark:text-neutral-light/80">
+            Monto
+          </span>
+          <span className="flex items-baseline gap-1 text-xl font-semibold">
+            {movement.movement_type === "income" ? "+" : "−"}
+            <Money
+              value={movement.amount}
+              tone={movement.movement_type === "income" ? "income" : "expense"}
+              className="text-xl font-semibold"
+            />
+          </span>
         </div>
-        <div className={cn('flex justify-between')}>
-          <div className="flex items-start gap-2.5">
-            {movement?.movement_type === 'income'
-              ? <div className={cn('p-2 rounded-full shrink-0 grid place-items-center bg-green-100',)}>
-                <BanknoteArrowUp size={36} className={cn('text-green-600')} />
-              </div>
-              : <div className={cn('p-2 rounded-full grid place-items-center bg-red-100',)}>
-                <BanknoteArrowDown size={36} className={cn('text-red-500')} />
-              </div>
-            }
-            <div>
-              <p
-                className={cn(
-                  'w-fit mb-1 px-3 py-1.5 rounded-xl font-semibold',
-                  movement.movement_type === 'income'
-                    ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-500'
-                )}
-              >
-                {movement?.movement_type === 'income' ? 'Ingreso' : 'Gasto'}
-              </p>
-              <p className={cn('font-semibold text-nowrap')}>
-                {categoryLabel}
-              </p>
-            </div>
+
+        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-gray-text dark:text-neutral-light/80">Fecha</dt>
+            <dd className="font-medium text-secondary-light dark:text-neutral-dark">
+              {formatDate(movement.movement_date)}
+            </dd>
           </div>
-          <p className={cn('font-Geist-Mono font-bold text-3xl')}>
-            ${movement.amount.toFixed(2)}
-          </p>
-        </div>
-      </header>
-      <main className={cn(
-        'flex flex-col gap-4',
-        'md:flex-row md:justify-between'
-      )}>
-        <div>
-          <div className={cn('mb-4 flex justify-between items-start gap-4 md:flex-col')}>
-            <div className={cn('flex items-start gap-2')}>
-              <div className={cn('p-2 rounded-lg bg-secondary-dark/30')}>
-                <Calendar className={cn('text-primary')} />
-              </div>
-              <div>
-                <h4 className={cn(
-                  'uppercase font-semibold text-xs text-secondary-light/60',
-                  'dark:text-neutral-dark/60'
-                )}>
-                  Fecha del movimiento:
-                </h4>
-                <p className={cn('font-medium')}>
-                  {movement.movement_date}
-                </p>
-              </div>
-            </div>
-            <div className={cn('flex items-start gap-2')}>
-              <div className={cn('p-2 rounded-lg bg-secondary-dark/30')}>
-                <CreditCard className={cn('text-primary')} />
-              </div>
-              <div>
-                <h4 className={cn(
-                  'uppercase font-semibold text-xs text-secondary-light/60',
-                  'dark:text-neutral-dark/60'
-                )}>
-                  Método de pago:
-                </h4>
-                <p className={cn('font-medium')}>
-                  {paymentMethodLabel}
-                </p>
-              </div>
-            </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-gray-text dark:text-neutral-light/80">Método de pago</dt>
+            <dd className="font-medium text-secondary-light dark:text-neutral-dark">
+              {paymentMethodLabel}
+            </dd>
           </div>
-          <div className={cn('flex items-start gap-2')}>
-            <div className={cn('p-2 rounded-lg bg-secondary-dark/30')}>
-              <MessageSquareText className={cn('text-primary')} />
-            </div>
-            <div>
-              <h4 className={cn(
-                'uppercase font-semibold text-xs text-secondary-light/60',
-                'dark:text-neutral-dark/60'
-              )}>
-                Descripción:
-              </h4>
-              <p className={cn('font-medium')}>
-                {movement?.description}
+          <div className="flex flex-col gap-0.5 sm:col-span-2">
+            <dt className="text-gray-text dark:text-neutral-light/80">Descripción</dt>
+            <dd className="font-medium text-secondary-light dark:text-neutral-dark">
+              {movement.description || "Sin descripción"}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-0.5 sm:col-span-2">
+            <dt className="text-gray-text dark:text-neutral-light/80">Registrado</dt>
+            <dd className="text-secondary-light dark:text-neutral-dark">
+              {formatTimestamp(movement.created_at)}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium text-secondary-light dark:text-neutral-dark">
+            Comprobante
+          </h3>
+          {movement.receipt_path ? (
+            isLoadingImage ? (
+              <Skeleton className="h-40 w-full" />
+            ) : receiptUrl ? (
+              <img
+                src={receiptUrl}
+                alt="Comprobante del movimiento"
+                className="max-h-80 w-full rounded-lg border border-neutral-light/60 object-contain dark:border-white/10"
+              />
+            ) : (
+              <p className="rounded-lg border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-700 dark:text-red-400">
+                No se pudo cargar el comprobante.
               </p>
-            </div>
-          </div>
-        </div>
-        {movement.receipt_path
-          ? (
-            <div className={cn('w-full rounded-xl overflow-hidden border border-neutral-light/30 bg-neutral-light/10 flex items-center justify-center md:max-w-70')}>
-              {isLoadingImage ? (
-                <p className={cn(
-                  'text-sm text-neutral-light animate-pulse',
-                  'dark:text-neutral-dark/50'
-                )}>
-                  Cargando archivo...
-                </p>
-              ) : receiptUrl ? (
-                <img
-                  src={receiptUrl}
-                  alt="Recibo bancario seguro"
-                  className={cn('w-full h-full object-contain')}
-                />
-              ) : (
-                <p className={cn('p-4 text-sm text-center text-red-500')}>
-                  No se pudo cargar el recibo.
-                </p>
-              )}
-            </div>
-          )
-          : (
-            <p className={cn(
-              'p-4 rounded-2xl bg-tertiary-light/40',
-              'text-sm text-center text-secondary-light italic',
-              'dark:text-neutral-dark/60 dark:bg-tertiary-dark'
-            )}>
-              No hay recibo adjunto para este movimiento.
+            )
+          ) : (
+            <p className="rounded-lg border border-dashed border-neutral-light/70 p-4 text-sm text-gray-text dark:border-white/15 dark:text-neutral-light/80">
+              Este movimiento no tiene comprobante adjunto.
             </p>
-          )
-        }
-      </main>
-      <footer className={cn('p-2 mt-4 border-t border-neutral-light')}>
-        <div className={cn('flex items-center gap-2')}>
-          <Clock />
-          <p>
-            Registrado el <span>{formattedDay}</span> de <span>{formattedMonth}</span> del <span>{formattedYear}</span>
-          </p>
+          )}
         </div>
-      </footer>
-    </section>
+      </div>
+    </Dialog>
   )
 }
 

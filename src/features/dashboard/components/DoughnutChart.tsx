@@ -1,10 +1,16 @@
-import { Chart as ChartJS, ArcElement, Title, Tooltip, Legend } from 'chart.js'
-import { Doughnut } from 'react-chartjs-2'
-import { cn } from '../../../shared/utils/cn';
-import { useTheme } from '../../../shared/stores/themeStore';
-import { AlertCircleIcon } from 'lucide-react';
+import {
+  ArcElement,
+  Chart as ChartJS,
+  Legend,
+  Tooltip,
+  type ChartOptions,
+} from "chart.js"
+import { PieChart } from "lucide-react"
+import { Doughnut } from "react-chartjs-2"
+import { EmptyState, Money } from "../../../shared/components/ui"
+import { formatCurrency, formatPercentage } from "../../../shared/utils/format"
 
-ChartJS.register(ArcElement, Title, Tooltip, Legend)
+ChartJS.register(ArcElement, Tooltip, Legend)
 
 interface DoughnutChartPropsTypes {
   labels: string[]
@@ -14,103 +20,120 @@ interface DoughnutChartPropsTypes {
   selectedYear: string
 }
 
-export const DoughnutChart = ({ labels, values, colors, border, selectedYear }: DoughnutChartPropsTypes) => {
-  const { isDark } = useTheme()
-
-  const themeColors = {
-    title: isDark ? '#f5f5f5' : '#0f172a',
-  }
-
-  const data = {
-    labels: labels,
-    datasets: [
-      {
-        label: 'Valor',
-        data: values,
-        backgroundColor: colors,
-        borderColor: border,
-        borderWidth: 2,
-      }
-    ]
-  }
-
-  const options = {
-    plugins: {
-      title: {
-        display: true,
-        text: 'Gastos por categoría',
-        color: themeColors.title,
-        font: {
-          size: 20,
-          weight: 'bold' as const,
-        }
-      },
-      legend: {
-        display: false,
-      },
-    }
+export const DoughnutChart = ({
+  labels,
+  values,
+  colors,
+  border,
+  selectedYear,
+}: DoughnutChartPropsTypes) => {
+  if (selectedYear === "noYearSelected") {
+    return (
+      <EmptyState
+        icon={<PieChart size={20} aria-hidden="true" />}
+        title="Selecciona un año"
+        description="Elige un año para ver los gastos por categoría."
+      />
+    )
   }
 
   const totalValue = values.reduce((acc, curr) => acc + curr, 0)
 
-  const legendsInformation = labels.map((item, index) => {
-    return {
-      label: item,
-      value: values[index],
-      percentage: totalValue > 0 ? ((values[index] / totalValue) * 100).toFixed(2) : '0.00',
-      color: colors[index],
-      border: border[index],
-    }
-  })
-
-  if (selectedYear === 'noYearSelected') {
+  if (labels.length === 0 || totalValue === 0) {
     return (
-      <div className={cn('p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20')}>
-        <h2 className={cn('text-xl font-semibold')}>Gastos por categoría</h2>
-        <AlertCircleIcon size={40} />
-        <p className={cn('text-lg text-center')}>Selecciona un año para ver los gastos por categoría</p>
-      </div>
+      <EmptyState
+        icon={<PieChart size={20} aria-hidden="true" />}
+        title="Sin gastos por categoría"
+        description="Registra gastos en este periodo para ver el desglose."
+      />
     )
   }
 
+  const data = {
+    labels,
+    datasets: [
+      {
+        label: "Gasto",
+        data: values,
+        backgroundColor: colors,
+        borderColor: border,
+        borderWidth: 2,
+      },
+    ],
+  }
+
+  const options: ChartOptions<"doughnut"> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: "65%",
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (context) =>
+            `${context.label}: ${formatCurrency(Number(context.raw))}`,
+        },
+      },
+    },
+  }
+
+  const legendItems = labels.map((label, index) => ({
+    label,
+    value: values[index],
+    percentage: totalValue > 0 ? (values[index] / totalValue) * 100 : 0,
+    color: colors[index],
+    border: border[index],
+  }))
+
   return (
-    <div className={cn('p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20')}>
-      <div className={cn('h-fit mb-6')}>
-        <Doughnut
-          data={data}
-          options={options}
-        />
+    <figure className="flex flex-col gap-5 rounded-xl border border-neutral-light/60 bg-white p-4 md:p-5 dark:border-white/10 dark:bg-tertiary-dark">
+      <figcaption className="text-sm font-medium text-secondary-light dark:text-neutral-dark">
+        Gastos por categoría
+      </figcaption>
+      <div
+        role="img"
+        aria-label="Gráfico de anillo con la distribución de gastos por categoría"
+        className="mx-auto h-56 w-full max-w-xs"
+      >
+        <Doughnut data={data} options={options} />
       </div>
-      <ul className={cn('w-full flex flex-col gap-6')}>
-        {legendsInformation.map(item => (
-          <li
-            className={cn(
-              'w-full p-2 pb-0.5 flex flex-col justify-between gap-1 rounded-md',
-              'lg:grid lg:grid-cols-2 lg:gap-4 lg:px-4',
-              'shadow-sm shadow-neutral-light dark:shadow-neutral-dark/40'
-            )}
-            key={item.label}
-          >
-            <div className={cn('flex items-center gap-2')}>
-              <div
-                className={cn('w-10 h-4 border-2')}
-                style={{
-                  backgroundColor: item.color,
-                  borderColor: item.border,
-                }}
-              ></div>
-              <p className={cn('')}>{item.label}</p>
-            </div>
-            <div className={cn(
-              'flex justify-between items-center gap-4',
-              'lg:justify-evenly'
-            )}>
-              <span className={cn('font-Geist-Mono text-center')}>${item.value.toFixed(2)}</span>
-              <span className={cn('font-Geist-Mono')}>{item.percentage}%</span>
-            </div>
+      <ul className="flex flex-col divide-y divide-neutral-light/60 dark:divide-white/10">
+        {legendItems.map((item) => (
+          <li key={item.label} className="flex items-center gap-3 py-2.5 text-sm">
+            <span
+              className="size-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: item.color, borderColor: item.border }}
+              aria-hidden="true"
+            />
+            <span className="min-w-0 flex-1 truncate text-gray-text dark:text-neutral-light/80">
+              {item.label}
+            </span>
+            <Money value={item.value} className="text-sm" />
+            <span className="w-16 text-right font-Geist-Mono text-xs tabular-nums text-gray-text dark:text-neutral-light/80">
+              {formatPercentage(item.percentage)}
+            </span>
           </li>
         ))}
       </ul>
-    </div>
+      <table className="sr-only">
+        <caption>Gastos por categoría</caption>
+        <thead>
+          <tr>
+            <th scope="col">Categoría</th>
+            <th scope="col">Monto</th>
+            <th scope="col">Porcentaje</th>
+          </tr>
+        </thead>
+        <tbody>
+          {legendItems.map((item) => (
+            <tr key={item.label}>
+              <th scope="row">{item.label}</th>
+              <td>{formatCurrency(item.value)}</td>
+              <td>{formatPercentage(item.percentage)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
   )
 }

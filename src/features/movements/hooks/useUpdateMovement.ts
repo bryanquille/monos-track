@@ -11,9 +11,8 @@ export const useUpdateMovement = () => {
       data,
       oldReceiptPath
     }: updateMovementInSupabasePropsTypes) => {
-      if (id && oldReceiptPath) {
-        return await updateMovementInSupabase({ id, data, oldReceiptPath })
-      }
+      if (!id) throw new Error('No se pudo identificar el movimiento a actualizar.')
+      return await updateMovementInSupabase({ id, data, oldReceiptPath })
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['financial-data'] })

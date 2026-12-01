@@ -1,24 +1,19 @@
 import {
+  BarElement,
+  CategoryScale,
   Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
   Legend,
-} from 'chart.js'
-import { Bar } from 'react-chartjs-2'
-import { cn } from '../../../shared/utils/cn'
-import { useTheme } from '../../../shared/stores/themeStore';
+  LinearScale,
+  Tooltip,
+  type ChartOptions,
+} from "chart.js"
+import { BarChart3 } from "lucide-react"
+import { Bar } from "react-chartjs-2"
+import { EmptyState } from "../../../shared/components/ui"
+import { useTheme } from "../../../shared/stores/themeStore"
+import { formatCurrency } from "../../../shared/utils/format"
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend,
-)
+ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend)
 
 interface BarsChartPropsTypes {
   labels: string[]
@@ -29,87 +24,123 @@ interface BarsChartPropsTypes {
 function BarsChart({ labels, incomesValues, expensesValues }: BarsChartPropsTypes) {
   const { isDark } = useTheme()
 
+  if (labels.length === 0) {
+    return (
+      <EmptyState
+        icon={<BarChart3 size={20} aria-hidden="true" />}
+        title="Sin movimientos para graficar"
+        description="Registra ingresos o gastos en este periodo para ver la comparación."
+        className="w-full"
+      />
+    )
+  }
+
+  const textColor = isDark ? "#f5f5f5" : "#0f172a"
+  const mutedTextColor = isDark ? "#cbd5e1" : "#475569"
+  const gridColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)"
+
   const data = {
     labels,
     datasets: [
       {
-        label: 'Ingresos',
+        label: "Ingresos",
         data: incomesValues,
-        backgroundColor: 'rgb(53, 162, 235)'
+        backgroundColor: isDark ? "#34d399" : "#059669",
+        borderRadius: 4,
+        maxBarThickness: 32,
       },
       {
-        label: 'Gastos',
+        label: "Gastos",
         data: expensesValues,
-        backgroundColor: 'rgb(255, 99, 132)'
-      }
-    ]
+        backgroundColor: isDark ? "#f87171" : "#dc2626",
+        borderRadius: 4,
+        maxBarThickness: 32,
+      },
+    ],
   }
 
-  const themeColors = {
-    title: isDark ? '#f5f5f5' : '#0f172a',
-    legend: isDark ? '#f5f5f5' : '#0f172a',
-    ticks: isDark ? '#f5f5f5' : '#0f172a',
-    grid: isDark ? '#81878faa' : '#565b6166'
-  }
-
-  const options = {
+  const options: ChartOptions<"bar"> = {
     responsive: true,
     maintainAspectRatio: false,
+    interaction: {
+      intersect: false,
+      mode: "index",
+    },
     plugins: {
-      title: {
-        display: true,
-        text: 'Ingresos vs. Gastos',
-        color: themeColors.title,
-        font: {
-          size: 20,
-          weight: 'bold' as const,
-        }
-      },
       legend: {
+        position: "top",
+        align: "start",
         labels: {
-          color: themeColors.legend,
-          font: {
-            size: 14
-          }
+          color: textColor,
+          usePointStyle: true,
+          boxWidth: 8,
+          boxHeight: 8,
+          padding: 16,
         },
-        position: 'top' as const,
+      },
+      tooltip: {
+        callbacks: {
+          label: (context) =>
+            `${context.dataset.label ?? ""}: ${formatCurrency(Number(context.raw))}`,
+        },
       },
     },
     scales: {
       x: {
-        grid: {
-          color: themeColors.grid,
-          drawBorder: false,
-        },
+        border: { display: false },
+        grid: { display: false },
         ticks: {
-          color: themeColors.ticks,
-          font: {
-            size: 12
-          }
-        }
+          color: mutedTextColor,
+          maxRotation: 0,
+          autoSkip: true,
+          font: { size: 11 },
+        },
       },
       y: {
-        grid: {
-          color: themeColors.grid,
-          drawBorder: false,
-        },
+        beginAtZero: true,
+        border: { display: false },
+        grid: { color: gridColor },
         ticks: {
-          color: themeColors.ticks,
-          font: {
-            size: 12
-          }
-        }
-      }
+          color: mutedTextColor,
+          font: { size: 11 },
+          callback: (value) => formatCurrency(Number(value)),
+        },
+      },
     },
   }
 
   return (
-    <div className={cn('w-full h-80 p-4 flex justify-center items-center rounded-2xl bg-neutral-light/20 md:h-96 lg:h-114')}>
-      <Bar
-        options={options}
-        data={data}
-      />
-    </div>
+    <figure className="flex w-full flex-col gap-4 rounded-xl border border-neutral-light/60 bg-white p-4 md:p-5 dark:border-white/10 dark:bg-tertiary-dark">
+      <figcaption className="text-sm font-medium text-secondary-light dark:text-neutral-dark">
+        Ingresos vs. gastos
+      </figcaption>
+      <div
+        role="img"
+        aria-label="Gráfico de barras comparando ingresos y gastos por periodo"
+        className="h-72 w-full md:h-96"
+      >
+        <Bar data={data} options={options} />
+      </div>
+      <table className="sr-only">
+        <caption>Datos de ingresos y gastos por periodo</caption>
+        <thead>
+          <tr>
+            <th scope="col">Periodo</th>
+            <th scope="col">Ingresos</th>
+            <th scope="col">Gastos</th>
+          </tr>
+        </thead>
+        <tbody>
+          {labels.map((label, index) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{formatCurrency(incomesValues[index])}</td>
+              <td>{formatCurrency(expensesValues[index])}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
   )
 }
 

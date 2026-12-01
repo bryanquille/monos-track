@@ -18,37 +18,33 @@ function HamburguerMenuButton() {
     }
   }, [isHambMenuOpen])
 
-
   return (
     <button
       type="button"
-      className='cursor-pointer flex flex-col justify-center ite gap-0.75 md:hidden'
+      aria-label={isHambMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+      aria-expanded={isHambMenuOpen}
+      aria-controls="main-navigation"
+      className="flex size-9 flex-col items-center justify-center gap-1.5 rounded-lg text-secondary-light transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none md:hidden dark:text-neutral-dark dark:hover:bg-white/5"
       onClick={toggleHambMenu}
     >
       <span
         className={cn(
-          'w-6 h-1 block rounded-xl bg-secondary-light transform transition-transform duration-300 dark:bg-neutral-dark',
-          {
-            'translate-y-0.75 rotate-45': isHambMenuOpen
-          }
+          'block h-0.5 w-5 rounded-full bg-current transition-transform duration-200',
+          isHambMenuOpen && 'translate-y-2 rotate-45',
         )}
-      ></span>
+      />
       <span
         className={cn(
-          'w-6 h-1 block rounded-xl bg-secondary-light transition-all duration-300 dark:bg-neutral-dark',
-          {
-            'hidden': isHambMenuOpen,
-          }
+          'block h-0.5 w-5 rounded-full bg-current transition-opacity duration-200',
+          isHambMenuOpen && 'opacity-0',
         )}
-      ></span>
+      />
       <span
         className={cn(
-          'w-6 h-1 block rounded-xl bg-secondary-light transform transition-transform duration-300 dark:bg-neutral-dark',
-          {
-            '-translate-y-0.75 -rotate-45': isHambMenuOpen
-          }
+          'block h-0.5 w-5 rounded-full bg-current transition-transform duration-200',
+          isHambMenuOpen && '-translate-y-2 -rotate-45',
         )}
-      ></span>
+      />
     </button>
   )
 }

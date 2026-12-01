@@ -1,95 +1,81 @@
 import { ArrowRight, Eye, EyeOff } from "lucide-react"
 import { useForm, type SubmitHandler } from "react-hook-form"
-import { LoginSchema, type LoginData } from "../schemas/loginSchema"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { cn } from "../../../shared/utils/cn";
-import { useShowPassword } from "../../../shared/hooks/useShowPassword";
-import Loader from "../../../shared/components/Loader";
-import { useLoginForm } from "../hooks/useLoginForm";
+import { LoginSchema, type LoginData } from "../schemas/loginSchema"
+import { useShowPassword } from "../../../shared/hooks/useShowPassword"
+import { useLoginForm } from "../hooks/useLoginForm"
+import { Button, Field, Input } from "../../../shared/components/ui"
 
 function LoginForm() {
   const { showPassword, toggleShowPassword } = useShowPassword()
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<LoginData>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<LoginData>({
     resolver: zodResolver(LoginSchema),
   })
   const { mutate, isPending } = useLoginForm()
+
   const onSubmit: SubmitHandler<LoginData> = (data) => {
-    mutate(data)
-    reset()
+    mutate(data, {
+      onSuccess: () => reset(),
+    })
   }
 
-  if (isPending) return <Loader className="mt-10" text="Iniciando sesión" />
-
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className='w-[85%] max-w-100 mt-4 p-6 flex flex-col gap-4 rounded-xl dark:bg-secondary-light dark:shadow-sm dark:shadow-neutral-light/50'
-    >
-      <div className='flex flex-col gap-1.5'>
-        <label
-          htmlFor="email"
-          className='dark:text-neutral-dark'
-        >
-          Correo electrónico
-        </label>
-        <input
-          type="email"
-          id="email"
-          placeholder='john_doe@email.com'
-          autoComplete='email'
-          {...register('email')}
-          className='px-5 py-3 border-2 border-secondary-light/70 rounded-md dark:border-neutral-light/70 dark:text-neutral-dark'
-        />
-        {errors.email && (
-          <p className='text-sm text-red-500 mt-1'>
-            {errors.email.message}
-          </p>
-        )}
-      </div>
-      <div className='relative flex flex-col gap-1.5'>
-        <label
-          htmlFor="password"
-          className='dark:text-neutral-dark'
-        >
-          Contraseña
-        </label>
-        <div className="relative w-full">
-          <input
-            type={showPassword ? 'text' : 'password'}
-            id="password"
-            placeholder='••••••••'
-            {...register('password')}
-            className='w-full px-5 py-3 border-2 border-secondary-light/70 rounded-md dark:border-neutral-light/70 dark:text-neutral-dark'
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <Field id="email" label="Correo electrónico" error={errors.email?.message} required>
+        {(fieldProps) => (
+          <Input
+            {...fieldProps}
+            type="email"
+            placeholder="tu@email.com"
+            autoComplete="email"
+            invalid={Boolean(errors.email)}
+            {...register("email")}
           />
-          <button
-            type="button"
-            className='absolute top-1/2 right-4 cursor-pointer transform -translate-y-1/2 dark:text-neutral-dark'
-            onClick={toggleShowPassword}
-          >
-            {showPassword ? (
-              <EyeOff className='dark:text-neutral-dark/70 hover:opacity-70 transition-all duration-200' />
-            ) : (
-              <Eye className='dark:text-neutral-dark/70 hover:opacity-70 transition-all duration-200' />
-            )}
-          </button>
-        </div>
-        {errors.password && (
-          <p className='text-sm text-red-500 mt-1'>
-            {errors.password.message}
-          </p>
         )}
-      </div>
-      <button
+      </Field>
+
+      <Field id="password" label="Contraseña" error={errors.password?.message} required>
+        {(fieldProps) => (
+          <div className="relative">
+            <Input
+              {...fieldProps}
+              type={showPassword ? "text" : "password"}
+              placeholder="••••••••"
+              autoComplete="current-password"
+              invalid={Boolean(errors.password)}
+              className="pr-11"
+              {...register("password")}
+            />
+            <button
+              type="button"
+              onClick={toggleShowPassword}
+              aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+              aria-controls="password"
+              className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-gray-text transition-colors hover:bg-slate-100 hover:text-secondary-light focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none dark:text-neutral-light/80 dark:hover:bg-white/5 dark:hover:text-neutral-dark"
+            >
+              {showPassword ? (
+                <EyeOff size={18} aria-hidden="true" />
+              ) : (
+                <Eye size={18} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        )}
+      </Field>
+
+      <Button
         type="submit"
-        disabled={isPending}
-        className={cn(
-          'cursor-pointer p-2 flex justify-center items-center gap-2 rounded-md bg-primary text-white font-bold text-2xl transition-all duration-200 hover:bg-primary/80',
-          isPending ? 'bg-primary/50 cursor-not-allowed' : '',
-        )}
+        isLoading={isPending}
+        rightIcon={<ArrowRight size={18} aria-hidden="true" />}
+        className="mt-2 w-full"
       >
-        <span>Iniciar sesión</span>
-        <ArrowRight className='stroke-3' />
-      </button>
+        Iniciar sesión
+      </Button>
     </form>
   )
 }
