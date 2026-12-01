@@ -14,7 +14,8 @@
     "db:pull": "supabase db pull",
     "db:push": "supabase db push",
     "db:diff": "supabase db diff",
-    "db:new": "supabase migration new"
+    "db:new": "supabase migration new",
+    "db:local": "node scripts/dev-db.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
