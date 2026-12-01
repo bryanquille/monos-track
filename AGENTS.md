@@ -7,6 +7,7 @@
 - Lint: `pnpm run lint` (ESLint over repo)
 - Preview prod build: `pnpm run preview`
 - Supabase local CLI (dev dep): `pnpm run db:start|db:stop|db:reset|db:pull|db:push|db:diff`, `pnpm run db:new -- <name>`
+- Supabase local workaround (temp workdir, Windows/WSL legacy storage): `pnpm db:local [--reset|--stop]` (see `docs/features/settings.md`)
 
 No test script/runner is configured. Verify changes with `pnpm run lint` and `pnpm run build` when relevant.
 

@@ -1,6 +1,6 @@
 # Backlog
 
-Última actualización: 2026-11-29
+Última actualización: 2026-11-30
 Origen: [Auditoría 2026-11-29](audits/2026-11-29-app-review.md)
 
 Estados: `Pendiente` | `En curso` | `Hecho` | `Descartado`
@@ -62,20 +62,20 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | S-1 | Perfil: nombre, apellido y email de solo lectura | P0-2 | Hecho |
 | S-2 | Preferencias: tema claro/oscuro | — | Hecho |
 | S-3 | Preferencias: switch de auto-balance (solo persistencia) | — | Hecho |
-| S-4 | Preferencias: categorías personalizadas de gastos e ingresos | S-7 | En curso |
+| S-4 | Preferencias: categorías personalizadas de gastos e ingresos | S-7 | Hecho |
 | S-5 | Seguridad: cambio de contraseña con reautenticación | — | Hecho |
 | S-6 | Peligro: eliminación de cuenta con frase de confirmación | S-8 | En curso |
-| S-7 | Migración `user_categories` + RLS + grants | — | En curso |
+| S-7 | Migración `user_categories` + RLS + grants | — | Hecho |
 | S-8 | Edge Function `delete-account` | — | En curso |
 | S-9 | Tests y checklist manual de Settings | S-1..S-8 | Pendiente |
 
-> Implementación de código completada. La migración está creada pero no aplicada, y la Edge Function está creada pero no desplegada. Supabase local no pudo arrancar porque el entorno no tiene Docker/Podman. Vitest + RTL quedan en backlog por decisión del usuario.
+> Implementación de código completada. La migración `user_categories` está aplicada en remoto y validada localmente (RLS con dos usuarios y `anon` sin acceso); la Edge Function está creada pero no desplegada. El stack local se arranca con `pnpm db:local` (Windows/WSL usa storage v1.80.0 por Node 26/Alpine; Linux nativo usa la versión del repo). Vitest + RTL quedan en backlog por decisión del usuario.
 
 Ver [spec de Settings](features/settings.md).
 
 ## Notas de Supabase
 
-- Proyecto remoto consultado en modo lectura: solo existe `public.movements` (221 filas al momento de la revisión).
+- Proyecto remoto: `public.movements` (221 filas al momento de la revisión) y `public.user_categories` (migración aplicada el 2026-11-30).
 - Advisors de seguridad: `Leaked Password Protection` deshabilitado.
-- Advisors de performance: FK sin índice y RLS con `auth.uid()` reevaluado por fila.
-- La configuración local (`supabase/config.jsonc`) tiene `site_url` en 3000 y `seed.sql` inexistente.
+- Advisors de performance: RLS de `movements` con `auth.uid()` reevaluado por fila; `user_categories` usa `(select auth.uid())`.
+- La configuración local (`supabase/config.jsonc`) tiene `site_url` en 3000 y `seed.sql` inexistente; `pnpm db:local` desactiva seed/realtime en el workdir temporal.

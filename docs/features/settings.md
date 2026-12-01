@@ -7,27 +7,36 @@
 
 ## 0. Estado de implementación
 
-- Fecha: 2026-11-29
+- Fecha: 2026-11-30
 - Código: las cuatro secciones están implementadas (`ProfileSection`, `PreferencesSection`, `SecuritySection`, `DangerZoneSection`).
 - Refactors compartidos: `passwordSchema`, `PasswordStrength` y `useShowPassword` movidos a `src/shared/`; `queryClient` singleton con limpieza al cerrar sesión.
-- Migración: creada en `supabase/migrations/20261130041857_user_categories.sql`, pendiente de aplicar.
+- Migración: `supabase/migrations/20261130041857_user_categories.sql`, aplicada en remoto el 2026-11-30; RLS/grants verificados.
 - Edge Function: creada en `supabase/functions/delete-account/index.ts`, pendiente de desplegar.
-- Bloqueo de entorno: Supabase local no arranca porque no hay Docker/Podman; `.env` apunta al proyecto remoto.
+- Entorno local: `pnpm db:local` (workaround storage v1.80.0 en Windows/WSL por Node 26/Alpine); `.env` apunta al proyecto remoto.
 - Borrado de cuenta: sin feature flag; si la función no está desplegada, el cliente muestra un error controlado.
 - Tests: Vitest + React Testing Library quedan en backlog por decisión del usuario; verificación manual pendiente.
 
+### Verificado
+
+- Migración aplicada en remoto (2026-11-30) y validada localmente con las 4 migraciones.
+- RLS con dos usuarios: aislamiento correcto y `anon` sin acceso a `user_categories` (401).
+
 ### Pendiente para probar
 
-1. Aplicar la migración:
-   - Local: `pnpm run db:reset`
-   - Remoto: `pnpm run db:push` (requiere proyecto enlazado)
-2. Desplegar la Edge Function:
+1. Desplegar la Edge Function:
    ```bash
    supabase login
    supabase functions deploy delete-account
    ```
-3. Probar con un usuario de prueba: perfil, tema, auto-balance, categorías, contraseña y borrado.
-4. Verificar RLS con dos usuarios y que `anon` no puede leer `user_categories`.
+2. Probar con un usuario de prueba: perfil, tema, auto-balance, categorías, contraseña y borrado.
+
+### Entorno local
+
+- `pnpm db:local` arranca Supabase en un workdir temporal (`os.tmpdir()/monos-track-local`) sin modificar `supabase/config.jsonc` ni `.temp`.
+- Windows/WSL: fija storage `v1.80.0` y la migración `revoke-grants-to-unused-operations` por el segfault de Alpine + Node 26.
+- Linux nativo: usa la versión de storage del repo (`v1.100.0` si `.temp` está disponible; si no, el default del CLI). Si también falla, `pnpm db:local --legacy-storage`.
+- Flags: `--reset`, `--stop`, `--help`.
+- Requiere Docker y `pnpm install`; no ejecutar junto a `pnpm db:start` (mismos puertos).
 
 ## 1. Objetivo
 
