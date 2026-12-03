@@ -12,6 +12,18 @@ interface MovementsRegisterFormProps {
 }
 
 function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
+  "use no memo"
+
+  const getDefaultValues = () => ({
+    amount: '',
+    movementType: isIncome ? 'income' as const : 'expense' as const,
+    category: '',
+    paymentMethod: '',
+    description: '',
+    movementDate: '',
+    receiptUpload: undefined,
+  })
+
   const {
     register,
     handleSubmit,
@@ -21,14 +33,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
     formState: { errors }
   } = useForm<MovementInput, unknown, MovementOutput>({
     resolver: zodResolver(MovementsSchema),
-    defaultValues: {
-      amount: undefined,
-      movementType: isIncome ? 'income' : 'expense',
-      category: '',
-      paymentMethod: '',
-      description: '',
-      movementDate: '',
-    }
+    defaultValues: getDefaultValues(),
   })
 
   const { ref: rhfFileRef, ...fileRegisterRest } = register('receiptUpload');
@@ -66,15 +71,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
   const onSubmit = (data: MovementOutput) => {
     mutate(data, {
       onSuccess: () => {
-        reset({
-          movementType: isIncome ? 'income' : 'expense',
-          amount: undefined,
-          movementDate: undefined,
-          category: '',
-          paymentMethod: undefined,
-          description: '',
-          receiptUpload: undefined
-        })
+        reset(getDefaultValues(), { keepFieldsRef: true })
         setFileInputKey((key) => key + 1)
       }
     })
