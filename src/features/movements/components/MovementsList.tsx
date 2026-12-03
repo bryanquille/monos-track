@@ -1,11 +1,15 @@
 import { cn } from "../../../shared/utils/cn"
-import { Eye, Edit, Trash2 } from "lucide-react"
+import { Eye, Edit, Trash2, TriangleAlert } from "lucide-react"
 import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage"
 import { EXPENSE_CATEGORIES, MONEY_METHOD_CATEGORIES, INCOME_CATEGORIES } from "../../../shared/constants/constants"
 import { useState } from "react"
+import Loader from "../../../shared/components/Loader"
 
 interface MovementListProps {
   movements: FinancialDataListTypes[] | undefined
+  isPending?: boolean
+  isError?: boolean
+  error?: Error | null
   onViewDetails: (movement: FinancialDataListTypes) => void
   onEdit: (movement: FinancialDataListTypes) => void
   onDelete: (movement: FinancialDataListTypes) => void
@@ -13,11 +17,37 @@ interface MovementListProps {
 
 export const MovementList = ({
   movements,
+  isPending,
+  isError,
+  error,
   onViewDetails,
   onEdit,
   onDelete,
 }: MovementListProps) => {
   const [visibleCount, setVisibleCount] = useState<number>(10)
+
+  if (isPending) {
+    return (
+      <div className="w-full p-8 flex justify-center">
+        <Loader text="Cargando movimientos..." />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div
+        className="w-full p-8 flex flex-col items-center gap-2 text-center text-red-600 dark:text-red-400"
+        role="alert"
+      >
+        <TriangleAlert size={36} />
+        <p className="font-semibold">No se pudieron cargar los movimientos.</p>
+        <p className="text-sm">
+          {error?.message ?? 'Intenta recargar la página.'}
+        </p>
+      </div>
+    )
+  }
 
   if (!movements || movements.length === 0) {
     return (

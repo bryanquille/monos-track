@@ -23,7 +23,7 @@ No test script/runner is configured. Verify changes with `pnpm run lint` and `pn
 - Feature layout: `src/features/{auth,dashboard,movements,settings,home}` for domain UI/hooks/api/schemas; `src/shared/` for reusable components, stores, utils, Supabase client, constants.
 
 ## Conventions / Gotchas
-- State/data: Zustand for auth/theme/UI state; TanStack Query for server state. Dashboard and movements share query key `['financial-data']`; mutations that change movements should invalidate it.
+- State/data: Zustand for auth/theme/UI state; TanStack Query for server state. Financial queries use `financialDataKeys` (`src/shared/lib/queryKeys.ts`), scoped per user and view (`dashboard` / `movements`); mutations that change movements invalidate `financialDataKeys.user(userId)`.
 - Forms/validation: React Hook Form + Zod schemas (`src/features/*/schemas`). Movement categories/payment methods are defined in `src/shared/constants/constants.ts`; schema validation depends on these values.
 - Supabase access: use `src/shared/lib/supabase.ts`. Movement CRUD/storage logic is in `src/features/movements/api/movements.api.ts`; receipt upload/delete should keep DB and storage consistent (cleanup orphaned uploads on DB failure, as existing code does).
 - Styling: Tailwind CSS v4 via `@tailwindcss/vite`; `cn()` helper in `src/shared/utils/cn.ts`. UI text is primarily Spanish.
