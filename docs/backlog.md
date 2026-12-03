@@ -54,6 +54,7 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P2-15 | settings | El botón de editar avatar no hace nada | `src/features/settings/components/ProfileSection.tsx` | Hecho | Se reemplazó por un avatar estático con `UserCircle` |
 | P2-16 | ux | Sin error boundary ni estados de error/carga en queries | `src/app/App.tsx`, `DashboardPage.tsx`, `MovementsRegisterPage.tsx` | Pendiente | Añadir estados y boundary |
 | P2-17 | security | No hay configuración de cabeceras de seguridad en el repo | deployment | Pendiente | CSP/HSTS/X-Frame-Options si el hosting no las añade |
+| P2-18 | tooling | ESLint 9 deprecado | `package.json` | Hecho | ESLint 10.16.0 + `@eslint/js` 10.0.1; `pnpm audit deprecations` = 0 |
 
 ## Feature Settings
 
