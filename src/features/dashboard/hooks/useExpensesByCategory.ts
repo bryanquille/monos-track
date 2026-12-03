@@ -58,7 +58,10 @@ export const useExpensesByCategory = ({
     const monthSelectedIndex = MONTH_NAMES
       .indexOf(selectedMonth.slice(0, 1).toUpperCase() + selectedMonth.slice(1)) + 1
     const filteredByMonth = expensesData
-      .filter(item => Number(item.movement_date.slice(5, 7)) === monthSelectedIndex)
+      .filter(item =>
+        item.movement_date.slice(0, 4) === selectedYear &&
+        Number(item.movement_date.slice(5, 7)) === monthSelectedIndex
+      )
     const uniqueCategories = Array.from(new Set(filteredByMonth.map(item => item.category)))
     const categoryAndAmount = filteredByMonth.map(item => {
       return {

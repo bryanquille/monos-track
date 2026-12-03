@@ -4,12 +4,12 @@ import type { MovementOutput, MovementsData } from "../schemas/movementsSchema";
 export interface updateMovementInSupabasePropsTypes {
   id: string | undefined
   data: MovementOutput
-  oldReceiptPath: string | undefined
+  oldReceiptPath?: string | null
 }
 
 export interface deleteMovementFromSupabasePropsTypes {
   id: string | undefined
-  receiptPath: string | undefined
+  receiptPath?: string | null
 }
 
 export const submitMovementToSupabase = async (data: MovementsData) => {
@@ -72,7 +72,7 @@ export const updateMovementInSupabase = async ({
     throw new Error(`No se puede verificar tu sesión. Por favor vuelve a iniciar sesión.`)
   }
 
-  let newReceiptPath = oldReceiptPath;
+  let newReceiptPath = oldReceiptPath ?? null;
 
   // Receipt upload handling (Supabase Storage: 'receipts')
   if (data.receiptUpload && data.receiptUpload.length > 0) {

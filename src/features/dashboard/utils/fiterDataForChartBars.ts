@@ -8,9 +8,6 @@ export const filterDataForChartBars = (
   monthNames: string[],
   neededMonths: string
 ) => {
-  const selectedYearData = incomesVsExpenses
-    .filter(item => item.movement_date.slice(0, 4) === selectedYear)
-
   let requiredMonths: { year: number, month: string }[] = []
 
   if (neededMonths === 'available') {
@@ -34,10 +31,10 @@ export const filterDataForChartBars = (
   }
 
   const requiredMonthsData = requiredMonths.map(item => {
-    const dataByMonth = selectedYearData.filter(data => {
-      const dataYear = data.movement_date.slice(0, 4)
+    const dataByMonth = incomesVsExpenses.filter(data => {
+      const dataYear = Number(data.movement_date.slice(0, 4))
       const dataMonth = monthNames[Number(data.movement_date.slice(5, 7)) - 1]
-      return item.year === Number(dataYear) && item.month === dataMonth
+      return item.year === dataYear && item.month === dataMonth
     })
 
     const incomes = dataByMonth?.filter(item => item.movement_type === 'income')

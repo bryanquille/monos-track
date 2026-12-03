@@ -1,6 +1,6 @@
 # Backlog
 
-Última actualización: 2026-11-30
+Última actualización: 2026-12-02
 Origen: [Auditoría 2026-11-29](audits/2026-11-29-app-review.md)
 
 Estados: `Pendiente` | `En curso` | `Hecho` | `Descartado`
@@ -11,12 +11,12 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 
 | ID | Área | Hallazgo | Evidencia | Estado | Notas |
 |---|---|---|---|---|---|
-| P0-1 | movements | Editar un movimiento sin recibo no persiste y muestra éxito | `src/features/movements/hooks/useUpdateMovement.ts:14` | Pendiente | La mutación solo llama a la API si `oldReceiptPath` es truthy |
+| P0-1 | movements | Editar un movimiento sin recibo no persiste y muestra éxito | `src/features/movements/hooks/useUpdateMovement.ts:14` | Hecho | La mutación llama a la API siempre que exista `id`; `oldReceiptPath` nullable |
 | P0-2 | settings | Guardar perfil no hace nada y hace un GET nativo con datos en la URL | `src/features/settings/components/ProfileSection.tsx` | Hecho | RHF + Zod, email de solo lectura y sin GET nativo |
 | P0-3 | cache | Caché compartida entre usuarios y entre vistas con shapes distintos | `src/features/dashboard/pages/DashboardPage.tsx:26`, `src/features/movements/pages/MovementsRegisterPage.tsx:36`, `src/shared/lib/queryClient.ts` | En curso | `queryClient.clear()` al logout y al borrar cuenta; faltan keys por usuario |
-| P0-4 | dashboard | El gráfico mensual de gastos por categoría mezcla años | `src/features/dashboard/hooks/useExpensesByCategory.ts:60` | Pendiente | Falta filtrar por `selectedYear` |
-| P0-5 | dashboard | El gráfico de últimos 6 meses pierde datos del año anterior | `src/features/dashboard/utils/fiterDataForChartBars.ts:11` | Pendiente | `selectedYearData` excluye meses del año anterior |
-| P0-6 | movements | La fecha del modal de eliminación se muestra desplazada | `src/features/movements/components/MovementDeleteModal.tsx:47` | Pendiente | `new Date('YYYY-MM-DD').getDate() + 1` |
+| P0-4 | dashboard | El gráfico mensual de gastos por categoría mezcla años | `src/features/dashboard/hooks/useExpensesByCategory.ts:60` | Hecho | Filtra por `selectedYear` y mes antes de agrupar |
+| P0-5 | dashboard | El gráfico de últimos 6 meses pierde datos del año anterior | `src/features/dashboard/utils/fiterDataForChartBars.ts:11` | Hecho | Busca cada mes requerido sobre el dataset completo |
+| P0-6 | movements | La fecha del modal de eliminación se muestra desplazada | `src/features/movements/components/MovementDeleteModal.tsx:47` | Hecho | Nuevo helper `formatDateOnly` sin ajuste de zona horaria |
 
 ## P1 — Robustez
 

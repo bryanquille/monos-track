@@ -3,7 +3,8 @@ import { useDeleteMovement } from "../hooks/useDeleteMovement";
 import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage";
 import { cn } from "../../../shared/utils/cn";
 import { AlertTriangle, X } from "lucide-react";
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, MONTH_NAMES } from "../../../shared/constants/constants";
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../../shared/constants/constants";
+import { formatDateOnly } from "../../../shared/utils/formatDateOnly";
 
 interface MovementDeleteModalPropsTypes {
   isOpen: boolean
@@ -43,11 +44,7 @@ function MovementDeleteModal({ isOpen, onClose, movement }: MovementDeleteModalP
     : EXPENSE_CATEGORIES.find(item => item.value === movement.category)?.label || movement.category
 
   // Format movement date
-  const createdDate = new Date(movement.movement_date)
-  const formattedDay = String(createdDate.getDate() + 1).padStart(2, '0')
-  const formattedMonth = MONTH_NAMES[createdDate.getMonth()].slice(0, 3)
-  const formattedYear = createdDate.getFullYear()
-  const formattedDate = `${formattedDay}-${formattedMonth}-${formattedYear}`
+  const formattedDate = formatDateOnly(movement.movement_date)
 
   return (
     <section
