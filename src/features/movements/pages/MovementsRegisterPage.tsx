@@ -12,6 +12,8 @@ import { useEditMovement } from "../hooks/useEditMovement";
 import MovementEditModal from "../components/MovementEditModal";
 import MovementDeleteModal from "../components/MovementDeleteModal";
 import { useDeleteMovementModal } from "../hooks/useDeleteMovementModal";
+import { financialDataKeys } from "../../../shared/lib/queryKeys";
+import { useAuthStore } from "../../auth/store/authStore";
 
 export interface FinancialDataListTypes {
   amount: number
@@ -28,12 +30,17 @@ export interface FinancialDataListTypes {
 
 function MovementsRegisterPage() {
   const [isIncome, setIsIncome] = useState(true)
+  const userId = useAuthStore((state) => state.user?.id)
 
   // Get data for movements
   const {
     data: movements,
+    isPending,
+    isError,
+    error,
   } = useQuery<FinancialDataListTypes[]>({
-    queryKey: ['financial-data'],
+    queryKey: financialDataKeys.movements(userId ?? ''),
+    enabled: Boolean(userId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from('movements')
@@ -135,6 +142,9 @@ function MovementsRegisterPage() {
         <main className={cn('p-4 md:p-8')}>
           <MovementList
             movements={movements}
+            isPending={isPending}
+            isError={isError}
+            error={error}
             onViewDetails={handleViewDetails}
             onEdit={handleOpenEdit}
             onDelete={handleOpenDelete}

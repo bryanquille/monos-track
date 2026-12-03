@@ -15,15 +15,19 @@ import { HigherExpenses } from "../components/HigherExpenses"
 import { useHigherExpenses } from "../hooks/useHigherExpenses"
 import DashboardFilters from "../components/DashboardFilters"
 import { useDashboardFilters } from "../hooks/useDashboardFilters"
+import { financialDataKeys } from "../../../shared/lib/queryKeys"
 
 function DashboardPage() {
+  const userId = useAuthStore((state) => state.user?.id)
+
   // Get the financial data for processing in dashboard elements
   const {
     data: financialData,
     // error: financialDataError,
     // isPending: isFinancialDataPending
   } = useQuery<FinancialDataTypes[]>({
-    queryKey: ['financial-data'],
+    queryKey: financialDataKeys.dashboard(userId ?? ''),
+    enabled: Boolean(userId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from('movements')
