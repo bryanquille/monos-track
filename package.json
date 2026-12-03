@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.17",
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@rolldown/plugin-babel": "^0.2.2",
     "@tanstack/eslint-plugin-query": "^5.108.4",
     "@tanstack/router-plugin": "^1.170.0",
@@ -50,7 +50,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
     "babel-plugin-react-compiler": "^1.0.0",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.4.0",

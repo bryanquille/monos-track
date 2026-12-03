@@ -52,7 +52,7 @@ export const useFinancialCardsData = ({
     const currentYearData = getDataByYear(financialData, selectedYear)
 
     let currentData = currentYearData
-    let previousData: dataTypes[] = []
+    let previousData: dataTypes[]
 
     if (isYearView) {
       previousData = getDataByYear(financialData, String(Number(selectedYear) - 1))
