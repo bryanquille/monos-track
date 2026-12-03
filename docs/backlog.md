@@ -1,6 +1,6 @@
 # Backlog
 
-Última actualización: 2026-12-02
+Última actualización: 2026-12-03
 Origen: [Auditoría 2026-11-29](audits/2026-11-29-app-review.md)
 
 Estados: `Pendiente` | `En curso` | `Hecho` | `Descartado`
@@ -22,7 +22,7 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 
 | ID | Área | Hallazgo | Evidencia | Estado | Notas |
 |---|---|---|---|---|---|
-| P1-1 | deps | Dependencias vulnerables | `pnpm audit --prod` | Pendiente | 1 crítica, 10 altas, 6 moderadas, 1 baja |
+| P1-1 | deps | Dependencias vulnerables | `pnpm audit --prod` | Hecho | `pnpm audit --prod` y `pnpm audit` = 0 (2026-12-03); sin overrides |
 | P1-2 | db | `truncate` concedido a `anon` y `authenticated` | `supabase/migrations/20261128033744_remote_schema.sql:39` | Pendiente | Revocar privilegios innecesarios |
 | P1-3 | db | FK `movements_user_id_fkey` sin índice | Advisor de performance de Supabase | Pendiente | Añadir índice por `user_id` |
 | P1-4 | db | Políticas RLS reevalúan `auth.uid()` por fila | Advisor de performance de Supabase | Pendiente | Usar `(select auth.uid())` |
