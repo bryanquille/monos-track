@@ -2,11 +2,14 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
+Last updated: 2026-12-05.
+
 ## Latest updates
 
 - Protected application area for dashboard, movements, and settings.
 - Financial dashboard with monthly/year filters, summary cards, income vs. expense charts, and expense breakdowns.
-- Movement management with create, list, detail, edit, and delete flows.
+- Movement management with create, list, detail, edit, and delete flows, plus repeated-submission protection and safe date-only formatting.
+- Financial query cache scoped by authenticated user and application view, with cache cleanup on logout/account deletion.
 - Receipt image uploads and signed/private receipt access through Supabase Storage.
 - Complete Settings page:
   - editable first and last name;
@@ -16,10 +19,10 @@ Monos Track is a personal finance application built with React 19, TypeScript, V
   - custom income and expense categories with RLS;
   - password change with reauthentication and active-session cleanup;
   - account deletion UI and Supabase Edge Function support.
-- Financial query cache scoped by authenticated user and app view, with cache cleanup on logout/account deletion.
 - Cross-platform local Supabase runner for Windows/WSL and native Linux.
-- Receipt, movement, and category data fixes, including timezone-safe date-only formatting.
-- Dependencies updated and ESLint 10 configured.
+- Dashboard chart filters and movement data loading corrected, including year/month boundaries.
+- Dependencies patched and upgraded; ESLint 10 is configured.
+- React Compiler enabled through the Vite/Babel toolchain.
 
 > The `delete-account` Edge Function is implemented but not yet deployed. The account deletion UI reports a controlled error until the function is available.
 
@@ -51,6 +54,7 @@ Monos Track is a personal finance application built with React 19, TypeScript, V
 - Lucide React
 - Sileo
 - ESLint
+- React Compiler
 
 ## Application routes
 
@@ -160,6 +164,8 @@ The Edge Function must have access to Supabase secrets for `SUPABASE_URL`, `SUPA
 - Some database recommendations and accessibility improvements remain pending in the backlog.
 - The account deletion Edge Function is implemented but not deployed by default.
 - Custom categories are managed in Settings but are not yet integrated into the movement form.
+- Login redirect parameters and several auth/UX improvements remain pending.
+- Supabase has pending database and security hardening tasks listed in the backlog.
 
 ## License
 
@@ -171,11 +177,14 @@ Private project. Do not distribute without authorization.
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
+Última actualización: 2026-12-05.
+
 ## Últimos cambios
 
 - Zona protegida de la aplicación para dashboard, movimientos y configuración.
 - Dashboard financiero con filtros por mes/año, tarjetas de resumen, gráficos de ingresos vs. gastos y desglose de categorías.
-- Gestión de movimientos con crear, listar, ver detalle, editar y eliminar.
+- Gestión de movimientos con crear, listar, ver detalle, editar y eliminar, protección frente a envíos repetidos y formato seguro de fechas.
+- Caché financiera aislada por usuario y vista de la aplicación, con limpieza al cerrar sesión o eliminar la cuenta.
 - Subida de comprobantes y acceso privado/firmado desde Supabase Storage.
 - Página de Configuración completa:
   - nombre y apellido editables;
@@ -185,10 +194,10 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
   - categorías personalizadas de ingresos y gastos con RLS;
   - cambio de contraseña con reautenticación y cierre de otras sesiones;
   - interfaz y Edge Function preparadas para eliminar la cuenta.
-- Caché financiera aislada por usuario y vista, con limpieza al cerrar sesión o eliminar la cuenta.
 - Lanzador local de Supabase compatible con Windows/WSL y Linux nativo.
-- Correcciones de movimientos, recibos y fechas con formato seguro sin cambios de zona horaria.
-- Dependencias actualizadas y ESLint 10 configurado.
+- Correcciones en los filtros de dashboard, carga de movimientos y límites entre años/meses.
+- Dependencias parcheadas y actualizadas; ESLint 10 configurado.
+- React Compiler habilitado mediante el toolchain de Vite/Babel.
 
 > La Edge Function `delete-account` está implementada, pero aún no está desplegada. La interfaz muestra un error controlado hasta que la función esté disponible.
 
@@ -220,6 +229,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Lucide React
 - Sileo
 - ESLint
+- React Compiler
 
 ## Rutas de la aplicación
 
@@ -329,6 +339,8 @@ La Edge Function necesita acceso a los secretos `SUPABASE_URL`, `SUPABASE_ANON_K
 - Algunas recomendaciones de base de datos y mejoras de accesibilidad siguen pendientes en el backlog.
 - La Edge Function de eliminación de cuenta está implementada, pero no desplegada por defecto.
 - Las categorías personalizadas se administran en Configuración, pero todavía no están integradas en el formulario de movimientos.
+- Los parámetros redirect de las rutas protegidas y varias mejoras de autenticación/UX siguen pendientes.
+- Supabase mantiene tareas pendientes de seguridad y endurecimiento de base de datos documentadas en el backlog.
 
 ## Licencia
 
