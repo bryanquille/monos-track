@@ -27,10 +27,10 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P1-3 | db | FK `movements_user_id_fkey` sin índice | Advisor de performance de Supabase | Hecho | Índice `movements_user_id_idx` aplicado en remoto (2026-12-06); desaparece el aviso de índice faltante (queda `unused_index` informativo, normal al ser nuevo) |
 | P1-4 | db | Políticas RLS reevalúan `auth.uid()` por fila | Advisor de performance de Supabase | Hecho | Políticas con `(select auth.uid())` aplicadas en remoto (2026-12-06); advisor `auth_rls_initplan` resuelto |
 | P1-5 | auth | Leaked Password Protection deshabilitado | Advisor de seguridad de Supabase | Pendiente | Bloqueado: la org está en Free Plan y la función requiere Pro (verificado 2026-12-06); activar tras upgrade |
-| P1-6 | auth | La app puede quedarse cargando si falla `getSession` | `src/app/RootComponent.tsx:27` | Pendiente | Añadir `catch/finally` |
+| P1-6 | auth | La app puede quedarse cargando si falla `getSession` | `src/app/RootComponent.tsx:27` | Hecho | `getSession` con `catch`; ante error cae a sin sesión y sale del loader (2026-12-06) |
 | P1-7 | testing | Sin tests ni CI | repo | Pendiente | Vitest + React Testing Library y pipeline |
-| P1-8 | dashboard | `HigherExpenses` puede romper con una categoría desconocida | `src/features/dashboard/components/HigherExpenses.tsx:40` | Pendiente | Usar `find` con fallback |
-| P1-9 | movements | Consistencia Storage/DB en update y delete | `src/features/movements/api/movements.api.ts:96`, `:135` | Pendiente | Evitar borrar el recibo antes de confirmar la DB |
+| P1-8 | dashboard | `HigherExpenses` puede romper con una categoría desconocida | `src/features/dashboard/components/HigherExpenses.tsx:40` | Hecho | `find` + fallback `📦`/valor original; ya no lanza con categorías desconocidas (2026-12-06) |
+| P1-9 | movements | Consistencia Storage/DB en update y delete | `src/features/movements/api/movements.api.ts:96`, `:135` | Hecho | Update: DB primero y limpieza después; delete: fila primero y Storage después. Verificado en local con 18 comprobaciones, incluidos fallos de DB forzados (2026-12-06) |
 | P1-10 | settings | El email de `updateUserProfile` se guarda en metadata, no en Auth | `src/features/settings/api/settings.api.ts` | Hecho | `updateProfile` ya no envía email |
 
 ## P2 — Calidad / UX
