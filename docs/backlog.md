@@ -23,10 +23,10 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | ID | Área | Hallazgo | Evidencia | Estado | Notas |
 |---|---|---|---|---|---|
 | P1-1 | deps | Dependencias vulnerables | `pnpm audit --prod` | Hecho | `pnpm audit --prod` y `pnpm audit` = 0 (2026-12-03); sin overrides |
-| P1-2 | db | `truncate` concedido a `anon` y `authenticated` | `supabase/migrations/20261128033744_remote_schema.sql:39` | En curso | Migración `20261206234727`; probado en local; pendiente aplicar en remoto |
-| P1-3 | db | FK `movements_user_id_fkey` sin índice | Advisor de performance de Supabase | En curso | Índice `movements_user_id_idx`; probado en local; pendiente aplicar en remoto |
-| P1-4 | db | Políticas RLS reevalúan `auth.uid()` por fila | Advisor de performance de Supabase | En curso | Políticas con `(select auth.uid())`; probado en local con dos usuarios; pendiente aplicar en remoto |
-| P1-5 | auth | Leaked Password Protection deshabilitado | Advisor de seguridad de Supabase | Pendiente | Solo disponible en Pro Plan; verificar plan antes de activar |
+| P1-2 | db | `truncate` concedido a `anon` y `authenticated` | `supabase/migrations/20261128033744_remote_schema.sql:39` | Hecho | Migración `20261206234727` aplicada en remoto (2026-12-06); `anon` sin privilegios y `authenticated` solo DML |
+| P1-3 | db | FK `movements_user_id_fkey` sin índice | Advisor de performance de Supabase | Hecho | Índice `movements_user_id_idx` aplicado en remoto (2026-12-06); desaparece el aviso de índice faltante (queda `unused_index` informativo, normal al ser nuevo) |
+| P1-4 | db | Políticas RLS reevalúan `auth.uid()` por fila | Advisor de performance de Supabase | Hecho | Políticas con `(select auth.uid())` aplicadas en remoto (2026-12-06); advisor `auth_rls_initplan` resuelto |
+| P1-5 | auth | Leaked Password Protection deshabilitado | Advisor de seguridad de Supabase | Pendiente | Bloqueado: la org está en Free Plan y la función requiere Pro (verificado 2026-12-06); activar tras upgrade |
 | P1-6 | auth | La app puede quedarse cargando si falla `getSession` | `src/app/RootComponent.tsx:27` | Pendiente | Añadir `catch/finally` |
 | P1-7 | testing | Sin tests ni CI | repo | Pendiente | Vitest + React Testing Library y pipeline |
 | P1-8 | dashboard | `HigherExpenses` puede romper con una categoría desconocida | `src/features/dashboard/components/HigherExpenses.tsx:40` | Pendiente | Usar `find` con fallback |
