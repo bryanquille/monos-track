@@ -24,9 +24,19 @@ function RootComponent() {
 
   // Manage session
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session?.user ?? null)
-    })
+    supabase.auth.getSession()
+      .then(({ data: { session }, error }) => {
+        if (error) {
+          console.error('No se pudo recuperar la sesión:', error.message)
+        }
+        setSession(session?.user ?? null)
+      })
+      .catch((error) => {
+        // Si falla la petición, salimos del loader y dejamos que los guards
+        // redirijan a login en lugar de quedarnos cargando indefinidamente.
+        console.error('No se pudo recuperar la sesión:', error)
+        setSession(null)
+      })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session?.user ?? null)

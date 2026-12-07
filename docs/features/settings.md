@@ -16,11 +16,6 @@
 - Borrado de cuenta: sin feature flag; si la función no está desplegada, el cliente muestra un error controlado.
 - Tests: Vitest + React Testing Library quedan en backlog por decisión del usuario; verificación manual pendiente.
 
-### Verificado
-
-- Migración aplicada en remoto (2026-11-30) y validada localmente con las 4 migraciones.
-- RLS con dos usuarios: aislamiento correcto y `anon` sin acceso a `user_categories` (401).
-
 ### Pendiente para probar
 
 1. Desplegar la Edge Function:
@@ -623,17 +618,21 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 
 ## 19. Definition of Done
 
-- [ ] Las cuatro secciones están implementadas y son responsive.
-- [ ] Perfil guarda nombre/apellido y el email es de solo lectura.
-- [ ] El tema y el auto-balance persisten.
-- [ ] Se pueden añadir categorías personalizadas de gasto e ingreso.
-- [ ] El cambio de contraseña reautentica y cierra otras sesiones.
+- [x] Las cuatro secciones están implementadas.
+- [ ] Las cuatro secciones son responsive (verificación manual pendiente).
+- [x] Perfil guarda nombre/apellido y el email es de solo lectura.
+- [x] El tema y el auto-balance persisten.
+- [x] Se pueden añadir categorías personalizadas de gasto e ingreso.
+- [x] El cambio de contraseña reautentica y cierra otras sesiones.
 - [ ] La eliminación de cuenta exige la frase correcta y borra datos.
-- [ ] No hay GET nativo ni datos personales en la URL.
-- [ ] Los formularios usan RHF + Zod.
-- [ ] Los datos remotos usan TanStack Query.
-- [ ] La UI usa Tailwind + `cn` y sigue el diseño actual.
-- [ ] Los errores se muestran con `sileo`.
-- [ ] RLS y Edge Function probados con dos usuarios.
-- [ ] `pnpm run lint` y `tsc --noEmit` pasan.
-- [ ] `docs/backlog.md` actualizado.
+- [x] No hay GET nativo ni datos personales en la URL.
+- [x] Los formularios usan RHF + Zod.
+- [x] Los datos remotos usan TanStack Query.
+- [x] La UI usa Tailwind + `cn` y sigue el diseño actual.
+- [x] Los errores se muestran con `sileo`.
+- [x] RLS probado con dos usuarios.
+- [ ] Edge Function probada con dos usuarios (pendiente de despliegue).
+- [x] `pnpm run lint` y `tsc -b` pasan.
+- [x] `docs/backlog.md` actualizado.
+
+> Checklist actualizado el 2026-12-06. Quedan pendientes el despliegue/prueba de la Edge Function, el flujo de borrado de cuenta (S-9) y la verificación manual de responsive.

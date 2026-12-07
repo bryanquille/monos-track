@@ -1,26 +1,41 @@
-﻿# Monos Track (English)
+# Monos Track (English)
 
-Monos Track is a personal finance tracking app built with React, TypeScript, Vite, Supabase, TanStack Router, and TanStack Query. The current version includes a redesigned landing page, session-aware auth, a protected dashboard, movement registration with history, and a profile settings surface.
+Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
+
+Last updated: 2026-12-05.
 
 ## Latest updates
 
-- Redesigned landing page with product messaging, feature highlights, and call-to-action sections.
-- Supabase session synchronization through a Zustand auth store and root app bootstrap.
-- Protected routes for the home dashboard, movement tracker, and settings pages.
-- Financial dashboard with summary cards, monthly filters, and income vs. expense charts.
-- Movement registry with add, view details, edit, and listing flows backed by Supabase.
-- Light/dark theme persistence and responsive UI updates across the app.
+- Protected application area for dashboard, movements, and settings.
+- Financial dashboard with monthly/year filters, summary cards, income vs. expense charts, and expense breakdowns.
+- Movement management with create, list, detail, edit, and delete flows, plus repeated-submission protection and safe date-only formatting.
+- Financial query cache scoped by authenticated user and application view, with cache cleanup on logout/account deletion.
+- Receipt image uploads and signed/private receipt access through Supabase Storage.
+- Complete Settings page:
+  - editable first and last name;
+  - read-only login email;
+  - persisted light/dark theme;
+  - auto-balance preference stored in Supabase user metadata;
+  - custom income and expense categories with RLS;
+  - password change with reauthentication and active-session cleanup;
+  - account deletion UI and Supabase Edge Function support.
+- Cross-platform local Supabase runner for Windows/WSL and native Linux.
+- Dashboard chart filters and movement data loading corrected, including year/month boundaries.
+- Dependencies patched and upgraded; ESLint 10 is configured.
+- React Compiler enabled through the Vite/Babel toolchain.
 
-## Highlights
+> The `delete-account` Edge Function is implemented but not yet deployed. The account deletion UI reports a controlled error until the function is available.
 
-- Supabase authentication for sign-up, login, logout, and session persistence.
-- Protected route guards for dashboard, movement registration, and settings screens.
-- Dashboard with summary cards, monthly filters, and charts for income vs. expenses and category breakdowns.
-- Movement form with type, category, amount, payment method, date, description, and optional receipt upload support.
-- Movement history with real-time data from Supabase, plus detail and edit modals.
-- Persistent light and dark themes using Zustand.
-- Form validation with React Hook Form and Zod.
-- Responsive interface designed for desktop, tablet, and mobile screens.
+## Features
+
+- Supabase authentication and session persistence.
+- Route protection with TanStack Router `beforeLoad` guards.
+- Dashboard metrics and Chart.js visualizations.
+- Movement form validation with React Hook Form and Zod.
+- Optional movement receipt uploads in the private `receipts` Supabase bucket.
+- Movement history loaded by the Supabase client.
+- User settings for profile, preferences, password security, custom categories, and account deletion.
+- Persistent light/dark theme and responsive interface.
 
 ## Tech stack
 
@@ -34,98 +49,123 @@ Monos Track is a personal finance tracking app built with React, TypeScript, Vit
 - React Hook Form
 - Zod
 - Supabase JS
-- Chart.js + react-chartjs-2
+- Supabase Postgres, Storage, Auth, RLS, and Edge Functions
+- Chart.js and react-chartjs-2
 - Lucide React
+- Sileo
 - ESLint
-- Prettier
+- React Compiler
 
-## Current app flow
+## Application routes
 
-- `/` — public home page with product overview and CTA
-- `/login` — login page
-- `/register` — registration page
-- `/dashboard` — protected dashboard
+- `/` — public landing page
+- `/login` — sign in
+- `/register` — registration
+- `/dashboard` — protected financial dashboard
 - `/dashboard/movements` — movement registration and history
-- `/dashboard/settings` — user settings page
+- `/dashboard/settings` — profile, preferences, security, and account settings
 
 ## Project structure
 
-- `src/app/` — app bootstrap and global root component
-- `src/features/auth/` — authentication pages, forms, store, and session logic
-- `src/features/dashboard/` — dashboard UI, metrics hooks, chart logic, and filters
-- `src/features/movements/` — movement form, list, validation, details, edit modal, and API integration
-- `src/features/home/` — landing page and product marketing sections
-- `src/features/settings/` — settings screen and profile configuration UI
-- `src/shared/` — reusable UI, stores, utilities, and Supabase client configuration
-- `src/routes/` — route tree and protected route guards
+- `src/app/` — application bootstrap and root provider/component
+- `src/features/auth/` — authentication UI, schemas, hooks, and auth store
+- `src/features/home/` — public landing page
+- `src/features/dashboard/` — dashboard cards, charts, filters, and hooks
+- `src/features/movements/` — movement form, listing, modals, schemas, and API
+- `src/features/settings/` — profile, preferences, categories, password, and account deletion
+- `src/shared/` — reusable components, stores, constants, schemas, utilities, and Supabase setup
+- `src/routes/` — TanStack Router routes and auth guards
+- `supabase/migrations/` — database and RLS migrations
+- `supabase/functions/delete-account/` — account deletion Edge Function
+- `scripts/dev-db.mjs` — cross-platform local Supabase launcher
 
 ## Documentation
 
-- [Documentation index](docs/README.md) — audits, backlog, and feature specs
-- [App review 2026-11-29](docs/audits/2026-11-29-app-review.md) — full application audit
-- [Backlog](docs/backlog.md) — pending work and priorities
-- [Settings feature](docs/features/settings.md) — settings spec
+- [Documentation index](docs/README.md)
+- [Application audit](docs/audits/2026-11-29-app-review.md)
+- [Backlog](docs/backlog.md)
+- [Settings specification](docs/features/settings.md)
 
 ## Environment variables
 
-Create a `.env` file in the project root with the following values:
+Create a `.env` file in the project root:
 
 ```env
 VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
+VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 ```
 
-The app also depends on the Supabase storage bucket `receipts` for uploaded movement receipts.
+The application requires a private Supabase Storage bucket named `receipts`. Receipt paths use the `${user.id}/${filename}` format.
 
 ## Installation
 
-1. Clone the repository:
-
-```bash
-git clone <repository-url>
-cd monos-track
-```
-
-2. Install the dependencies:
-
 ```bash
 pnpm install
-```
-
-3. Start the development server:
-
-```bash
 pnpm run dev
 ```
 
-4. Open the app in your browser at `http://localhost:5173`.
+The Vite development server runs at `http://localhost:5173` by default.
 
 ## Available scripts
 
-- `pnpm run dev` — starts the Vite development server
-- `pnpm run build` — creates a production build
-- `pnpm run lint` — runs ESLint across the project
-- `pnpm run preview` — previews the production build locally
+| Command | Description |
+|---|---|
+| `pnpm run dev` | Start the Vite development server |
+| `pnpm run build` | Run the TypeScript build and create a production bundle |
+| `pnpm run lint` | Run ESLint across the repository |
+| `pnpm run preview` | Preview the production build |
+| `pnpm run db:start` | Start the Supabase local stack |
+| `pnpm run db:stop` | Stop the Supabase local stack |
+| `pnpm run db:reset` | Reset the local Supabase database |
+| `pnpm run db:pull` | Pull remote database changes |
+| `pnpm run db:push` | Push local database changes |
+| `pnpm run db:diff` | Compare local and remote database schemas |
+| `pnpm run db:new -- <name>` | Create a new Supabase migration |
 
-## Key implementation notes
+Cross-platform local database helper:
 
-- `src/main.tsx` initializes the React Query client and app entry point.
-- `src/app/RootComponent.tsx` syncs the Supabase session and applies the saved theme.
-- `src/shared/lib/supabase.ts` contains the client setup and environment variable validation.
-- `src/features/auth/store/authStore.ts` manages authentication state and session updates.
-- `src/routes/*` uses TanStack Router `beforeLoad` guards to protect private pages.
-- `src/features/dashboard/pages/DashboardPage.tsx` loads financial data and renders summary cards and charts.
-- `src/features/movements/pages/MovementsRegisterPage.tsx` coordinates the movement form, list, and side modals.
-- `src/routeTree.gen.ts` is a generated route tree used by TanStack Router for app navigation.
+```bash
+pnpm run db:local
+pnpm run db:local -- --reset
+pnpm run db:local -- --stop
+pnpm run db:local -- --help
+```
 
-## Notes
+The local helper uses a temporary work directory and requires Docker.
 
-- The project uses Zustand for lightweight state management.
-- Private pages are guarded before loading to prevent unauthorized access.
-- The theme preference is persisted in the browser.
-- Forms use `react-hook-form` with Zod schemas for validation.
-- The app maintains a real-time flow between Supabase, the dashboard, and the movement registry.
-- Development tools such as TanStack Query Devtools and Router Devtools are included for debugging.
+## Supabase setup
+
+The database migrations include movement receipts, private bucket configuration, owner-based storage paths, and per-user custom categories with RLS.
+
+To deploy the account deletion function:
+
+```bash
+supabase login
+supabase functions deploy delete-account
+```
+
+The Edge Function must have access to Supabase secrets for `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
+
+## Implementation notes
+
+- `src/main.tsx` creates the React Query client and renders the application.
+- `src/app/RootComponent.tsx` synchronizes the Supabase session and applies the saved theme.
+- `src/shared/lib/supabase.ts` validates environment variables and creates the Supabase client.
+- `src/features/auth/store/authStore.ts` owns the authentication state.
+- `src/shared/lib/queryKeys.ts` provides financial query keys scoped by user and view.
+- `src/shared/lib/queryClient.ts` provides the TanStack Query client; logout clears shared cached data.
+- `src/features/movements/api/movements.api.ts` handles movement CRUD and receipt storage consistency.
+- `src/shared/utils/formatDateOnly.ts` prevents timezone shifts for date-only values.
+- `src/routeTree.gen.ts` is generated by TanStack Router and must not be edited manually.
+
+## Current limitations
+
+- No automated test runner or CI pipeline is configured.
+- Some database recommendations and accessibility improvements remain pending in the backlog.
+- The account deletion Edge Function is implemented but not deployed by default.
+- Custom categories are managed in Settings but are not yet integrated into the movement form.
+- Login redirect parameters and several auth/UX improvements remain pending.
+- Supabase has pending database and security hardening tasks listed in the backlog.
 
 ## License
 
@@ -135,27 +175,42 @@ Private project. Do not distribute without authorization.
 
 # Monos Track (Español)
 
-Monos Track es una aplicación para controlar finanzas personales construida con React, TypeScript, Vite, Supabase, TanStack Router y TanStack Query. La versión actual incluye una landing page rediseñada, autenticación con sesión, un dashboard protegido, registro de movimientos con historial y una vista de configuración de perfil.
+Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
+
+Última actualización: 2026-12-05.
 
 ## Últimos cambios
 
-- Landing page rediseñada con mensajes de producto, destacados y llamadas a la acción.
-- Sincronización de sesión con Supabase desde un store de Zustand y el arranque global de la aplicación.
-- Rutas protegidas para el dashboard principal, el registro de movimientos y la pantalla de configuración.
-- Dashboard financiero con tarjetas de resumen, filtros mensuales y gráficos de ingresos vs. gastos.
-- Registro de movimientos con flujo de alta, detalle, edición y listado respaldado por Supabase.
-- Tema claro/oscuro persistente y ajustes responsivos en la interfaz.
+- Zona protegida de la aplicación para dashboard, movimientos y configuración.
+- Dashboard financiero con filtros por mes/año, tarjetas de resumen, gráficos de ingresos vs. gastos y desglose de categorías.
+- Gestión de movimientos con crear, listar, ver detalle, editar y eliminar, protección frente a envíos repetidos y formato seguro de fechas.
+- Caché financiera aislada por usuario y vista de la aplicación, con limpieza al cerrar sesión o eliminar la cuenta.
+- Subida de comprobantes y acceso privado/firmado desde Supabase Storage.
+- Página de Configuración completa:
+  - nombre y apellido editables;
+  - email de inicio de sesión solo lectura;
+  - tema claro/oscuro persistido;
+  - preferencia de arrastre automático guardada en los metadatos del usuario;
+  - categorías personalizadas de ingresos y gastos con RLS;
+  - cambio de contraseña con reautenticación y cierre de otras sesiones;
+  - interfaz y Edge Function preparadas para eliminar la cuenta.
+- Lanzador local de Supabase compatible con Windows/WSL y Linux nativo.
+- Correcciones en los filtros de dashboard, carga de movimientos y límites entre años/meses.
+- Dependencias parcheadas y actualizadas; ESLint 10 configurado.
+- React Compiler habilitado mediante el toolchain de Vite/Babel.
 
-## Características principales
+> La Edge Function `delete-account` está implementada, pero aún no está desplegada. La interfaz muestra un error controlado hasta que la función esté disponible.
 
-- Autenticación con Supabase para registro, inicio de sesión, cierre de sesión y persistencia de sesión.
-- Guardas de rutas protegidas para el panel, registro de movimientos y configuración.
-- Panel financiero con tarjetas de resumen, filtros mensuales y gráficos de ingresos vs gastos y desglose por categorías.
-- Formulario de movimientos con tipo, categoría, monto, método de pago, fecha, descripción y soporte para comprobantes opcionales.
-- Historial de movimientos con datos en tiempo real desde Supabase, además de modales de detalle y edición.
-- Tema claro/oscuro persistente usando Zustand.
+## Características
+
+- Autenticación y persistencia de sesión con Supabase.
+- Protección de rutas mediante guardas `beforeLoad` de TanStack Router.
+- Métricas y visualizaciones con Chart.js.
 - Validación de formularios con React Hook Form y Zod.
-- Interfaz responsive para pantallas de escritorio, tablet y móvil.
+- Comprobantes opcionales en el bucket privado `receipts` de Supabase.
+- Historial de movimientos respaldado por Supabase.
+- Configuración de perfil, preferencias, seguridad, categorías y cuenta.
+- Tema claro/oscuro persistente e interfaz responsive.
 
 ## Stack tecnológico
 
@@ -169,98 +224,123 @@ Monos Track es una aplicación para controlar finanzas personales construida con
 - React Hook Form
 - Zod
 - Supabase JS
-- Chart.js + react-chartjs-2
+- Supabase Postgres, Storage, Auth, RLS y Edge Functions
+- Chart.js y react-chartjs-2
 - Lucide React
+- Sileo
 - ESLint
-- Prettier
+- React Compiler
 
-## Flujo actual de la aplicación
+## Rutas de la aplicación
 
-- `/` — página pública de inicio con presentación del producto y CTA
-- `/login` — página de inicio de sesión
-- `/register` — página de registro
-- `/dashboard` — panel protegido
+- `/` — landing page pública
+- `/login` — inicio de sesión
+- `/register` — registro
+- `/dashboard` — dashboard financiero protegido
 - `/dashboard/movements` — registro e historial de movimientos
-- `/dashboard/settings` — página de configuración del usuario
+- `/dashboard/settings` — perfil, preferencias, seguridad y configuración de cuenta
 
 ## Estructura del proyecto
 
-- `src/app/` — arranque de la app y componente raíz global
-- `src/features/auth/` — páginas de autenticación, formularios, store y lógica de sesión
-- `src/features/dashboard/` — interfaz del dashboard, hooks de métricas, lógica de gráficos y filtros
-- `src/features/movements/` — formulario de movimientos, listado, validación, detalle, modal de edición e integración con la API
-- `src/features/home/` — landing page y secciones de marketing del producto
-- `src/features/settings/` — pantalla de configuración y UI para perfil
-- `src/shared/` — UI reutilizable, stores, utilidades y configuración del cliente de Supabase
-- `src/routes/` — árbol de rutas y guardas de rutas protegidas
+- `src/app/` — arranque de la aplicación y componente raíz
+- `src/features/auth/` — interfaz, schemas, hooks y store de autenticación
+- `src/features/home/` — landing page pública
+- `src/features/dashboard/` — tarjetas, gráficos, filtros y hooks del dashboard
+- `src/features/movements/` — formulario, listado, modales, schemas y API de movimientos
+- `src/features/settings/` — perfil, preferencias, categorías, contraseña y eliminación de cuenta
+- `src/shared/` — componentes reutilizables, stores, constantes, schemas, utilidades y Supabase
+- `src/routes/` — rutas de TanStack Router y guardas de autenticación
+- `supabase/migrations/` — migraciones de base de datos y RLS
+- `supabase/functions/delete-account/` — Edge Function para eliminar cuentas
+- `scripts/dev-db.mjs` — lanzador multiplataforma de Supabase local
 
 ## Documentación
 
-- [Índice de documentación](docs/README.md) — auditorías, backlog y specs de features
-- [Auditoría 2026-11-29](docs/audits/2026-11-29-app-review.md) — revisión completa de la aplicación
-- [Backlog](docs/backlog.md) — trabajo pendiente y prioridades
-- [Feature Settings](docs/features/settings.md) — spec de configuración
+- [Índice de documentación](docs/README.md)
+- [Auditoría de la aplicación](docs/audits/2026-11-29-app-review.md)
+- [Backlog](docs/backlog.md)
+- [Especificación de Configuración](docs/features/settings.md)
 
 ## Variables de entorno
 
-Crea un archivo `.env` en la raíz del proyecto con los siguientes valores:
+Crea un archivo `.env` en la raíz del proyecto:
 
 ```env
 VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
+VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 ```
 
-La aplicación también depende del bucket de almacenamiento de Supabase llamado `receipts` para los comprobantes de movimientos subidos.
+La aplicación requiere un bucket privado de Supabase Storage llamado `receipts`. Las rutas de recibos usan el formato `${user.id}/${filename}`.
 
 ## Instalación
 
-1. Clona el repositorio:
-
-```bash
-git clone <repository-url>
-cd monos-track
-```
-
-2. Instala las dependencias:
-
 ```bash
 pnpm install
-```
-
-3. Inicia el servidor de desarrollo:
-
-```bash
 pnpm run dev
 ```
 
-4. Abre la aplicación en el navegador en `http://localhost:5173`.
+El servidor de desarrollo de Vite estará disponible en `http://localhost:5173` por defecto.
 
 ## Scripts disponibles
 
-- `pnpm run dev` — inicia el servidor de desarrollo de Vite
-- `pnpm run build` — crea una compilación de producción
-- `pnpm run lint` — ejecuta ESLint en todo el proyecto
-- `pnpm run preview` — previsualiza la compilación de producción localmente
+| Comando | Descripción |
+|---|---|
+| `pnpm run dev` | Inicia el servidor de desarrollo de Vite |
+| `pnpm run build` | Ejecuta el build de TypeScript y genera el bundle de producción |
+| `pnpm run lint` | Ejecuta ESLint en todo el repositorio |
+| `pnpm run preview` | Previsualiza el build de producción |
+| `pnpm run db:start` | Inicia Supabase local |
+| `pnpm run db:stop` | Detiene Supabase local |
+| `pnpm run db:reset` | Reinicia la base de datos local |
+| `pnpm run db:pull` | Obtiene cambios remotos de la base de datos |
+| `pnpm run db:push` | Envía cambios locales de la base de datos |
+| `pnpm run db:diff` | Compara los schemas local y remoto |
+| `pnpm run db:new -- <name>` | Crea una nueva migración de Supabase |
+
+Ayudante local multiplataforma:
+
+```bash
+pnpm run db:local
+pnpm run db:local -- --reset
+pnpm run db:local -- --stop
+pnpm run db:local -- --help
+```
+
+El ayudante usa un directorio temporal y requiere Docker.
+
+## Configuración de Supabase
+
+Las migraciones incluyen recibos de movimientos, configuración del bucket privado, rutas de Storage asociadas al propietario y categorías personalizadas por usuario con RLS.
+
+Para desplegar la función de eliminación de cuenta:
+
+```bash
+supabase login
+supabase functions deploy delete-account
+```
+
+La Edge Function necesita acceso a los secretos `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## Notas clave de implementación
 
-- `src/main.tsx` inicializa el cliente de React Query y el punto de entrada de la aplicación.
+- `src/main.tsx` crea el cliente de React Query y renderiza la aplicación.
 - `src/app/RootComponent.tsx` sincroniza la sesión de Supabase y aplica el tema guardado.
-- `src/shared/lib/supabase.ts` contiene la configuración del cliente y la validación de variables de entorno.
-- `src/features/auth/store/authStore.ts` gestiona el estado de autenticación y actualizaciones de sesión.
-- `src/routes/*` usa guardas `beforeLoad` de TanStack Router para proteger páginas privadas.
-- `src/features/dashboard/pages/DashboardPage.tsx` carga los datos financieros y renderiza las tarjetas de resumen y los gráficos.
-- `src/features/movements/pages/MovementsRegisterPage.tsx` coordina el formulario, la lista y los modales laterales del movimiento.
-- `src/routeTree.gen.ts` es un árbol de rutas generado usado por TanStack Router para la navegación de la app.
+- `src/shared/lib/supabase.ts` valida las variables de entorno y crea el cliente.
+- `src/features/auth/store/authStore.ts` administra el estado de autenticación.
+- `src/shared/lib/queryKeys.ts` define claves financieras por usuario y vista.
+- `src/shared/lib/queryClient.ts` configura TanStack Query y limpia caché al cerrar sesión.
+- `src/features/movements/api/movements.api.ts` maneja CRUD de movimientos y consistencia de recibos.
+- `src/shared/utils/formatDateOnly.ts` evita desplazamientos de zona horaria en fechas.
+- `src/routeTree.gen.ts` es generado por TanStack Router y no debe editarse manualmente.
 
-## Notas
+## Limitaciones actuales
 
-- El proyecto usa Zustand para un manejo ligero del estado.
-- Las páginas privadas se validan antes de cargar para evitar accesos no autorizados.
-- La preferencia del tema se guarda en el navegador.
-- Los formularios dependen de `react-hook-form` con esquemas de validación de Zod.
-- La aplicación mantiene un flujo en tiempo real entre Supabase, el dashboard y el registro de movimientos.
-- Se incluyen utilidades de desarrollo como TanStack Query Devtools y Router Devtools para depuración.
+- No hay runner de tests automatizados ni pipeline de CI configurado.
+- Algunas recomendaciones de base de datos y mejoras de accesibilidad siguen pendientes en el backlog.
+- La Edge Function de eliminación de cuenta está implementada, pero no desplegada por defecto.
+- Las categorías personalizadas se administran en Configuración, pero todavía no están integradas en el formulario de movimientos.
+- Los parámetros redirect de las rutas protegidas y varias mejoras de autenticación/UX siguen pendientes.
+- Supabase mantiene tareas pendientes de seguridad y endurecimiento de base de datos documentadas en el backlog.
 
 ## Licencia
 

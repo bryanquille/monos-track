@@ -72,7 +72,7 @@ export const updateMovementInSupabase = async ({
     throw new Error(`No se puede verificar tu sesión. Por favor vuelve a iniciar sesión.`)
   }
 
-  let newReceiptPath = oldReceiptPath ?? null;
+  let newReceiptPath = oldReceiptPath;
 
   // Receipt upload handling (Supabase Storage: 'receipts')
   if (data.receiptUpload && data.receiptUpload.length > 0) {
@@ -89,12 +89,8 @@ export const updateMovementInSupabase = async ({
       throw new Error(`Error al subir la nueva imagen: ${uploadError.message}`);
     }
 
+    uploadedReceiptPath = uploadData.path;
     newReceiptPath = uploadData.path;
-
-    // Delete the old receipt from Supabase Storage if it exists
-    if (oldReceiptPath) {
-      await supabase.storage.from('receipts').remove([oldReceiptPath]);
-    }
   }
 
   // Update the movement in movements table in Supabase DB
@@ -112,11 +108,28 @@ export const updateMovementInSupabase = async ({
     .eq('id', id);
 
   if (dbError) {
-    // If the DB update failed and we uploaded a new file in this request, clean up the orphaned file
-    if (newReceiptPath && newReceiptPath !== oldReceiptPath) {
-      await supabase.storage.from('receipts').remove([newReceiptPath]);
+    // La DB no cambió: conservamos el recibo anterior y limpiamos solo el nuevo.
+    if (uploadedReceiptPath) {
+      const { error: cleanupError } = await supabase.storage
+        .from('receipts')
+        .remove([uploadedReceiptPath]);
+
+      if (cleanupError) {
+        console.error('No se pudo limpiar el recibo subido tras el error de la DB:', cleanupError.message);
+      }
     }
     throw new Error(`Error al actualizar el movimiento en la base de datos: ${dbError.message}`);
+  }
+
+  // La DB ya apunta al recibo nuevo: el anterior se puede borrar sin riesgo.
+  if (uploadedReceiptPath && oldReceiptPath && oldReceiptPath !== uploadedReceiptPath) {
+    const { error: removeError } = await supabase.storage
+      .from('receipts')
+      .remove([oldReceiptPath]);
+
+    if (removeError) {
+      console.warn('No se pudo eliminar el recibo anterior:', removeError.message);
+    }
   }
 
   return true;
@@ -126,17 +139,7 @@ export const deleteMovementFromSupabase = async ({ id, receiptPath }: deleteMove
   const { data: { user }, error: authError } = await supabase.auth.getUser()
 
   if (authError || !user) {
-    throw new Error('No se puede verificar tú sesión. Por favor vuelve a iniciar sesión.')
-  }
-
-  if (receiptPath) {
-    const { error: storageError } = await supabase.storage
-      .from('receipts')
-      .remove([receiptPath])
-
-    if (storageError) {
-      console.error('Adevertencia al eliminar el archivo del storage:', storageError.message)
-    }
+    throw new Error('No se puede verificar tu sesión. Por favor vuelve a iniciar sesión.')
   }
 
   const { error: dbError } = await supabase
@@ -145,7 +148,19 @@ export const deleteMovementFromSupabase = async ({ id, receiptPath }: deleteMove
     .eq('id', id)
 
   if (dbError) {
+    // La fila sigue existiendo: no tocamos el recibo para no dejarlo roto.
     throw new Error(`Error al eliminar el movimiento: ${dbError.message}`)
+  }
+
+  // La fila ya no existe: limpiar el recibo es best-effort.
+  if (receiptPath) {
+    const { error: storageError } = await supabase.storage
+      .from('receipts')
+      .remove([receiptPath])
+
+    if (storageError) {
+      console.warn('No se pudo eliminar el archivo del storage:', storageError.message)
+    }
   }
 
   return true

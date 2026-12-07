@@ -1,6 +1,6 @@
 # Backlog
 
-Última actualización: 2026-12-02
+Última actualización: 2026-11-29
 Origen: [Auditoría 2026-11-29](audits/2026-11-29-app-review.md)
 
 Estados: `Pendiente` | `En curso` | `Hecho` | `Descartado`
@@ -22,15 +22,15 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 
 | ID | Área | Hallazgo | Evidencia | Estado | Notas |
 |---|---|---|---|---|---|
-| P1-1 | deps | Dependencias vulnerables | `pnpm audit --prod` | Pendiente | 1 crítica, 10 altas, 6 moderadas, 1 baja |
-| P1-2 | db | `truncate` concedido a `anon` y `authenticated` | `supabase/migrations/20261128033744_remote_schema.sql:39` | Pendiente | Revocar privilegios innecesarios |
-| P1-3 | db | FK `movements_user_id_fkey` sin índice | Advisor de performance de Supabase | Pendiente | Añadir índice por `user_id` |
-| P1-4 | db | Políticas RLS reevalúan `auth.uid()` por fila | Advisor de performance de Supabase | Pendiente | Usar `(select auth.uid())` |
-| P1-5 | auth | Leaked Password Protection deshabilitado | Advisor de seguridad de Supabase | Pendiente | Activar en Supabase Auth |
-| P1-6 | auth | La app puede quedarse cargando si falla `getSession` | `src/app/RootComponent.tsx:27` | Pendiente | Añadir `catch/finally` |
+| P1-1 | deps | Dependencias vulnerables | `pnpm audit --prod` | Hecho | `pnpm audit --prod` y `pnpm audit` = 0 (2026-12-03); sin overrides |
+| P1-2 | db | `truncate` concedido a `anon` y `authenticated` | `supabase/migrations/20261128033744_remote_schema.sql:39` | Hecho | Migración `20261206234727` aplicada en remoto (2026-12-06); `anon` sin privilegios y `authenticated` solo DML |
+| P1-3 | db | FK `movements_user_id_fkey` sin índice | Advisor de performance de Supabase | Hecho | Índice `movements_user_id_idx` aplicado en remoto (2026-12-06); desaparece el aviso de índice faltante (queda `unused_index` informativo, normal al ser nuevo) |
+| P1-4 | db | Políticas RLS reevalúan `auth.uid()` por fila | Advisor de performance de Supabase | Hecho | Políticas con `(select auth.uid())` aplicadas en remoto (2026-12-06); advisor `auth_rls_initplan` resuelto |
+| P1-5 | auth | Leaked Password Protection deshabilitado | Advisor de seguridad de Supabase | Pendiente | Bloqueado: la org está en Free Plan y la función requiere Pro (verificado 2026-12-06); activar tras upgrade |
+| P1-6 | auth | La app puede quedarse cargando si falla `getSession` | `src/app/RootComponent.tsx:27` | Hecho | `getSession` con `catch`; ante error cae a sin sesión y sale del loader (2026-12-06) |
 | P1-7 | testing | Sin tests ni CI | repo | Pendiente | Vitest + React Testing Library y pipeline |
-| P1-8 | dashboard | `HigherExpenses` puede romper con una categoría desconocida | `src/features/dashboard/components/HigherExpenses.tsx:40` | Pendiente | Usar `find` con fallback |
-| P1-9 | movements | Consistencia Storage/DB en update y delete | `src/features/movements/api/movements.api.ts:96`, `:135` | Pendiente | Evitar borrar el recibo antes de confirmar la DB |
+| P1-8 | dashboard | `HigherExpenses` puede romper con una categoría desconocida | `src/features/dashboard/components/HigherExpenses.tsx:40` | Hecho | `find` + fallback `📦`/valor original; ya no lanza con categorías desconocidas (2026-12-06) |
+| P1-9 | movements | Consistencia Storage/DB en update y delete | `src/features/movements/api/movements.api.ts:96`, `:135` | Hecho | Update: DB primero y limpieza después; delete: fila primero y Storage después. Verificado en local con 18 comprobaciones, incluidos fallos de DB forzados (2026-12-06) |
 | P1-10 | settings | El email de `updateUserProfile` se guarda en metadata, no en Auth | `src/features/settings/api/settings.api.ts` | Hecho | `updateProfile` ya no envía email |
 
 ## P2 — Calidad / UX
@@ -54,6 +54,7 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P2-15 | settings | El botón de editar avatar no hace nada | `src/features/settings/components/ProfileSection.tsx` | Hecho | Se reemplazó por un avatar estático con `UserCircle` |
 | P2-16 | ux | Sin error boundary ni estados de error/carga en queries | `src/app/App.tsx`, `DashboardPage.tsx`, `MovementsRegisterPage.tsx` | Pendiente | Añadir estados y boundary |
 | P2-17 | security | No hay configuración de cabeceras de seguridad en el repo | deployment | Pendiente | CSP/HSTS/X-Frame-Options si el hosting no las añade |
+| P2-18 | tooling | ESLint 9 deprecado | `package.json` | Hecho | ESLint 10.16.0 + `@eslint/js` 10.0.1; `pnpm audit deprecations` = 0 |
 
 ## Feature Settings
 
@@ -75,7 +76,7 @@ Ver [spec de Settings](features/settings.md).
 
 ## Notas de Supabase
 
-- Proyecto remoto: `public.movements` (221 filas al momento de la revisión) y `public.user_categories` (migración aplicada el 2026-11-30).
+- Proyecto remoto consultado en modo lectura: solo existe `public.movements` (221 filas al momento de la revisión).
 - Advisors de seguridad: `Leaked Password Protection` deshabilitado.
-- Advisors de performance: RLS de `movements` con `auth.uid()` reevaluado por fila; `user_categories` usa `(select auth.uid())`.
-- La configuración local (`supabase/config.jsonc`) tiene `site_url` en 3000 y `seed.sql` inexistente; `pnpm db:local` desactiva seed/realtime en el workdir temporal.
+- Advisors de performance: FK sin índice y RLS con `auth.uid()` reevaluado por fila.
+- La configuración local (`supabase/config.jsonc`) tiene `site_url` en 3000 y `seed.sql` inexistente.
