@@ -18,6 +18,10 @@ dist-ssr
 # Supabase CLI
 supabase/.temp/
 
+# OpenCode session exports (private, never commit)
+session-*.md
+session-*.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
