@@ -76,7 +76,15 @@ Ver [spec de Settings](features/settings.md).
 
 ## Notas de Supabase
 
-- Proyecto remoto: `public.movements` (221 filas al momento de la revisión) y `public.user_categories` (migración aplicada el 2026-11-30).
-- Advisors de seguridad: `Leaked Password Protection` deshabilitado.
-- Advisors de performance: RLS de `movements` con `auth.uid()` reevaluado por fila; `user_categories` usa `(select auth.uid())`.
+- Proyecto remoto: `kzogcyfhlypjnuwbcuyv` con `public.movements` y `public.user_categories`.
+- Migración `20261206234727_db_hardening` aplicada en remoto el 2026-12-06:
+  - `anon` sin privilegios sobre `movements`; `authenticated` solo `SELECT, INSERT, UPDATE, DELETE`.
+  - `TRUNCATE`, `REFERENCES`, `TRIGGER` y `MAINTAIN` fuera de `anon`/`authenticated`.
+  - Índice `movements_user_id_idx` para la FK y las consultas por usuario.
+  - Las 4 políticas RLS de `movements` usan `(select auth.uid())`; la de `UPDATE` incluye `WITH CHECK`.
+- Advisors actuales:
+  - `auth_rls_initplan` resuelto para `movements`.
+  - `unused_index` informativo sobre `movements_user_id_idx` y `user_categories_user_kind_idx` (normal en índices recién creados).
+  - `auth_leaked_password_protection` sigue deshabilitado; la organización está en Free Plan y la función requiere Pro (P1-5 bloqueado).
+- `movements` tenía 221 filas al momento de la auditoría (2026-11-29).
 - La configuración local (`supabase/config.jsonc`) tiene `site_url` en 3000 y `seed.sql` inexistente; `pnpm db:local` desactiva seed/realtime en el workdir temporal.
