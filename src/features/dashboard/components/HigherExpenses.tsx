@@ -26,6 +26,10 @@ export const HigherExpenses = ({ top5Data, selectedMonth, selectedYear }: Higher
       <div className={cn('flex flex-col gap-4 md:gap-6')}>
         {
           top5Data.map(item => {
+            const category = EXPENSE_CATEGORIES.find(emojiItem => emojiItem.value === item.value)
+            const emoji = category?.emoji ?? '📦'
+            const label = category?.label ?? item.value
+
             return (
               <div
                 key={item.value}
@@ -37,10 +41,10 @@ export const HigherExpenses = ({ top5Data, selectedMonth, selectedYear }: Higher
                 <div className={cn('flex justify-between items-center gap-4 md:gap-6 lg:gap-8')}>
                   <div className={cn('flex justify-center items-center gap-1')}>
                     <span className={cn('text-4xl')}>
-                      {EXPENSE_CATEGORIES.filter(emojiItem => emojiItem.value === item.value)[0].emoji}
+                      {emoji}
                     </span>
                     <p className={cn('font-medium')}>
-                      {EXPENSE_CATEGORIES.filter(emojiItem => emojiItem.value === item.value)[0].label}
+                      {label}
                     </p>
                   </div>
                   <p className={cn('text-lg font-semibold')}>
