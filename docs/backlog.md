@@ -1,6 +1,6 @@
 # Backlog
 
-Última actualización: 2026-12-02
+Última actualización: 2026-12-07
 Origen: [Auditoría 2026-11-29](audits/2026-11-29-app-review.md)
 
 Estados: `Pendiente` | `En curso` | `Hecho` | `Descartado`
@@ -22,12 +22,12 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 
 | ID | Área | Hallazgo | Evidencia | Estado | Notas |
 |---|---|---|---|---|---|
-| P1-1 | deps | Dependencias vulnerables | `pnpm audit --prod` | Pendiente | 1 crítica, 10 altas, 6 moderadas, 1 baja |
-| P1-2 | db | `truncate` concedido a `anon` y `authenticated` | `supabase/migrations/20261128033744_remote_schema.sql:39` | Pendiente | Revocar privilegios innecesarios |
-| P1-3 | db | FK `movements_user_id_fkey` sin índice | Advisor de performance de Supabase | Pendiente | Añadir índice por `user_id` |
-| P1-4 | db | Políticas RLS reevalúan `auth.uid()` por fila | Advisor de performance de Supabase | Pendiente | Usar `(select auth.uid())` |
-| P1-5 | auth | Leaked Password Protection deshabilitado | Advisor de seguridad de Supabase | Pendiente | Activar en Supabase Auth |
-| P1-6 | auth | La app puede quedarse cargando si falla `getSession` | `src/app/RootComponent.tsx:27` | Pendiente | Añadir `catch/finally` |
+| P1-1 | deps | Dependencias vulnerables | `pnpm audit --prod` | Hecho | `pnpm audit --prod` y `pnpm audit` sin vulnerabilidades (2026-12-07) |
+| P1-2 | db | `truncate` concedido a `anon` y `authenticated` | `supabase/migrations/20261206234727_db_hardening.sql` | Hecho | Grants mínimos aplicados; `anon` sin acceso y `authenticated` solo DML (2026-12-06) |
+| P1-3 | db | FK `movements_user_id_fkey` sin índice | Advisor de performance de Supabase | Hecho | Índice `movements_user_id_idx` aplicado; el advisor solo reporta `unused_index` informativo |
+| P1-4 | db | Políticas RLS reevalúan `auth.uid()` por fila | Advisor de performance de Supabase | Hecho | Políticas actualizadas a `(select auth.uid())`; advisor sin `auth_rls_initplan` |
+| P1-5 | auth | Leaked Password Protection deshabilitado | Advisor de seguridad de Supabase | Pendiente | Requiere plan Pro; confirmar disponibilidad antes de activarlo |
+| P1-6 | auth | La app puede quedarse cargando si falla `getSession` | `src/app/RootComponent.tsx` | Hecho | Recuperación con `catch/finally`; ya no bloquea la carga |
 | P1-7 | testing | Sin tests ni CI | repo | Pendiente | Vitest + React Testing Library y pipeline |
 | P1-8 | dashboard | `HigherExpenses` puede romper con una categoría desconocida | `src/features/dashboard/components/HigherExpenses.tsx:40` | Hecho | `find` + fallback `📦`/valor original; ya no lanza con categorías desconocidas (2026-12-06) |
 | P1-9 | movements | Consistencia Storage/DB en update y delete | `src/features/movements/api/movements.api.ts:96`, `:135` | Hecho | Update: DB primero y limpieza después; delete: fila primero y Storage después. Verificado en local con 18 comprobaciones, incluidos fallos de DB forzados (2026-12-06) |
@@ -37,18 +37,18 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 
 | ID | Área | Hallazgo | Evidencia | Estado | Notas |
 |---|---|---|---|---|---|
-| P2-1 | forms | Los formularios se resetean antes de que termine la mutación | `src/features/auth/components/LoginForm.tsx`, `RegisterForm.tsx:25` | Pendiente | Reset en `onSuccess` |
+| P2-1 | forms | Los formularios se resetean antes de que termine la mutación | `src/features/auth/components/LoginForm.tsx`, `RegisterForm.tsx` | Pendiente | Mover `reset()` a `onSuccess` |
 | P2-2 | auth | El login exige 8 caracteres, pero Supabase permite 6 | `src/features/auth/schemas/loginSchema.ts:10`, `supabase/config.jsonc:212` | Pendiente | Alinear política |
-| P2-3 | supabase | `site_url` local apunta al puerto 3000 | `supabase/config.jsonc:189` | Pendiente | Cambiar a `http://127.0.0.1:5173` |
-| P2-4 | supabase | `seed.sql` referenciado pero inexistente | `supabase/config.jsonc` | Pendiente | Añadir el archivo o desactivar el seed |
-| P2-5 | docs | README promete realtime y devtools que no están implementados | `README.md:20`, `README.md:121` | Pendiente | Corregir afirmaciones |
+| P2-3 | supabase | `site_url` local apunta al puerto 3000 | `supabase/config.jsonc:189` | Pendiente | Cambiar a `http://127.0.0.1:5173`; `db:local` usa un workdir temporal |
+| P2-4 | supabase | `seed.sql` referenciado pero inexistente | `supabase/config.jsonc` | Pendiente | Añadir el archivo o desactivar el seed; `db:local` desactiva seed en su workdir |
+| P2-5 | docs | README promete realtime y devtools que no están implementados | `README.md` | Hecho | Verificado: el README actual no menciona realtime ni devtools |
 | P2-6 | a11y | Modales sin rol, focus trap ni cierre con Escape | componentes de movimientos | Pendiente | Mejorar accesibilidad |
-| P2-7 | a11y | `index.html` está en `lang="en"` con UI en español | `index.html:2` | Pendiente | Cambiar a `lang="es"` |
-| P2-8 | perf | Fuentes de Google y avatar de Unsplash externos | `src/index.css:1`, `ProfileSection.tsx` | Pendiente | Self-host o assets locales |
+| P2-7 | a11y | `index.html` está en `lang="en"` con UI en español | `index.html:2` | Hecho | `index.html` usa `lang="es"` |
+| P2-8 | perf | Fuentes de Google externas | `src/index.css:1` | Pendiente | Avatar ya es estático (P2-15); queda self-host de fuentes |
 | P2-9 | perf | Los movimientos se paginan solo en cliente | `MovementsList.tsx:20` | Pendiente | Paginación server-side si crece |
 | P2-10 | maintainability | Guards de auth duplicados en 5 rutas | `src/routes/**` | Pendiente | Extraer helper `requireAuth` |
 | P2-11 | tooling | Prettier y `@tanstack/eslint-plugin-query` instalados sin config efectiva | `package.json`, `eslint.config.js` | Pendiente | Añadir script/config |
-| P2-12 | db | Faltan constraints de amount, categoría y método de pago | `supabase/migrations/20261128033744_remote_schema.sql` | Pendiente | Validar también en DB |
+| P2-12 | db | Faltan constraints de amount, categoría y método de pago | `supabase/migrations/20261128033744_remote_schema.sql` | Pendiente | `movement_type` ya tiene CHECK; faltan `amount`, `category` y `payment_method` |
 | P2-13 | auth | El parámetro `redirect` de las rutas protegidas se ignora | `src/routes/_app/dashboard/*.tsx`, `useLoginForm.ts` | Pendiente | Redirigir a la ruta original |
 | P2-14 | deps | Devtools de TanStack en `dependencies` pero sin montar | `package.json:24`, `package.json:26` | Pendiente | Quitar si no se usan |
 | P2-15 | settings | El botón de editar avatar no hace nada | `src/features/settings/components/ProfileSection.tsx` | Hecho | Se reemplazó por un avatar estático con `UserCircle` |
@@ -70,13 +70,13 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | S-8 | Edge Function `delete-account` | — | En curso |
 | S-9 | Tests y checklist manual de Settings | S-1..S-8 | Pendiente |
 
-> Implementación de código completada. La migración `user_categories` está aplicada en remoto y validada localmente (RLS con dos usuarios y `anon` sin acceso); la Edge Function está creada pero no desplegada. El stack local se arranca con `pnpm db:local` (Windows/WSL usa storage v1.80.0 por Node 26/Alpine; Linux nativo usa la versión del repo). Vitest + RTL quedan en backlog por decisión del usuario.
+> Implementación de código completada. Las migraciones `user_categories` y `db_hardening` están aplicadas en remoto; la Edge Function está creada pero no desplegada. El auto-balance solo persiste la preferencia y la UI muestra el badge “Próximamente”. El stack local se arranca con `pnpm db:local` (Windows/WSL usa storage v1.80.0 por Node 26/Alpine; Linux nativo usa la versión del repo). Vitest + RTL quedan en backlog por decisión del usuario.
 
 Ver [spec de Settings](features/settings.md).
 
 ## Notas de Supabase
 
-- Proyecto remoto consultado en modo lectura: solo existe `public.movements` (221 filas al momento de la revisión).
-- Advisors de seguridad: `Leaked Password Protection` deshabilitado.
-- Advisors de performance: FK sin índice y RLS con `auth.uid()` reevaluado por fila.
-- La configuración local (`supabase/config.jsonc`) tiene `site_url` en 3000 y `seed.sql` inexistente.
+- Proyecto remoto (2026-12-07): `public.movements` (12 filas) y `public.user_categories` (0 filas); migraciones `user_categories` y `db_hardening` aplicadas.
+- Advisors de seguridad: solo `Leaked Password Protection` deshabilitado.
+- Advisors de performance: solo `unused_index_public_movements_movements_user_id_idx` informativo; sin FK sin índice ni RLS initplan.
+- La configuración local (`supabase/config.jsonc`) tiene `site_url` en 3000 y `seed.sql` inexistente; `db:local` usa un workdir temporal.

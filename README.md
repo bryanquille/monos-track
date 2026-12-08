@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-05.
+Last updated: 2026-12-07.
 
 ## Latest updates
 
@@ -15,13 +15,15 @@ Last updated: 2026-12-05.
   - editable first and last name;
   - read-only login email;
   - persisted light/dark theme;
-  - auto-balance preference stored in Supabase user metadata;
+  - auto-balance preference stored in Supabase user metadata (automation not implemented; the UI shows a "coming soon" badge);
   - custom income and expense categories with RLS;
   - password change with reauthentication and active-session cleanup;
   - account deletion UI and Supabase Edge Function support.
 - Cross-platform local Supabase runner for Windows/WSL and native Linux.
 - Dashboard chart filters and movement data loading corrected, including year/month boundaries.
-- Dependencies patched and upgraded; ESLint 10 is configured.
+- Session recovery, dashboard fallback, and receipt/DB consistency fixes.
+- Database hardening: least-privilege grants, an index for `movements.user_id`, and RLS policies using `(select auth.uid())`.
+- Dependency audit reports 0 vulnerabilities; ESLint 10 is configured.
 - React Compiler enabled through the Vite/Babel toolchain.
 
 > The `delete-account` Edge Function is implemented but not yet deployed. The account deletion UI reports a controlled error until the function is available.
@@ -161,15 +163,15 @@ The Edge Function must have access to Supabase secrets for `SUPABASE_URL`, `SUPA
 ## Current limitations
 
 - No automated test runner or CI pipeline is configured.
-- Some database recommendations and accessibility improvements remain pending in the backlog.
-- The account deletion Edge Function is implemented but not deployed by default.
+- The account deletion Edge Function is implemented but not deployed; Settings manual QA (responsive, keyboard, and deletion) is pending.
 - Custom categories are managed in Settings but are not yet integrated into the movement form.
 - Login redirect parameters and several auth/UX improvements remain pending.
-- Supabase has pending database and security hardening tasks listed in the backlog.
+- Supabase pending items: leaked password protection (requires Pro), DB constraints for amount/category/payment_method, and security headers.
+- Accessibility and query error/loading states remain pending.
 
 ## License
 
-Private project. Do not distribute without authorization.
+Open-source project. No license file is currently included; add one before redistribution.
 
 ---
 
@@ -177,7 +179,7 @@ Private project. Do not distribute without authorization.
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-05.
+Última actualización: 2026-12-07.
 
 ## Últimos cambios
 
@@ -190,13 +192,15 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
   - nombre y apellido editables;
   - email de inicio de sesión solo lectura;
   - tema claro/oscuro persistido;
-  - preferencia de arrastre automático guardada en los metadatos del usuario;
+  - preferencia de arrastre automático guardada en los metadatos del usuario (sin automatización todavía; la UI muestra el badge "Próximamente");
   - categorías personalizadas de ingresos y gastos con RLS;
   - cambio de contraseña con reautenticación y cierre de otras sesiones;
   - interfaz y Edge Function preparadas para eliminar la cuenta.
 - Lanzador local de Supabase compatible con Windows/WSL y Linux nativo.
 - Correcciones en los filtros de dashboard, carga de movimientos y límites entre años/meses.
-- Dependencias parcheadas y actualizadas; ESLint 10 configurado.
+- Recuperación de sesión, fallback del dashboard y consistencia recibos/DB.
+- Hardening de base de datos: grants mínimos, índice para `movements.user_id` y políticas RLS con `(select auth.uid())`.
+- Auditoría de dependencias sin vulnerabilidades; ESLint 10 configurado.
 - React Compiler habilitado mediante el toolchain de Vite/Babel.
 
 > La Edge Function `delete-account` está implementada, pero aún no está desplegada. La interfaz muestra un error controlado hasta que la función esté disponible.
@@ -336,12 +340,12 @@ La Edge Function necesita acceso a los secretos `SUPABASE_URL`, `SUPABASE_ANON_K
 ## Limitaciones actuales
 
 - No hay runner de tests automatizados ni pipeline de CI configurado.
-- Algunas recomendaciones de base de datos y mejoras de accesibilidad siguen pendientes en el backlog.
-- La Edge Function de eliminación de cuenta está implementada, pero no desplegada por defecto.
+- La Edge Function de eliminación de cuenta está implementada, pero no desplegada; el QA manual de Configuración (responsive, teclado y borrado) sigue pendiente.
 - Las categorías personalizadas se administran en Configuración, pero todavía no están integradas en el formulario de movimientos.
 - Los parámetros redirect de las rutas protegidas y varias mejoras de autenticación/UX siguen pendientes.
-- Supabase mantiene tareas pendientes de seguridad y endurecimiento de base de datos documentadas en el backlog.
+- Pendientes de Supabase: leaked password protection (requiere Pro), constraints de amount/category/payment_method y cabeceras de seguridad.
+- Accesibilidad y estados de error/carga de queries siguen pendientes.
 
 ## Licencia
 
-Proyecto privado. No distribuir sin autorización.
+Proyecto open-source. Actualmente no hay archivo de licencia; añade uno antes de redistribuir.

@@ -13,7 +13,7 @@ No test script/runner is configured. Verify changes with `pnpm run lint` and `pn
 
 ## Environment / Services
 - Required env vars in `.env`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (`src/shared/lib/supabase.ts` throws if missing).
-- Supabase config: `supabase/config.jsonc` (project `monos-track`, Postgres 17, local ports API 54321/DB 54322/Studio 54323). Migrations live in `supabase/migrations/`; `db reset` seeds from `supabase/seed.sql` if present/enabled.
+- Supabase config: `supabase/config.jsonc` (project `monos-track`, Postgres 17, local ports API 54321/DB 54322/Studio 54323). Migrations live in `supabase/migrations/`. Seed is enabled in config but `supabase/seed.sql` is currently missing; `pnpm db:local` disables seed in its temporary workdir.
 - Movement receipts use Supabase Storage bucket `receipts` (private, 5MB, `image/jpeg|png|webp`). Upload paths must be `${user.id}/${filename}`; reads use signed URLs.
 
 ## Architecture
@@ -27,7 +27,8 @@ No test script/runner is configured. Verify changes with `pnpm run lint` and `pn
 - Forms/validation: React Hook Form + Zod schemas (`src/features/*/schemas`). Movement categories/payment methods are defined in `src/shared/constants/constants.ts`; schema validation depends on these values.
 - Supabase access: use `src/shared/lib/supabase.ts`. Movement CRUD/storage logic is in `src/features/movements/api/movements.api.ts`; receipt upload/delete should keep DB and storage consistent (cleanup orphaned uploads on DB failure, as existing code does).
 - Styling: Tailwind CSS v4 via `@tailwindcss/vite`; `cn()` helper in `src/shared/utils/cn.ts`. UI text is primarily Spanish.
-- Privacidad: las exportaciones de sesiones de OpenCode (`session-*.md`, `session-*.json`) son privadas; nunca commitearlas. Están en `.gitignore` y el archivo local vive fuera del repo.
+- Privacidad: las exportaciones de sesiones de OpenCode (`session-*.md`, `session-*.json`) son privadas; nunca commitearlas. Hay exportaciones históricas trackeadas pendientes de revisión/purga.
+- Repositorio público/open-source: no cambiar la visibilidad ni la licencia sin pedido explícito. No fusionar ramas experimentales con `main` sin pedido explícito.
 - README is bilingual and can drift; prefer `package.json`, config files, and code as executable/current sources of truth.
 
 ## Docs

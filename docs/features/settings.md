@@ -1,20 +1,22 @@
 # Settings Feature
 
-- Estado: Draft
+- Estado: Implementado en main; despliegue/QA pendientes
 - Fecha: 2026-11-29
 - Alcance: página de Settings + persistencia mínima necesaria
 - Relacionado: [Auditoría 2026-11-29](../audits/2026-11-29-app-review.md), [Backlog](../backlog.md)
 
 ## 0. Estado de implementación
 
-- Fecha: 2026-11-30
+- Fecha: 2026-12-07
 - Código: las cuatro secciones están implementadas (`ProfileSection`, `PreferencesSection`, `SecuritySection`, `DangerZoneSection`).
 - Refactors compartidos: `passwordSchema`, `PasswordStrength` y `useShowPassword` movidos a `src/shared/`; `queryClient` singleton con limpieza al cerrar sesión.
 - Migración: `supabase/migrations/20261130041857_user_categories.sql`, aplicada en remoto el 2026-11-30; RLS/grants verificados.
 - Edge Function: creada en `supabase/functions/delete-account/index.ts`, pendiente de desplegar.
 - Entorno local: `pnpm db:local` (workaround storage v1.80.0 en Windows/WSL por Node 26/Alpine); `.env` apunta al proyecto remoto.
 - Borrado de cuenta: sin feature flag; si la función no está desplegada, el cliente muestra un error controlado.
+- Auto-balance: solo persiste la preferencia; la UI muestra el badge “Próximamente” y no automatiza movimientos.
 - Tests: Vitest + React Testing Library quedan en backlog por decisión del usuario; verificación manual pendiente.
+- Verificación manual: pendiente (responsive 375/768/1280, teclado y flujo de borrado).
 
 ### Pendiente para probar
 
@@ -24,6 +26,7 @@
    supabase functions deploy delete-account
    ```
 2. Probar con un usuario de prueba: perfil, tema, auto-balance, categorías, contraseña y borrado.
+3. Verificar responsive en 375/768/1280 y navegación por teclado (tabs, Enter, Escape y foco en modales).
 
 ### Entorno local
 
@@ -582,17 +585,17 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 4. Implementar Seguridad.
 5. Implementar modal de Peligro.
 6. Desplegar Edge Function `delete-account`.
-7. Habilitar botón de eliminación solo cuando la función esté lista.
+7. El botón de eliminación ya está visible y muestra un error controlado si la función no está disponible; verificar el éxito tras desplegarla.
 8. Probar con usuario de prueba.
 9. Actualizar `docs/backlog.md` y `docs/audits/...`.
 
-## 17. Decisiones pendientes
+## 17. Decisiones resueltas
 
-- ¿Las categorías personalizadas podrán editarse/eliminarse en esta iteración? Propuesta: no; dejar para después con soft delete.
-- ¿El auto-balance debe ser interactivo con badge “Próximamente” o estar deshabilitado? Propuesta: interactivo, persiste preferencia, sin efecto.
-- ¿La frase de eliminación debe incluir el email o el nombre? Propuesta: email, por ser único.
-- ¿El cambio de contraseña debe cerrar otras sesiones? Propuesta: sí.
-- ¿Se implementa avatar ahora? Propuesta: no; mantener placeholder y quitar el botón de edición.
+- Las categorías personalizadas se crean; edición y eliminación quedan para después con soft delete.
+- El auto-balance es interactivo, muestra el badge “Próximamente”, persiste la preferencia y no tiene efecto.
+- La frase de eliminación incluye el email, por ser único.
+- El cambio de contraseña cierra otras sesiones.
+- El avatar es estático; no hay botón de edición.
 
 ## 18. Dependencias
 
@@ -635,4 +638,4 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 - [x] `pnpm run lint` y `tsc -b` pasan.
 - [x] `docs/backlog.md` actualizado.
 
-> Checklist actualizado el 2026-12-06. Quedan pendientes el despliegue/prueba de la Edge Function, el flujo de borrado de cuenta (S-9) y la verificación manual de responsive.
+> Checklist actualizado el 2026-12-07. Quedan pendientes el despliegue/prueba de la Edge Function, el flujo de borrado de cuenta (S-9) y la verificación manual de responsive.

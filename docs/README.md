@@ -12,6 +12,7 @@
 
 - `audits/` — snapshots de revisiones. No se reescriben: si cambia el estado, se añade un addendum o una nueva auditoría con otra fecha.
 - `features/` — specs de features. Se actualizan mientras la feature está en curso.
-- `backlog.md` — fuente de verdad del trabajo pendiente mientras no se use GitHub Issues.
+- `backlog.md` — fuente de verdad del trabajo pendiente mientras no se use GitHub Issues; refleja el estado de `main`.
+- Las ramas experimentales no cuentan como integradas hasta que se fusionen explícitamente con `main`.
 - Estados: `Pendiente`, `En curso`, `Hecho`, `Descartado`.
 - Cada hallazgo tiene un ID estable (`P0-1`, `P1-2`, `S-3`) para poder referenciarlo desde el código, el spec o una conversación.

@@ -335,3 +335,7 @@ Consulta read-only al proyecto remoto:
 - Advisor de seguridad: `Leaked Password Protection` deshabilitado.
 - Advisor de performance: FK sin índice y RLS initplan.
 - No hay tablas de perfiles, preferencias ni categorías personalizadas; la feature Settings necesitará una migración para `user_categories`.
+
+## Addendum — 2026-12-07
+
+El estado vigente está en [Backlog](../backlog.md). Varios hallazgos P0/P1 ya fueron resueltos, el proyecto remoto ahora incluye `public.user_categories` y la migración `db_hardening`, y el README/backlog se actualizaron. Esta auditoría se conserva como snapshot de 2026-11-29.
