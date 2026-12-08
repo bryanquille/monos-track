@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-07.
+Last updated: 2026-12-08.
 
 ## Latest updates
 
@@ -165,7 +165,7 @@ The Edge Function must have access to Supabase secrets for `SUPABASE_URL`, `SUPA
 - No automated test runner or CI pipeline is configured.
 - The account deletion Edge Function is implemented but not deployed; Settings manual QA (responsive, keyboard, and deletion) is pending.
 - Custom categories are managed in Settings but are not yet integrated into the movement form.
-- Login redirect parameters and several auth/UX improvements remain pending.
+- Several auth/UX improvements remain pending.
 - Supabase pending items: leaked password protection (requires Pro), DB constraints for amount/category/payment_method, and security headers.
 - Accessibility and query error/loading states remain pending.
 
@@ -179,7 +179,7 @@ Open-source project. No license file is currently included; add one before redis
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-07.
+Última actualización: 2026-12-08.
 
 ## Últimos cambios
 
@@ -342,7 +342,7 @@ La Edge Function necesita acceso a los secretos `SUPABASE_URL`, `SUPABASE_ANON_K
 - No hay runner de tests automatizados ni pipeline de CI configurado.
 - La Edge Function de eliminación de cuenta está implementada, pero no desplegada; el QA manual de Configuración (responsive, teclado y borrado) sigue pendiente.
 - Las categorías personalizadas se administran en Configuración, pero todavía no están integradas en el formulario de movimientos.
-- Los parámetros redirect de las rutas protegidas y varias mejoras de autenticación/UX siguen pendientes.
+- Varias mejoras de autenticación/UX siguen pendientes.
 - Pendientes de Supabase: leaked password protection (requiere Pro), constraints de amount/category/payment_method y cabeceras de seguridad.
 - Accesibilidad y estados de error/carga de queries siguen pendientes.
 

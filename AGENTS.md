@@ -13,7 +13,7 @@ No test script/runner is configured. Verify changes with `pnpm run lint` and `pn
 
 ## Environment / Services
 - Required env vars in `.env`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (`src/shared/lib/supabase.ts` throws if missing).
-- Supabase config: `supabase/config.jsonc` (project `monos-track`, Postgres 17, local ports API 54321/DB 54322/Studio 54323). Migrations live in `supabase/migrations/`. Seed is enabled in config but `supabase/seed.sql` is currently missing; `pnpm db:local` disables seed in its temporary workdir.
+- Supabase config: `supabase/config.jsonc` (project `monos-track`, Postgres 17, local ports API 54321/DB 54322/Studio 54323). Migrations live in `supabase/migrations/`. Seed is disabled in config because `supabase/seed.sql` is missing; `pnpm db:local` keeps seed disabled in its temporary workdir.
 - Movement receipts use Supabase Storage bucket `receipts` (private, 5MB, `image/jpeg|png|webp`). Upload paths must be `${user.id}/${filename}`; reads use signed URLs.
 
 ## Architecture

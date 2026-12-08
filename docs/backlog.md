@@ -1,6 +1,6 @@
 # Backlog
 
-Última actualización: 2026-12-07
+Última actualización: 2026-12-08
 Origen: [Auditoría 2026-11-29](audits/2026-11-29-app-review.md)
 
 Estados: `Pendiente` | `En curso` | `Hecho` | `Descartado`
@@ -30,17 +30,17 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P1-6 | auth | La app puede quedarse cargando si falla `getSession` | `src/app/RootComponent.tsx` | Hecho | Recuperación con `catch/finally`; ya no bloquea la carga |
 | P1-7 | testing | Sin tests ni CI | repo | Pendiente | Vitest + React Testing Library y pipeline |
 | P1-8 | dashboard | `HigherExpenses` puede romper con una categoría desconocida | `src/features/dashboard/components/HigherExpenses.tsx:40` | Hecho | `find` + fallback `📦`/valor original; ya no lanza con categorías desconocidas (2026-12-06) |
-| P1-9 | movements | Consistencia Storage/DB en update y delete | `src/features/movements/api/movements.api.ts:96`, `:135` | Hecho | Update: DB primero y limpieza después; delete: fila primero y Storage después. Verificado en local con 18 comprobaciones, incluidos fallos de DB forzados (2026-12-06) |
+| P1-9 | movements | Consistencia Storage/DB en update y delete | `src/features/movements/api/movements.api.ts:96`, `:135` | Hecho | Update: DB primero y limpieza después; delete: fila primero y Storage después. Verificado en local con 18 comprobaciones, incluidos fallos de DB forzados (2026-12-06). Se corrigió `uploadedReceiptPath` no declarado en update (2026-12-07) |
 | P1-10 | settings | El email de `updateUserProfile` se guarda en metadata, no en Auth | `src/features/settings/api/settings.api.ts` | Hecho | `updateProfile` ya no envía email |
 
 ## P2 — Calidad / UX
 
 | ID | Área | Hallazgo | Evidencia | Estado | Notas |
 |---|---|---|---|---|---|
-| P2-1 | forms | Los formularios se resetean antes de que termine la mutación | `src/features/auth/components/LoginForm.tsx`, `RegisterForm.tsx` | Pendiente | Mover `reset()` a `onSuccess` |
-| P2-2 | auth | El login exige 8 caracteres, pero Supabase permite 6 | `src/features/auth/schemas/loginSchema.ts:10`, `supabase/config.jsonc:212` | Pendiente | Alinear política |
-| P2-3 | supabase | `site_url` local apunta al puerto 3000 | `supabase/config.jsonc:189` | Pendiente | Cambiar a `http://127.0.0.1:5173`; `db:local` usa un workdir temporal |
-| P2-4 | supabase | `seed.sql` referenciado pero inexistente | `supabase/config.jsonc` | Pendiente | Añadir el archivo o desactivar el seed; `db:local` desactiva seed en su workdir |
+| P2-1 | forms | Los formularios se resetean antes de que termine la mutación | `src/features/auth/components/LoginForm.tsx`, `RegisterForm.tsx` | Hecho | `reset()` movido a `onSuccess` en ambos formularios (2026-12-07) |
+| P2-2 | auth | El login exige 8 caracteres, pero Supabase permite 6 | `src/features/auth/schemas/loginSchema.ts:10`, `supabase/config.jsonc:213` | Hecho | Política local y remota alineadas a 8; verificado en el dashboard de Supabase (2026-12-08) |
+| P2-3 | supabase | `site_url` local apunta al puerto 3000 | `supabase/config.jsonc:190` | Hecho | `site_url` y redirects locales actualizados a 5173 |
+| P2-4 | supabase | `seed.sql` referenciado pero inexistente | `supabase/config.jsonc` | Hecho | Seed desactivado hasta definir `seed.sql`; `db:local` tolera el seed ya desactivado |
 | P2-5 | docs | README promete realtime y devtools que no están implementados | `README.md` | Hecho | Verificado: el README actual no menciona realtime ni devtools |
 | P2-6 | a11y | Modales sin rol, focus trap ni cierre con Escape | componentes de movimientos | Pendiente | Mejorar accesibilidad |
 | P2-7 | a11y | `index.html` está en `lang="en"` con UI en español | `index.html:2` | Hecho | `index.html` usa `lang="es"` |
@@ -49,7 +49,7 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P2-10 | maintainability | Guards de auth duplicados en 5 rutas | `src/routes/**` | Pendiente | Extraer helper `requireAuth` |
 | P2-11 | tooling | Prettier y `@tanstack/eslint-plugin-query` instalados sin config efectiva | `package.json`, `eslint.config.js` | Pendiente | Añadir script/config |
 | P2-12 | db | Faltan constraints de amount, categoría y método de pago | `supabase/migrations/20261128033744_remote_schema.sql` | Pendiente | `movement_type` ya tiene CHECK; faltan `amount`, `category` y `payment_method` |
-| P2-13 | auth | El parámetro `redirect` de las rutas protegidas se ignora | `src/routes/_app/dashboard/*.tsx`, `useLoginForm.ts` | Pendiente | Redirigir a la ruta original |
+| P2-13 | auth | El parámetro `redirect` de las rutas protegidas se ignora | `src/routes/_app/dashboard/*.tsx`, `useLoginForm.ts` | Hecho | Login valida/sanea `redirect` y vuelve a la ruta original; guard de Settings corregido a `/dashboard/settings` (2026-12-07) |
 | P2-14 | deps | Devtools de TanStack en `dependencies` pero sin montar | `package.json:24`, `package.json:26` | Pendiente | Quitar si no se usan |
 | P2-15 | settings | El botón de editar avatar no hace nada | `src/features/settings/components/ProfileSection.tsx` | Hecho | Se reemplazó por un avatar estático con `UserCircle` |
 | P2-16 | ux | Sin error boundary ni estados de error/carga en queries | `src/app/App.tsx`, `DashboardPage.tsx`, `MovementsRegisterPage.tsx` | Pendiente | Añadir estados y boundary |
@@ -79,4 +79,4 @@ Ver [spec de Settings](features/settings.md).
 - Proyecto remoto (2026-12-07): `public.movements` (12 filas) y `public.user_categories` (0 filas); migraciones `user_categories` y `db_hardening` aplicadas.
 - Advisors de seguridad: solo `Leaked Password Protection` deshabilitado.
 - Advisors de performance: solo `unused_index_public_movements_movements_user_id_idx` informativo; sin FK sin índice ni RLS initplan.
-- La configuración local (`supabase/config.jsonc`) tiene `site_url` en 3000 y `seed.sql` inexistente; `db:local` usa un workdir temporal.
+- La configuración local (`supabase/config.jsonc`) usa `site_url` 5173, seed desactivado y `seed.sql` inexistente; `db:local` usa un workdir temporal.
