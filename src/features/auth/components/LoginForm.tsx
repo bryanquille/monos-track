@@ -14,8 +14,9 @@ function LoginForm() {
   })
   const { mutate, isPending } = useLoginForm()
   const onSubmit: SubmitHandler<LoginData> = (data) => {
-    mutate(data)
-    reset()
+    mutate(data, {
+      onSuccess: () => reset(),
+    })
   }
 
   if (isPending) return <Loader className="mt-10" text="Iniciando sesión" />

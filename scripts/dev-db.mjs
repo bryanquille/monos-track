@@ -169,8 +169,10 @@ function main() {
       continue
     }
 
-    if (inSeed && /^(\s*"enabled"\s*:\s*)true/.test(lines[i])) {
-      lines[i] = lines[i].replace('true', 'false')
+    if (inSeed && /^(\s*"enabled"\s*:\s*)(true|false)/.test(lines[i])) {
+      if (lines[i].includes('true')) {
+        lines[i] = lines[i].replace('true', 'false')
+      }
       inSeed = false
       seedChanged = true
     } else if (inRealtime && /^(\s*"enabled"\s*:\s*)true/.test(lines[i])) {

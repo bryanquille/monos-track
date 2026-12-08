@@ -73,6 +73,7 @@ export const updateMovementInSupabase = async ({
   }
 
   let newReceiptPath = oldReceiptPath;
+  let uploadedReceiptPath: string | undefined;
 
   // Receipt upload handling (Supabase Storage: 'receipts')
   if (data.receiptUpload && data.receiptUpload.length > 0) {

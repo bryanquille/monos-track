@@ -18,7 +18,7 @@ export const Route = createFileRoute('/_app/dashboard/settings')({
       throw redirect({
         to: '/login',
         search: {
-          redirect: 'dashboard/settings'
+          redirect: '/dashboard/settings'
         }
       })
     }

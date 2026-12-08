@@ -20,9 +20,10 @@ function RegisterForm() {
 
   const { mutate, isPending } = useRegisterForm()
 
-  const onSubmit: SubmitHandler<RegisterData> = async (data) => {
-    mutate(data)
-    reset()
+  const onSubmit: SubmitHandler<RegisterData> = (data) => {
+    mutate(data, {
+      onSuccess: () => reset(),
+    })
   }
 
   if (isPending) return <Loader className="my-10" text="Creando cuenta" />
