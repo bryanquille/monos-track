@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage";
 import { useUpdateMovement } from "../hooks/useUpdateMovement";
 import { useEffect } from "react";
@@ -19,6 +19,9 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
   const {
     register,
     handleSubmit,
+    control,
+    getValues,
+    setValue,
     formState: { errors, isDirty }
   } = useForm<MovementInput, unknown, MovementOutput>({
     resolver: zodResolver(MovementsSchema),
@@ -34,6 +37,18 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
   })
 
   const { mutate: updateMovement, isPending } = useUpdateMovement()
+
+  const movementType = useWatch({ control, name: 'movementType' })
+  const categories = movementType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES
+
+  useEffect(() => {
+    const currentCategory = getValues('category')
+    const isCurrentCategoryValid = categories.some((category) => category.value === currentCategory)
+
+    if (currentCategory && !isCurrentCategoryValid) {
+      setValue('category', '', { shouldDirty: true })
+    }
+  }, [categories, getValues, setValue])
 
   useEffect(() => {
     if (isOpen) {
@@ -63,13 +78,10 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
         oldReceiptPath: movement?.receipt_path
       },
       {
-        onSuccess: () => { onClose() },
-        onError: () => { onClose() }
+        onSuccess: () => { onClose() }
       }
     )
   }
-
-  const categories = movement?.movement_type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES
 
   return (
     <section
@@ -220,6 +232,12 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                 aria-describedby={errors.category ? 'category-error' : undefined}
                 {...register('category', { required: true })}
               >
+                <option
+                  value=""
+                  className={cn('dark:text-primary-dark')}
+                >
+                  Escoge una categoría
+                </option>
                 {categories.map(cat => (
                   <option
                     key={cat.value}
