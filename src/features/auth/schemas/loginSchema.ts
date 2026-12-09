@@ -7,7 +7,7 @@ export const LoginSchema = z.object({
     .email('Correo electrónico inválido'),
   password: z
     .string()
-    .min(8, 'La contraseña debe tener al menos 8 caracteres')
+    .min(1, 'La contraseña es requerida')
     .max(100, 'La contraseña no puede tener más de 100 caracteres'),
 })
 

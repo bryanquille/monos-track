@@ -34,14 +34,14 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P1-10 | settings | El email de `updateUserProfile` se guarda en metadata, no en Auth | `src/features/settings/api/settings.api.ts` | Hecho | `updateProfile` ya no envía email |
 | P1-11 | movements | Cambiar el tipo en edición no actualiza las categorías | `src/features/movements/components/MovementEditModal.tsx:41-51`, `:235-249` | Hecho | Categorías derivadas de `useWatch`; opción vacía y limpieza de categoría inválida. Lint/build OK (2026-12-09) |
 | P1-12 | movements | El modal de edición se cierra ante error y descarta cambios | `src/features/movements/components/MovementEditModal.tsx:80-82` | Hecho | Cierra solo en `onSuccess`; el toast mantiene el error y el modal conserva los cambios. Lint/build OK (2026-12-09) |
-| P1-13 | movements | IDs DOM duplicados entre registro y edición | `src/features/movements/components/MovementsRegisterForm.tsx:96-275`, `src/features/movements/components/MovementEditModal.tsx:135-379` | Pendiente | Prefijar IDs o usar `useId`; revisar `label[for]` |
-| P1-14 | auth | Login exige 8 y puede bloquear cuentas antiguas de 6–7 | `src/features/auth/schemas/loginSchema.ts:8-11` | Pendiente | Validar solo presencia en login; mantener política en registro/cambio |
+| P1-13 | movements | IDs DOM duplicados entre registro y edición | `src/features/movements/components/MovementsRegisterForm.tsx:17-18`, `src/features/movements/components/MovementEditModal.tsx:19-20` | Hecho | `useId` prefija IDs de campos y errores; `htmlFor`/`aria-describedby` alineados. Lint/build OK (2026-12-09) |
+| P1-14 | auth | Login exige 8 y puede bloquear cuentas antiguas de 6–7 | `src/features/auth/schemas/loginSchema.ts:8-11` | Hecho | Login valida solo presencia; registro/cambio mantienen mínimo 8. Lint/build OK (2026-12-09) |
 | P1-15 | auth | Cambio de contraseña sin reautenticación server-side | `supabase/config.jsonc:264`, `src/features/settings/api/settings.api.ts:107-132` | Pendiente | Activar `secure_password_change`; reauth server-side; manejar fallo parcial de `signOut` |
 | P1-16 | auth | Política de Auth remota incompleta | `supabase/config.jsonc:207`, `:216`, `:248-252`, `:262` | Pendiente | Email confirmations, CAPTCHA, `password_requirements`, MFA y timeouts |
 | P1-17 | privacy | Transcripts privados trackeados en repo público | `session-*.md`, `AGENTS.md:30` | Pendiente | `git rm --cached`; purga de historial con aprobación; rotar si aparece secreto |
 | P1-18 | tooling | `strict` no está activo en los tsconfig referenciados | `tsconfig.app.json`, `tsconfig.node.json` | Pendiente | Añadir `strict: true` o `extends`; corregir errores resultantes |
 | P1-19 | settings | Borrado de cuenta no atómico y flujo cliente frágil | `supabase/functions/delete-account/index.ts:76-132`, `src/features/settings/hooks/useDeleteAccount.ts:15-24` | Pendiente | Orden DB-first/compensación; `try/finally` en `signOut`; reauth/rate limit |
-| P1-20 | dashboard | “Mes anterior” incorrecto en enero y centinela mal escrito | `src/features/dashboard/hooks/useHigherExpenses.ts:71`, `:83-85` | Pendiente | Diciembre del año anterior; `'noYearSelected'`; memoizar cálculos |
+| P1-20 | dashboard | “Mes anterior” incorrecto en enero y centinela mal escrito | `src/features/dashboard/hooks/useHigherExpenses.ts:47-90` | Hecho | `noYearSelected`; enero usa diciembre del año anterior; cálculo memoizado. Lint/build OK (2026-12-09) |
 
 ## P2 — Calidad / UX
 

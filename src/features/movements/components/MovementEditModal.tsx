@@ -1,7 +1,7 @@
 import { useForm, useWatch } from "react-hook-form";
 import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage";
 import { useUpdateMovement } from "../hooks/useUpdateMovement";
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, MONEY_METHOD_CATEGORIES } from "../../../shared/constants/constants";
 import { X } from "lucide-react";
 import { cn } from "../../../shared/utils/cn";
@@ -16,6 +16,9 @@ interface MovementEditModalPropsTypes {
 }
 
 function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalPropsTypes) {
+  const formId = useId()
+  const fieldId = (field: string) => `${formId}-${field}`
+
   const {
     register,
     handleSubmit,
@@ -137,14 +140,14 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               )}
             >
               <label
-                htmlFor="amount"
+                htmlFor={fieldId('amount')}
                 className={cn('font-medium')}
               >
                 Monto
               </label>
               <input
                 type="number"
-                id="amount"
+                id={fieldId('amount')}
                 step='0.01'
                 className={cn(
                   'px-4 py-2 appearance-none',
@@ -152,14 +155,14 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                   'dark:border-neutral-dark/80'
                 )}
                 aria-invalid={!!errors.amount}
-                aria-describedby={errors.amount ? 'amount-error' : undefined}
+                aria-describedby={errors.amount ? fieldId('amount-error') : undefined}
                 {...register('amount', { required: true })}
               />
             </div>
             {errors.amount &&
               <span
                 className={cn('text-sm text-red-500')}
-                id="amount-error"
+                id={fieldId('amount-error')}
                 role="alert"
               >
                 {errors.amount.message}
@@ -173,20 +176,20 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
           >
             <div className={cn('flex flex-col gap-0.5')}>
               <label
-                htmlFor="movementType"
+                htmlFor={fieldId('movementType')}
                 className={cn('font-medium')}
               >
                 Tipo de movimiento
               </label>
               <select
-                id="movementType"
+                id={fieldId('movementType')}
                 className={cn(
                   'px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
                   'dark:border-neutral-dark/80'
                 )}
                 aria-invalid={!!errors.movementType}
-                aria-describedby={errors.movementType ? 'movementType-error' : undefined}
+                aria-describedby={errors.movementType ? fieldId('movementType-error') : undefined}
                 {...register('movementType')}
               >
                 <option value="income"
@@ -200,7 +203,7 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
             {errors.movementType &&
               <span
                 className={cn('text-sm text-red-500')}
-                id="movementType-error"
+                id={fieldId('movementType-error')}
                 role="alert"
               >
                 {errors.movementType.message}
@@ -216,20 +219,20 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               className={cn('flex flex-col gap-0.5')}
             >
               <label
-                htmlFor="category"
+                htmlFor={fieldId('category')}
                 className={cn('font-medium')}
               >
                 Categoría
               </label>
               <select
-                id="category"
+                id={fieldId('category')}
                 className={cn(
                   'px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
                   'dark:border-neutral-dark/80'
                 )}
                 aria-invalid={!!errors.category}
-                aria-describedby={errors.category ? 'category-error' : undefined}
+                aria-describedby={errors.category ? fieldId('category-error') : undefined}
                 {...register('category', { required: true })}
               >
                 <option
@@ -252,7 +255,7 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
             {errors.category &&
               <span
                 className={cn('text-sm text-red-500')}
-                id="category-error"
+                id={fieldId('category-error')}
                 role="alert"
               >
                 {errors.category.message}
@@ -268,28 +271,28 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               className={cn('flex flex-col gap-0.5')}
             >
               <label
-                htmlFor="movementDate"
+                htmlFor={fieldId('movementDate')}
                 className={cn('font-medium')}
               >
                 Fecha de movimiento
               </label>
               <input
                 type="date"
-                id="movementDate"
+                id={fieldId('movementDate')}
                 className={cn(
                   'px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
                   'dark:scheme-dark dark:border-neutral-dark/80'
                 )}
                 aria-invalid={!!errors.movementDate}
-                aria-describedby={errors.movementDate ? 'movementDate-error' : undefined}
+                aria-describedby={errors.movementDate ? fieldId('movementDate-error') : undefined}
                 {...register('movementDate', { required: true })}
               />
             </div>
             {errors.movementDate &&
               <span
                 className={cn('text-sm text-red-500')}
-                id="movementDate-error"
+                id={fieldId('movementDate-error')}
                 role="alert"
               >
                 {errors.movementDate.message}
@@ -305,20 +308,20 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               className={cn('flex flex-col gap-0.5')}
             >
               <label
-                htmlFor="paymentMethod"
+                htmlFor={fieldId('paymentMethod')}
                 className={cn('font-medium')}
               >
                 Método de pago
               </label>
               <select
-                id="paymentMethod"
+                id={fieldId('paymentMethod')}
                 className={cn(
                   'px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
                   'dark:border-neutral-dark/80'
                 )}
                 aria-invalid={!!errors.paymentMethod}
-                aria-describedby={errors.paymentMethod ? 'paymentMethod-error' : undefined}
+                aria-describedby={errors.paymentMethod ? fieldId('paymentMethod-error') : undefined}
                 {...register('paymentMethod', { required: true })}
               >
                 {MONEY_METHOD_CATEGORIES.map(method => (
@@ -335,7 +338,7 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
             {errors.paymentMethod &&
               <span
                 className={cn('text-sm text-red-500')}
-                id="paymentMethod-error"
+                id={fieldId('paymentMethod-error')}
                 role="alert"
               >
                 {errors.paymentMethod.message}
@@ -348,13 +351,13 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
             className={cn('flex flex-col gap-0.5')}
           >
             <label
-              htmlFor="description"
+              htmlFor={fieldId('description')}
               className={cn('font-medium')}
             >
               Descripción
             </label>
             <textarea
-              id="description"
+              id={fieldId('description')}
               className={cn(
                 'h-30 px-4 py-2 appearance-none resize-none',
                 'border border-secondary-light rounded-lg',
@@ -373,7 +376,7 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               className={cn('flex flex-col gap-0.5')}
             >
               <label
-                htmlFor="receiptUpload"
+                htmlFor={fieldId('receiptUpload')}
                 className={cn('font-medium')}
               >
                 Comprobante / Recibo
@@ -394,14 +397,14 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
-                  id="receiptUpload"
+                  id={fieldId('receiptUpload')}
                   className={cn(
                     'px-4 py-2 appearance-none',
                     'border border-secondary-light rounded-lg',
                     'dark:border-neutral-dark/80'
                   )}
                   aria-invalid={!!errors.receiptUpload}
-                  aria-describedby={errors.receiptUpload ? 'receiptUpload-error' : undefined}
+                  aria-describedby={errors.receiptUpload ? fieldId('receiptUpload-error') : undefined}
                   {...register('receiptUpload')}
                 />
               </div>
@@ -409,7 +412,7 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
             {errors.receiptUpload &&
               <span
                 className={cn('text-sm text-red-500')}
-                id="receiptUpload-error"
+                id={fieldId('receiptUpload-error')}
                 role="alert"
               >
                 {errors.receiptUpload.message}

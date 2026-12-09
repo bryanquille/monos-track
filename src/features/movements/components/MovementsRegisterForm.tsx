@@ -4,7 +4,7 @@ import { MovementsSchema, type MovementInput, type MovementOutput } from "../sch
 import { useForm, useWatch } from "react-hook-form";
 import { useCreateMovement } from "../hooks/useCreateMovement";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import { cn } from "../../../shared/utils/cn";
 
 interface MovementsRegisterFormProps {
@@ -13,6 +13,9 @@ interface MovementsRegisterFormProps {
 
 function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
   "use no memo"
+
+  const formId = useId()
+  const fieldId = (field: string) => `${formId}-${field}`
 
   const getDefaultValues = () => ({
     amount: '',
@@ -90,14 +93,14 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
     >
       {/* Amount field */}
       <div className={cn('flex flex-col gap-1')}>
-        <label htmlFor="amount">Monto</label>
+        <label htmlFor={fieldId('amount')}>Monto</label>
         <input
           type="number"
-          id="amount"
+          id={fieldId('amount')}
           step="0.01"
           placeholder="100.00"
           aria-invalid={!!errors.amount}
-          aria-describedby={errors.amount ? 'amount-error' : undefined}
+          aria-describedby={errors.amount ? fieldId('amount-error') : undefined}
           className={cn(
             'px-5 py-3 border-2 border-secondary-light/70 rounded-md',
             'dark:border-neutral-light/70 dark:text-neutral-dark'
@@ -107,7 +110,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
         {errors.amount &&
           <span
             className={cn('text-sm text-red-500')}
-            id="amount-error"
+            id={fieldId('amount-error')}
             role="alert"
           >
             {errors.amount.message}
@@ -116,12 +119,12 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
       </div>
       {/* Date field */}
       <div className={cn('flex flex-col gap-1')}>
-        <label htmlFor="movementDate">Fecha</label>
+        <label htmlFor={fieldId('movementDate')}>Fecha</label>
         <input
           type="date"
-          id="movementDate"
+          id={fieldId('movementDate')}
           aria-invalid={!!errors.movementDate}
-          aria-describedby={errors.movementDate ? 'movementDate-error' : undefined}
+          aria-describedby={errors.movementDate ? fieldId('movementDate-error') : undefined}
           className={cn(
             'px-5 py-3 border-2 border-secondary-light/70 rounded-md',
             'dark:border-neutral-light/70 dark:text-neutral-dark',
@@ -132,7 +135,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
         {errors.movementDate &&
           <span
             className={cn('text-sm text-red-500')}
-            id="movementDate-error"
+            id={fieldId('movementDate-error')}
             role="alert"
           >
             {errors.movementDate.message}
@@ -141,12 +144,12 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
       </div>
       {/* Category field */}
       <div className={cn('flex flex-col gap-1')}>
-        <label htmlFor="category">Categoría</label>
+        <label htmlFor={fieldId('category')}>Categoría</label>
         <div className={cn('relative')}>
           <select
-            id="category"
+            id={fieldId('category')}
             aria-invalid={!!errors.category}
-            aria-describedby={errors.category ? 'category-error' : undefined}
+            aria-describedby={errors.category ? fieldId('category-error') : undefined}
             className={cn(
               'w-full pl-5 pr-10 py-3 appearance-none',
               'border-2 border-secondary-light/70 rounded-md',
@@ -193,7 +196,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
         {errors.category &&
           <span
             className={cn('text-sm text-red-500')}
-            id="category-error"
+            id={fieldId('category-error')}
             role="alert"
           >
             {errors.category.message}
@@ -202,12 +205,12 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
       </div>
       {/* Payment method field */}
       <div className={cn('flex flex-col gap-1')}>
-        <label htmlFor="paymentMethod">Método de Pago</label>
+        <label htmlFor={fieldId('paymentMethod')}>Método de Pago</label>
         <div className={cn('relative')}>
           <select
-            id="paymentMethod"
+            id={fieldId('paymentMethod')}
             aria-invalid={!!errors.paymentMethod}
-            aria-describedby={errors.paymentMethod ? 'paymentMethod-error' : undefined}
+            aria-describedby={errors.paymentMethod ? fieldId('paymentMethod-error') : undefined}
             className={cn(
               'w-full pl-5 pr-10 py-3 appearance-none',
               'border-2 border-secondary-light/70 rounded-md',
@@ -244,7 +247,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
         {errors.paymentMethod &&
           <span
             className={cn('text-sm text-red-500')}
-            id="paymentMethod-error"
+            id={fieldId('paymentMethod-error')}
             role="alert"
           >
             {errors.paymentMethod.message}
@@ -253,9 +256,9 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
       </div>
       {/* Description field */}
       <div className={cn('flex flex-col gap-1')}>
-        <label htmlFor="description">Descripción</label>
+        <label htmlFor={fieldId('description')}>Descripción</label>
         <textarea
-          id="description"
+          id={fieldId('description')}
           className={cn(
             'h-30 px-5 py-3 resize-none',
             'border-2 border-secondary-light/70 rounded-md',
@@ -272,9 +275,9 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
         <input
           key={fileInputKey}
           type="file"
-          id="receiptUpload"
+          id={fieldId('receiptUpload')}
           aria-invalid={!!errors.receiptUpload}
-          aria-describedby={errors.receiptUpload ? 'receiptUpload-error' : undefined}
+          aria-describedby={errors.receiptUpload ? fieldId('receiptUpload-error') : undefined}
           className={cn('hidden')}
           accept="image/jpeg,image/png,image/webp"
           {...fileRegisterRest}
@@ -322,7 +325,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
         ) : (
           /* View 2: Initial state when no file has been uploaded */
           <label
-            htmlFor="receiptUpload"
+            htmlFor={fieldId('receiptUpload')}
             className={cn('cursor-pointer w-full h-30 flex flex-col justify-center items-center gap-0.5 border-2 border-dashed rounded-md bg-neutral-light/30 dark:bg-primary-dark/50 hover:border-primary transition-colors')}
           >
             <span className={cn('p-2 rounded-full bg-white dark:bg-tertiary-dark')}>
@@ -338,7 +341,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
         {errors.receiptUpload && (
           <span
             className={cn('text-sm text-red-500')}
-            id="receiptUpload-error"
+            id={fieldId('receiptUpload-error')}
             role="alert"
           >
             {errors.receiptUpload.message}
