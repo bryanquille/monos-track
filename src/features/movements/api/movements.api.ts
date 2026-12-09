@@ -31,7 +31,7 @@ export const submitMovementToSupabase = async (data: MovementsData) => {
       .upload(fileName, file)
 
     if (uploadError) {
-      throw new Error(`Error al subir la imagen: ${uploadError.message}`)
+      throw new Error('No se pudo subir el comprobante. Inténtalo de nuevo.')
     }
 
     receiptPath = uploadData.path
@@ -54,7 +54,7 @@ export const submitMovementToSupabase = async (data: MovementsData) => {
     if (receiptPath) {
       await supabase.storage.from('receipts').remove([receiptPath])
     }
-    throw new Error(`Error al guardar el movimiento en la base de datos: ${dbError.message}`)
+    throw new Error('No se pudo guardar el movimiento. Inténtalo de nuevo.')
   }
 
   return true
@@ -87,7 +87,7 @@ export const updateMovementInSupabase = async ({
       .upload(fileName, file);
 
     if (uploadError) {
-      throw new Error(`Error al subir la nueva imagen: ${uploadError.message}`);
+      throw new Error('No se pudo subir el nuevo comprobante. Inténtalo de nuevo.');
     }
 
     uploadedReceiptPath = uploadData.path;
@@ -119,7 +119,7 @@ export const updateMovementInSupabase = async ({
         console.error('No se pudo limpiar el recibo subido tras el error de la DB:', cleanupError.message);
       }
     }
-    throw new Error(`Error al actualizar el movimiento en la base de datos: ${dbError.message}`);
+    throw new Error('No se pudo actualizar el movimiento. Inténtalo de nuevo.');
   }
 
   // La DB ya apunta al recibo nuevo: el anterior se puede borrar sin riesgo.
@@ -150,7 +150,7 @@ export const deleteMovementFromSupabase = async ({ id, receiptPath }: deleteMove
 
   if (dbError) {
     // La fila sigue existiendo: no tocamos el recibo para no dejarlo roto.
-    throw new Error(`Error al eliminar el movimiento: ${dbError.message}`)
+    throw new Error('No se pudo eliminar el movimiento. Inténtalo de nuevo.')
   }
 
   // La fila ya no existe: limpiar el recibo es best-effort.

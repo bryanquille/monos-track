@@ -32,8 +32,7 @@ export const useSignedReceiptUrl = ({ receiptPath, isOpen }: useSignedReceiptUrl
         if (isMounted) {
           setReceiptUrl(data?.signedUrl ?? null)
         }
-      } catch (error) {
-        console.log('Error al generar la URL firmada:', error)
+      } catch {
         if (isMounted) setReceiptUrl(null)
       } finally {
         if (isMounted) setIsLoadingImage(false)

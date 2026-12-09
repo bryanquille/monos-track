@@ -1,3 +1,4 @@
+import { useSearch } from '@tanstack/react-router';
 import Logo from '../../../shared/components/Logo';
 import { cn } from '../../../shared/utils/cn';
 import DarkThemeButton from '../../../shared/components/DarkThemeButton';
@@ -6,6 +7,8 @@ import RegisterForm from '../components/RegisterForm';
 import { ChartNoAxesCombined, ShieldCheck } from 'lucide-react';
 
 function RegisterPage() {
+  const { redirect } = useSearch({ from: '/register' })
+
   return (
     <div className={cn('relative w-full flex flex-row-reverse')}>
       <DarkThemeButton className='absolute top-4 right-6' />
@@ -28,6 +31,7 @@ function RegisterPage() {
           <LoginButton
             className='text-primary font-semibold hover:text-primary/80 transition-all duration-200'
             text='Inicia Sesión'
+            search={redirect ? { redirect } : undefined}
           />
         </footer>
       </section>

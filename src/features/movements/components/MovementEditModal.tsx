@@ -68,8 +68,7 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
     const hasNewFile = data.receiptUpload && data.receiptUpload.length > 0;
 
     if (!isDirty && !hasNewFile) {
-      console.log('No se detectaron cambios. No sé puede actualizar si no hay cambios.')
-      sileo.warning({ title: 'No se detectaron cambios.', description: 'No sé puede actualizar si no hay cambios.' })
+      sileo.warning({ title: 'No se detectaron cambios.', description: 'No se puede actualizar si no hay cambios.' })
       onClose()
       return
     }

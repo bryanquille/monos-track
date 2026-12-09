@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import type { LoginData } from "../schemas/loginSchema";
 import { supabase } from "../../../shared/lib/supabase";
 import { sileo } from "sileo";
+import { getAuthErrorMessage } from "../utils/authErrors";
 
 export const useLoginForm = () => {
   const navigate = useNavigate()
@@ -17,12 +18,12 @@ export const useLoginForm = () => {
       if (signInError) throw signInError
     },
     onSuccess: () => {
-      navigate({ to: redirect ?? '/dashboard' })
+      navigate({ href: redirect ?? '/dashboard', replace: true })
     },
     onError: (error: Error) => {
       sileo.error({
         title: "Error al iniciar sesión.",
-        description: error.message,
+        description: getAuthErrorMessage(error, "No se pudo iniciar sesión. Inténtalo de nuevo."),
       });
     }
   })

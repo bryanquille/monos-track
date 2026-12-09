@@ -14,12 +14,10 @@ export const useCreateMovement = () => {
       queryClient.invalidateQueries({
         queryKey: userId ? financialDataKeys.user(userId) : financialDataKeys.all
       })
-      sileo.success({ title: '¡Movimiento registrado con exito!' })
-      console.log('Movimiento registrado con exito')
+      sileo.success({ title: '¡Movimiento registrado con éxito!' })
     },
     onError: (error) => {
       sileo.error({ title: 'Error al registrar el movimiento', description: error.message })
-      console.log(error.message)
     }
   })
 }

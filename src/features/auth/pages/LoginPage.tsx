@@ -1,9 +1,12 @@
+import { useSearch } from '@tanstack/react-router';
 import Logo from '../../../shared/components/Logo';
 import DarkThemeButton from '../../../shared/components/DarkThemeButton';
 import LoginForm from '../components/LoginForm';
 import RegisterButton from '../components/RegisterButton';
 
 function LoginPage() {
+  const { redirect } = useSearch({ from: '/login' })
+
   return (
     <>
       <div className='relative w-full flex flex-row-reverse justify-center items-center'>
@@ -25,6 +28,7 @@ function LoginPage() {
               <span className='dark:text-neutral-light'>¿No tienes una cuenta? </span>
               <RegisterButton
                 text='Registrate aquí'
+                search={redirect ? { redirect } : undefined}
                 className='text-primary font-semibold hover:text-primary/80 transition-all duration-200'
               />
             </p>

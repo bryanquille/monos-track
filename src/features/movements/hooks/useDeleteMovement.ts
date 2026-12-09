@@ -16,12 +16,10 @@ export const useDeleteMovement = () => {
       queryClient.invalidateQueries({
         queryKey: userId ? financialDataKeys.user(userId) : financialDataKeys.all
       })
-      sileo.success({ title: '¡Movimiento eliminado con exito!' })
-      console.log('Movimiento eliminado con exito')
+      sileo.success({ title: '¡Movimiento eliminado con éxito!' })
     },
     onError: (error) => {
       sileo.error({ title: 'Error al eliminar el movimiento', description: error.message })
-      console.log('Error al eliminar el movimiento:', error.message)
     }
   })
 }

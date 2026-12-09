@@ -2,14 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useAuthStore } from '../features/auth/store/authStore'
 import { supabase } from '../shared/lib/supabase'
 import LoginPage from '../features/auth/pages/LoginPage';
-
-function sanitizeRedirect(value: unknown): string {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) {
-    return '/dashboard'
-  }
-
-  return value
-}
+import { DEFAULT_AUTH_REDIRECT, sanitizeRedirect } from '../features/auth/utils/redirects';
 
 export const Route = createFileRoute('/login')({
   validateSearch: (search): { redirect?: string } => {
@@ -30,7 +23,7 @@ export const Route = createFileRoute('/login')({
     }
 
     if (user) {
-      throw redirect({ to: search.redirect ?? '/dashboard' })
+      throw redirect({ href: search.redirect ?? DEFAULT_AUTH_REDIRECT })
     }
   },
   component: LoginPage,
