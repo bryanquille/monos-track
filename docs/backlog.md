@@ -11,7 +11,7 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 
 | ID | Área | Hallazgo | Evidencia | Estado | Notas |
 |---|---|---|---|---|---|
-| P0-1 | movements | Editar un movimiento sin recibo no persiste y muestra éxito | `src/features/movements/hooks/useUpdateMovement.ts:14` | Hecho | La mutación llama a la API siempre que exista `id`; `oldReceiptPath` nullable |
+| P0-1 | movements | Editar un movimiento sin recibo no persiste y muestra éxito | `src/features/movements/hooks/useUpdateMovement.ts:17-21` | Hecho | La mutación llama a la API siempre que exista `id`; `oldReceiptPath` nullable |
 | P0-2 | settings | Guardar perfil no hace nada y hace un GET nativo con datos en la URL | `src/features/settings/components/ProfileSection.tsx` | Hecho | RHF + Zod, email de solo lectura y sin GET nativo |
 | P0-3 | cache | Caché compartida entre usuarios y entre vistas con shapes distintos | `src/features/dashboard/pages/DashboardPage.tsx:26`, `src/features/movements/pages/MovementsRegisterPage.tsx:36`, `src/shared/lib/queryClient.ts` | Hecho | `financialDataKeys` por usuario y vista; invalidaciones por prefijo y `queryClient.clear()` al logout |
 | P0-4 | dashboard | El gráfico mensual de gastos por categoría mezcla años | `src/features/dashboard/hooks/useExpensesByCategory.ts:60` | Hecho | Filtra por `selectedYear` y mes antes de agrupar |
@@ -26,35 +26,57 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P1-2 | db | `truncate` concedido a `anon` y `authenticated` | `supabase/migrations/20261206234727_db_hardening.sql` | Hecho | Grants mínimos aplicados; `anon` sin acceso y `authenticated` solo DML (2026-12-06) |
 | P1-3 | db | FK `movements_user_id_fkey` sin índice | Advisor de performance de Supabase | Hecho | Índice `movements_user_id_idx` aplicado; el advisor solo reporta `unused_index` informativo |
 | P1-4 | db | Políticas RLS reevalúan `auth.uid()` por fila | Advisor de performance de Supabase | Hecho | Políticas actualizadas a `(select auth.uid())`; advisor sin `auth_rls_initplan` |
-| P1-5 | auth | Leaked Password Protection deshabilitado | Advisor de seguridad de Supabase | Pendiente | Requiere plan Pro; confirmar disponibilidad antes de activarlo |
+| P1-5 | auth | Leaked Password Protection deshabilitado | Advisor de seguridad de Supabase | Pendiente | Confirmado en remoto (2026-12-08); requiere plan Pro |
 | P1-6 | auth | La app puede quedarse cargando si falla `getSession` | `src/app/RootComponent.tsx` | Hecho | Recuperación con `catch/finally`; ya no bloquea la carga |
-| P1-7 | testing | Sin tests ni CI | repo | Pendiente | Vitest + React Testing Library y pipeline |
+| P1-7 | testing | Sin tests ni CI | repo | Pendiente | No hay `.github`, ni scripts `test`/`typecheck`; Vitest + React Testing Library y pipeline |
 | P1-8 | dashboard | `HigherExpenses` puede romper con una categoría desconocida | `src/features/dashboard/components/HigherExpenses.tsx:40` | Hecho | `find` + fallback `📦`/valor original; ya no lanza con categorías desconocidas (2026-12-06) |
-| P1-9 | movements | Consistencia Storage/DB en update y delete | `src/features/movements/api/movements.api.ts:96`, `:135` | Hecho | Update: DB primero y limpieza después; delete: fila primero y Storage después. Verificado en local con 18 comprobaciones, incluidos fallos de DB forzados (2026-12-06). Se corrigió `uploadedReceiptPath` no declarado en update (2026-12-07) |
+| P1-9 | movements | Consistencia Storage/DB en update y delete | `src/features/movements/api/movements.api.ts:98-136`, `:146-165` | Hecho | Update: DB primero y limpieza después; delete: fila primero y Storage después. Verificado en local con 18 comprobaciones (2026-12-06). Se corrigió `uploadedReceiptPath` (2026-12-07); revisar `?? null` en `newReceiptPath` (latente) |
 | P1-10 | settings | El email de `updateUserProfile` se guarda en metadata, no en Auth | `src/features/settings/api/settings.api.ts` | Hecho | `updateProfile` ya no envía email |
+| P1-11 | movements | Cambiar el tipo en edición no actualiza las categorías | `src/features/movements/components/MovementEditModal.tsx:72`, `:178-231` | Pendiente | Usar `useWatch('movementType')`; limpiar categoría inválida |
+| P1-12 | movements | El modal de edición se cierra ante error y descarta cambios | `src/features/movements/components/MovementEditModal.tsx:65-68` | Pendiente | Cerrar solo en éxito; mantener abierto y mostrar error |
+| P1-13 | movements | IDs DOM duplicados entre registro y edición | `src/features/movements/components/MovementsRegisterForm.tsx:96-275`, `src/features/movements/components/MovementEditModal.tsx:135-379` | Pendiente | Prefijar IDs o usar `useId`; revisar `label[for]` |
+| P1-14 | auth | Login exige 8 y puede bloquear cuentas antiguas de 6–7 | `src/features/auth/schemas/loginSchema.ts:8-11` | Pendiente | Validar solo presencia en login; mantener política en registro/cambio |
+| P1-15 | auth | Cambio de contraseña sin reautenticación server-side | `supabase/config.jsonc:264`, `src/features/settings/api/settings.api.ts:107-132` | Pendiente | Activar `secure_password_change`; reauth server-side; manejar fallo parcial de `signOut` |
+| P1-16 | auth | Política de Auth remota incompleta | `supabase/config.jsonc:207`, `:216`, `:248-252`, `:262` | Pendiente | Email confirmations, CAPTCHA, `password_requirements`, MFA y timeouts |
+| P1-17 | privacy | Transcripts privados trackeados en repo público | `session-*.md`, `AGENTS.md:30` | Pendiente | `git rm --cached`; purga de historial con aprobación; rotar si aparece secreto |
+| P1-18 | tooling | `strict` no está activo en los tsconfig referenciados | `tsconfig.app.json`, `tsconfig.node.json` | Pendiente | Añadir `strict: true` o `extends`; corregir errores resultantes |
+| P1-19 | settings | Borrado de cuenta no atómico y flujo cliente frágil | `supabase/functions/delete-account/index.ts:76-132`, `src/features/settings/hooks/useDeleteAccount.ts:15-24` | Pendiente | Orden DB-first/compensación; `try/finally` en `signOut`; reauth/rate limit |
+| P1-20 | dashboard | “Mes anterior” incorrecto en enero y centinela mal escrito | `src/features/dashboard/hooks/useHigherExpenses.ts:71`, `:83-85` | Pendiente | Diciembre del año anterior; `'noYearSelected'`; memoizar cálculos |
 
 ## P2 — Calidad / UX
 
 | ID | Área | Hallazgo | Evidencia | Estado | Notas |
 |---|---|---|---|---|---|
 | P2-1 | forms | Los formularios se resetean antes de que termine la mutación | `src/features/auth/components/LoginForm.tsx`, `RegisterForm.tsx` | Hecho | `reset()` movido a `onSuccess` en ambos formularios (2026-12-07) |
-| P2-2 | auth | El login exige 8 caracteres, pero Supabase permite 6 | `src/features/auth/schemas/loginSchema.ts:10`, `supabase/config.jsonc:213` | Hecho | Política local y remota alineadas a 8; verificado en el dashboard de Supabase (2026-12-08) |
+| P2-2 | auth | El login exige 8 caracteres, pero Supabase permite 6 | `src/features/auth/schemas/loginSchema.ts:10`, `supabase/config.jsonc:213` | Hecho | Mínimo 8 alineado local/remoto; solo longitud. Lockout de login en P1-14; `password_requirements` en P1-16 |
 | P2-3 | supabase | `site_url` local apunta al puerto 3000 | `supabase/config.jsonc:190` | Hecho | `site_url` y redirects locales actualizados a 5173 |
 | P2-4 | supabase | `seed.sql` referenciado pero inexistente | `supabase/config.jsonc` | Hecho | Seed desactivado hasta definir `seed.sql`; `db:local` tolera el seed ya desactivado |
-| P2-5 | docs | README promete realtime y devtools que no están implementados | `README.md` | Hecho | Verificado: el README actual no menciona realtime ni devtools |
-| P2-6 | a11y | Modales sin rol, focus trap ni cierre con Escape | componentes de movimientos | Pendiente | Mejorar accesibilidad |
+| P2-5 | docs | README promete realtime y devtools que no están implementados | `README.md` | Hecho | README corregido; la copy de UI que promete realtime/E2E pasa a P2-19 |
+| P2-6 | a11y | Modales sin rol, focus trap ni cierre con Escape | componentes de movimientos | Pendiente | Falta `role="dialog"`, `aria-modal`, focus trap, Escape y restauración de foco |
 | P2-7 | a11y | `index.html` está en `lang="en"` con UI en español | `index.html:2` | Hecho | `index.html` usa `lang="es"` |
-| P2-8 | perf | Fuentes de Google externas | `src/index.css:1` | Pendiente | Avatar ya es estático (P2-15); queda self-host de fuentes |
-| P2-9 | perf | Los movimientos se paginan solo en cliente | `MovementsList.tsx:20` | Pendiente | Paginación server-side si crece |
-| P2-10 | maintainability | Guards de auth duplicados en 5 rutas | `src/routes/**` | Pendiente | Extraer helper `requireAuth` |
-| P2-11 | tooling | Prettier y `@tanstack/eslint-plugin-query` instalados sin config efectiva | `package.json`, `eslint.config.js` | Pendiente | Añadir script/config |
-| P2-12 | db | Faltan constraints de amount, categoría y método de pago | `supabase/migrations/20261128033744_remote_schema.sql` | Pendiente | `movement_type` ya tiene CHECK; faltan `amount`, `category` y `payment_method` |
-| P2-13 | auth | El parámetro `redirect` de las rutas protegidas se ignora | `src/routes/_app/dashboard/*.tsx`, `useLoginForm.ts` | Hecho | Login valida/sanea `redirect` y vuelve a la ruta original; guard de Settings corregido a `/dashboard/settings` (2026-12-07) |
-| P2-14 | deps | Devtools de TanStack en `dependencies` pero sin montar | `package.json:24`, `package.json:26` | Pendiente | Quitar si no se usan |
+| P2-8 | perf | Fuentes de Google externas | `src/index.css:1` | Pendiente | Avatar ya es estático (P2-15); queda self-host de fuentes y encaje con CSP |
+| P2-9 | perf | Los movimientos se paginan solo en cliente | `MovementsList.tsx:20` | Pendiente | Paginación server-side si crece; `max_rows: 1000` puede truncar sin aviso |
+| P2-10 | maintainability | Guards de auth duplicados en 6 rutas | `src/routes/**` | Pendiente | Extraer helper `requireAuth`; añadir `try/catch` a `getSession` |
+| P2-11 | tooling | Prettier y `@tanstack/eslint-plugin-query` instalados sin config efectiva | `package.json`, `eslint.config.js` | Pendiente | Prettier sin config/script; plugin Query sin configurar; scripts/Edge Function fuera del lint; `routeTree.gen.ts` incluido; `ecmaVersion: 2020` |
+| P2-12 | db | Faltan constraints de amount, categoría y método de pago | `supabase/migrations/20261128033744_remote_schema.sql` | Pendiente | `movement_type` ya tiene CHECK; remoto confirma que faltan `amount`, `category` y `payment_method` |
+| P2-13 | auth | El parámetro `redirect` de las rutas protegidas se ignora | `src/routes/_app/dashboard/*.tsx`, `useLoginForm.ts` | Hecho | Login valida/sanea `redirect` y vuelve a la ruta original; bordes en P2-22 |
+| P2-14 | deps | Devtools de TanStack en `dependencies` pero sin montar | `package.json:25`, `package.json:27` | Pendiente | Mover a `devDependencies` o eliminar; no se montaron |
 | P2-15 | settings | El botón de editar avatar no hace nada | `src/features/settings/components/ProfileSection.tsx` | Hecho | Se reemplazó por un avatar estático con `UserCircle` |
-| P2-16 | ux | Sin error boundary ni estados de error/carga en queries | `src/app/App.tsx`, `DashboardPage.tsx`, `MovementsRegisterPage.tsx` | Pendiente | Añadir estados y boundary |
-| P2-17 | security | No hay configuración de cabeceras de seguridad en el repo | deployment | Pendiente | CSP/HSTS/X-Frame-Options si el hosting no las añade |
+| P2-16 | ux | Sin error boundary ni estados de error/carga en queries | `src/app/App.tsx`, `DashboardPage.tsx`, `MovementsRegisterPage.tsx` | Pendiente | Añadir estados y boundary; Dashboard muestra `$0.00` mientras carga/falla y no usa `isError` |
+| P2-17 | security | No hay configuración de cabeceras de seguridad en el repo | deployment | Pendiente | CSP, HSTS, `X-Frame-Options`/`frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options` |
 | P2-18 | tooling | ESLint 9 deprecado | `package.json` | Hecho | ESLint 10.16.0 + `@eslint/js` 10.0.1; `pnpm audit deprecations` = 0 |
+| P2-19 | ux/docs | La UI promete realtime/E2E no implementados | `src/features/movements/pages/MovementsRegisterPage.tsx:120,129`, `src/features/home/pages/HomePage.tsx:60`, `src/features/auth/pages/RegisterPage.tsx:54` | Pendiente | Ajustar copy o implementar la funcionalidad |
+| P2-20 | a11y | Botones icono y menú móvil sin etiquetas/estado/foco | `src/shared/components/header/HamburguerMenuButton.tsx:22-27`, `src/shared/components/DarkThemeButton.tsx:16-20`, `src/features/movements/components/MovementsList.tsx:111-131`, `src/shared/components/header/Navbar.tsx:35-41` | Pendiente | `aria-label`, `aria-expanded`, `aria-pressed`, `aria-controls`, `inert`/foco |
+| P2-21 | ux | Gráficos sin estado vacío | `src/features/dashboard/components/DoughnutChart.tsx:76-113`, `src/features/dashboard/components/HigherExpenses.tsx:23-107` | Pendiente | Empty state cuando no hay datos |
+| P2-22 | auth | Bordes del redirect de login | `src/routes/login.tsx:6-12`, `src/features/auth/hooks/useLoginForm.ts:20`, `src/features/auth/hooks/useRegisterForm.ts:24` | Pendiente | Evitar `/login`, preservar redirect en registro, query/hash, `replace: true` |
+| P2-23 | ux | Errores crudos, `alert()` y ruido de consola | `src/features/auth/hooks/useRegisterForm.ts:23,27`, `src/features/auth/hooks/useLoginForm.ts:25`, `src/features/movements/api/movements.api.ts:57,122,153` | Pendiente | Mapear errores a español genérico; usar `sileo`; quitar logs |
+| P2-24 | db/storage | Defensa en profundidad DB/Storage | `supabase/migrations/20261128033744_remote_schema.sql:7`, `src/features/movements/api/movements.api.ts:98-149`, `supabase/config.jsonc:28,137` | Pendiente | FK cascade, filtros `user_id`, filas afectadas, extensión, grants `service_role`, `auto_expose`, límite global |
+| P2-25 | docs/deploy | Comandos de despliegue con `supabase` global | `README.md:144-147`, `docs/features/settings.md:23-27` | Pendiente | Usar `pnpm exec supabase ...` |
+| P2-26 | docs/repo | Favicons relativos y artefactos/docs desactualizados | `index.html:8-27`, `file-structure.md`, `project-distribution.svg`, `README.md:14`, notas Supabase | Pendiente | `/favicons/...`; actualizar/eliminar; corregir conteos |
+| P2-27 | tooling | Reproducibilidad incompleta | `package.json`, `.env.example`, `LICENSE` | Pendiente | `packageManager`, `engines`, `.env.example`, licencia |
+| P2-28 | ux/code | Microcopy, edge cases y código muerto | `src/shared/components/UserName.tsx:13`, `src/features/movements/components/MovementDetailsModal.tsx:126`, `src/features/movements/schemas/movementsSchema.ts:17-19`, typos, archivos sin uso | Pendiente | Fallbacks, formato de fecha, mensaje “requerido”, limpiar |
+| P2-29 | runtime | Arranque robusto | `src/app/RootComponent.tsx:16-43` | Pendiente | Timeout de `getSession`, flash de tema, limpiar caché en `SIGNED_OUT` externo |
+| P2-30 | perf | Bundle principal >500 kB | salida de build (chunk principal ~672 kB) | Pendiente | Code splitting por rutas/chunks |
 
 ## Feature Settings
 
@@ -76,7 +98,19 @@ Ver [spec de Settings](features/settings.md).
 
 ## Notas de Supabase
 
-- Proyecto remoto (2026-12-07): `public.movements` (12 filas) y `public.user_categories` (0 filas); migraciones `user_categories` y `db_hardening` aplicadas.
+- Proyecto remoto (2026-12-08): `public.movements` (251 filas) y `public.user_categories` (0 filas); migraciones `remote_schema`, `receipts_bucket`, `receipts_owner_folder`, `user_categories` y `db_hardening` aplicadas.
+- RLS activo en `movements`, `user_categories` y `storage.objects`; políticas por `auth.uid()` verificadas.
+- Bucket `receipts`: privado, 5 MB, `image/jpeg|png|webp`.
 - Advisors de seguridad: solo `Leaked Password Protection` deshabilitado.
 - Advisors de performance: solo `unused_index_public_movements_movements_user_id_idx` informativo; sin FK sin índice ni RLS initplan.
+- Constraints remotos: falta `amount > 0`, categoría y método de pago; `movements.user_id` sin `ON DELETE CASCADE`.
 - La configuración local (`supabase/config.jsonc`) usa `site_url` 5173, seed desactivado y `seed.sql` inexistente; `db:local` usa un workdir temporal.
+
+## Verificación 2026-12-08
+
+- `pnpm run lint` — OK
+- `tsc -p tsconfig.app.json --noEmit` — OK
+- `tsc -p tsconfig.node.json --noEmit` — OK
+- `pnpm audit --prod` — 0 vulnerabilidades
+- `git diff --check` — OK
+- Build no re-ejecutado durante la verificación; último build pre-commit — OK
