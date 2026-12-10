@@ -13,7 +13,7 @@ Este documento explica cómo se archivan, qué debe hacer un equipo nuevo y cóm
 
 ## Estado del repositorio
 
-El 2026-12-10 se eliminaron los transcripts del árbol y de la historia con `git-filter-repo`. La `main` pública quedó en `7cb6d8473cc5f59f969f83d03f71234a50ba906b`.
+El 2026-12-10 se eliminaron los transcripts del árbol y de la historia con `git-filter-repo`. La reescritura quedó en el commit `7cb6d8473cc5f59f969f83d03f71234a50ba906b`; la documentación se añadió en `620e9d9c2ea00fc6858ce5b55a1b74480ff16aa3`.
 
 GitHub puede seguir sirviendo commits antiguos por SHA durante un tiempo, aunque ya no estén en `main`. Por eso:
 
