@@ -121,3 +121,4 @@ Ver [spec de Settings](features/settings.md).
 - `pnpm run build` — OK (aviso de chunk principal >500 kB, P2-30)
 - Historial reescrito sin `session-*`; reescritura `7cb6d84`; docs `620e9d9`; árbol idéntico salvo los 3 transcripts eliminados
 - GitHub: raw de `main` devuelve 404; el SHA antiguo `05c4418` todavía puede servirse hasta la limpieza de soporte
+- Rama `ui-ux-experiments` eliminada en local y remoto; el remoto solo tiene `main`

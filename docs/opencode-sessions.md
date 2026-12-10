@@ -21,6 +21,27 @@ GitHub puede seguir sirviendo commits antiguos por SHA durante un tiempo, aunque
 - No publiques ramas de respaldo que contengan transcripts.
 - Si un SHA antiguo sigue devolviendo contenido, hay que pedir la limpieza a GitHub Support.
 
+## Rama `ui-ux-experiments` eliminada
+
+El 2026-12-10 se eliminó la rama experimental `ui-ux-experiments` en local y en remoto. No se fusionó con `main`; su trabajo queda descartado.
+
+Si en otro equipo todavía existe la rama local o el ref remoto obsoleto:
+
+```bash
+git branch -D ui-ux-experiments
+git branch -dr origin/ui-ux-experiments
+git fetch origin --prune
+```
+
+Comprobar que ya no aparece:
+
+```bash
+git branch -a
+git ls-remote --heads origin
+```
+
+El remoto debe mostrar solo `main`. No recrear, pushear ni fusionar `ui-ux-experiments` sin una petición explícita.
+
 ## Organización por dispositivo
 
 | Equipo | Slug | Ruta Linux/WSL | Ruta Windows |

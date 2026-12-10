@@ -29,6 +29,7 @@ No test script/runner is configured. Verify changes with `pnpm run lint` and `pn
 - Styling: Tailwind CSS v4 via `@tailwindcss/vite`; `cn()` helper in `src/shared/utils/cn.ts`. UI text is primarily Spanish.
 - Privacidad: las exportaciones de sesiones de OpenCode (`session-*.md`, `session-*.json`) son privadas; nunca commitearlas ni subirlas al repo. El archivo es local por dispositivo; ver `docs/opencode-sessions.md`.
 - Repositorio público/open-source: no cambiar la visibilidad ni la licencia sin pedido explícito. No fusionar ramas experimentales con `main` sin pedido explícito.
+- Rama `ui-ux-experiments`: eliminada en local y remoto el 2026-12-10; no recrearla ni fusionarla sin pedido explícito. Ver `docs/opencode-sessions.md`.
 - README is bilingual and can drift; prefer `package.json`, config files, and code as executable/current sources of truth.
 
 ## Docs
