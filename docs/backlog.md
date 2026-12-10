@@ -1,6 +1,6 @@
 # Backlog
 
-Última actualización: 2026-12-08
+Última actualización: 2026-12-10
 Origen: [Auditoría 2026-11-29](audits/2026-11-29-app-review.md)
 
 Estados: `Pendiente` | `En curso` | `Hecho` | `Descartado`
@@ -38,7 +38,7 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P1-14 | auth | Login exige 8 y puede bloquear cuentas antiguas de 6–7 | `src/features/auth/schemas/loginSchema.ts:8-11` | Hecho | Login valida solo presencia; registro/cambio mantienen mínimo 8. Lint/build OK (2026-12-09) |
 | P1-15 | auth | Cambio de contraseña sin reautenticación server-side | `supabase/config.jsonc:264`, `src/features/settings/api/settings.api.ts:107-132` | Pendiente | Activar `secure_password_change`; reauth server-side; manejar fallo parcial de `signOut` |
 | P1-16 | auth | Política de Auth remota incompleta | `supabase/config.jsonc:207`, `:216`, `:248-252`, `:262` | Pendiente | Email confirmations, CAPTCHA, `password_requirements`, MFA y timeouts |
-| P1-17 | privacy | Transcripts privados trackeados en repo público | `session-*.md`, `AGENTS.md:30` | Pendiente | `git rm --cached`; purga de historial con aprobación; rotar si aparece secreto |
+| P1-17 | privacy | Transcripts privados trackeados en repo público | `docs/opencode-sessions.md` | Hecho | 3 transcripts fuera del árbol y de la historia con `git-filter-repo` (2026-12-10); `main` `7cb6d84`; GitHub aún sirve el SHA antiguo `05c4418` → ticket de soporte |
 | P1-18 | tooling | `strict` no está activo en los tsconfig referenciados | `tsconfig.app.json`, `tsconfig.node.json` | Pendiente | Añadir `strict: true` o `extends`; corregir errores resultantes |
 | P1-19 | settings | Borrado de cuenta no atómico y flujo cliente frágil | `supabase/functions/delete-account/index.ts:76-132`, `src/features/settings/hooks/useDeleteAccount.ts:15-24` | Pendiente | Orden DB-first/compensación; `try/finally` en `signOut`; reauth/rate limit |
 | P1-20 | dashboard | “Mes anterior” incorrecto en enero y centinela mal escrito | `src/features/dashboard/hooks/useHigherExpenses.ts:47-90` | Hecho | `noYearSelected`; enero usa diciembre del año anterior; cálculo memoizado. Lint/build OK (2026-12-09) |
@@ -114,3 +114,10 @@ Ver [spec de Settings](features/settings.md).
 - `pnpm audit --prod` — 0 vulnerabilidades
 - `git diff --check` — OK
 - Build no re-ejecutado durante la verificación; último build pre-commit — OK
+
+## Verificación 2026-12-10
+
+- `pnpm run lint` — OK
+- `pnpm run build` — OK (aviso de chunk principal >500 kB, P2-30)
+- Historial reescrito sin `session-*`; `main` en `7cb6d84`; árbol idéntico salvo los 3 transcripts eliminados
+- GitHub: raw de `main` devuelve 404; el SHA antiguo `05c4418` todavía puede servirse hasta la limpieza de soporte

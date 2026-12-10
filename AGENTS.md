@@ -27,7 +27,7 @@ No test script/runner is configured. Verify changes with `pnpm run lint` and `pn
 - Forms/validation: React Hook Form + Zod schemas (`src/features/*/schemas`). Movement categories/payment methods are defined in `src/shared/constants/constants.ts`; schema validation depends on these values.
 - Supabase access: use `src/shared/lib/supabase.ts`. Movement CRUD/storage logic is in `src/features/movements/api/movements.api.ts`; receipt upload/delete should keep DB and storage consistent (cleanup orphaned uploads on DB failure, as existing code does).
 - Styling: Tailwind CSS v4 via `@tailwindcss/vite`; `cn()` helper in `src/shared/utils/cn.ts`. UI text is primarily Spanish.
-- Privacidad: las exportaciones de sesiones de OpenCode (`session-*.md`, `session-*.json`) son privadas; nunca commitearlas. Hay exportaciones históricas trackeadas pendientes de revisión/purga.
+- Privacidad: las exportaciones de sesiones de OpenCode (`session-*.md`, `session-*.json`) son privadas; nunca commitearlas ni subirlas al repo. El archivo es local por dispositivo; ver `docs/opencode-sessions.md`.
 - Repositorio público/open-source: no cambiar la visibilidad ni la licencia sin pedido explícito. No fusionar ramas experimentales con `main` sin pedido explícito.
 - README is bilingual and can drift; prefer `package.json`, config files, and code as executable/current sources of truth.
 

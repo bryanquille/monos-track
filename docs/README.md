@@ -7,6 +7,7 @@
 - [Auditoría de la aplicación — 2026-11-29](audits/2026-11-29-app-review.md)
 - [Backlog](backlog.md)
 - [Feature: Settings](features/settings.md)
+- [Sesiones de OpenCode (privadas, por dispositivo)](opencode-sessions.md)
 
 ## Convenciones
 
