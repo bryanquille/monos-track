@@ -1,6 +1,6 @@
 # Backlog
 
-Última actualización: 2026-12-10
+Última actualización: 2026-12-11
 Origen: [Auditoría 2026-11-29](audits/2026-11-29-app-review.md)
 
 Estados: `Pendiente` | `En curso` | `Hecho` | `Descartado`
@@ -80,21 +80,157 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 
 ## Feature Settings
 
-| ID  | Tarea                                                        | Depende de | Estado    |
-| --- | ------------------------------------------------------------ | ---------- | --------- |
-| S-1 | Perfil: nombre, apellido y email de solo lectura             | P0-2       | Hecho     |
-| S-2 | Preferencias: tema claro/oscuro                              | —          | Hecho     |
-| S-3 | Preferencias: switch de auto-balance (solo persistencia)     | —          | Hecho     |
-| S-4 | Preferencias: categorías personalizadas de gastos e ingresos | S-7        | Hecho     |
-| S-5 | Seguridad: cambio de contraseña con reautenticación          | —          | Hecho     |
-| S-6 | Peligro: eliminación de cuenta con frase de confirmación     | S-8        | En curso  |
-| S-7 | Migración `user_categories` + RLS + grants                   | —          | Hecho     |
-| S-8 | Edge Function `delete-account`                               | —          | En curso  |
-| S-9 | Tests y checklist manual de Settings                         | S-1..S-8   | Pendiente |
+| ID   | Tarea                                                                      | Depende de | Estado    |
+| ---- | -------------------------------------------------------------------------- | ---------- | --------- |
+| S-1  | Perfil: nombre, apellido y email de solo lectura                           | P0-2       | Hecho     |
+| S-2  | Preferencias: tema claro/oscuro                                            | —          | Hecho     |
+| S-3  | Preferencias: switch de auto-balance (solo persistencia)                   | —          | Hecho     |
+| S-4  | Preferencias: categorías personalizadas de gastos e ingresos               | S-7        | Hecho     |
+| S-5  | Seguridad: cambio de contraseña con reautenticación                        | —          | Hecho     |
+| S-6  | Peligro: eliminación de cuenta con frase de confirmación                   | S-8        | En curso  |
+| S-7  | Migración `user_categories` + RLS + grants                                 | —          | Hecho     |
+| S-8  | Edge Function `delete-account`                                             | —          | En curso  |
+| S-9  | Tests y checklist manual de Settings                                       | S-1..S-8   | Pendiente |
+| S-10 | Categorías custom: archivado, emoji editable e integración con movimientos | S-4, S-7   | Pendiente |
 
 > Implementación de código completada. Las migraciones `user_categories` y `db_hardening` están aplicadas en remoto; la Edge Function está creada pero no desplegada. El auto-balance solo persiste la preferencia y la UI muestra el badge “Próximamente”. El stack local se arranca con `pnpm db:local` (Windows/WSL usa storage v1.80.0 por Node 26/Alpine; Linux nativo usa la versión del repo). Vitest + RTL quedan en backlog por decisión del usuario.
 
+La extensión de categorías personalizadas queda pendiente en S-10; ver [Feature Categorías personalizadas](#feature-categorías-personalizadas-pendiente).
+
 Ver [spec de Settings](features/settings.md).
+
+## Feature Categorías personalizadas (pendiente)
+
+- Estado: `Pendiente` — documentado para implementar después; no iniciar sin nueva priorización.
+- Origen: decisión de producto 2026-12-11.
+- Relacionado: S-4, S-7, [spec de Settings](features/settings.md).
+
+### Objetivo
+
+Completar el ciclo de vida de las categorías personalizadas:
+
+- Usarlas en los formularios de movimientos (registro y edición).
+- Archivarlas sin perder el nombre/emoji en movimientos históricos.
+- Añadir emoji obligatorio y editable en categorías de gasto, sin duplicados.
+
+### Decisiones de producto
+
+- Borrado lógico con `archived_at`: la categoría sale de listados activos y selects nuevos, pero los movimientos anteriores siguen resolviendo su nombre y emoji.
+- Emoji obligatorio al crear o editar categorías de gasto; las categorías de ingreso no usan emoji.
+- Emoji editable y único entre categorías built-in y custom, incluidas las archivadas.
+- Picker completo con `emoji-picker-react` v5, cargado de forma lazy.
+- Una categoría activa sin emoji se muestra con aviso y acción para asignarlo; no se bloquea la app ni se autoselecciona un emoji.
+
+### Tareas
+
+| ID   | Tarea                                                                  | Depende de | Estado    |
+| ---- | ---------------------------------------------------------------------- | ---------- | --------- |
+| CC-1 | Migración: `archived_at`, índice activo, unique de emoji y check       | S-7        | Pendiente |
+| CC-2 | Tipos, API, hooks y query keys: editar emoji, archivar y errores       | CC-1       | Pendiente |
+| CC-3 | Utilidades: categorías activas, lookup histórico y duplicados de emoji | CC-2       | Pendiente |
+| CC-4 | Picker de emoji: dependencia, layer CSS, lazy y celdas deshabilitadas  | CC-3       | Pendiente |
+| CC-5 | Settings: alta con emoji, edición, aviso de emoji faltante y archivado | CC-4       | Pendiente |
+| CC-6 | Movimientos: schema dinámico, selects, edición y resolución histórica  | CC-3       | Pendiente |
+| CC-7 | Dashboard: usar categorías custom en gráficos y Top 5                  | CC-3       | Pendiente |
+| CC-8 | Docs y verificación: spec, lint, build, format y pruebas manuales      | CC-1..CC-7 | Pendiente |
+
+### Detalle técnico
+
+#### Migración
+
+Nueva migración `supabase/migrations/<timestamp>_custom_categories_archive_emoji.sql`:
+
+```sql
+alter table public.user_categories
+  add column if not exists archived_at timestamptz;
+
+create index if not exists user_categories_active_user_kind_idx
+  on public.user_categories (user_id, kind)
+  where archived_at is null;
+
+create unique index if not exists user_categories_user_kind_emoji_key
+  on public.user_categories (user_id, kind, emoji)
+  where kind = 'expense' and emoji is not null;
+
+alter table public.user_categories
+  add constraint user_categories_expense_emoji_required
+  check (kind <> 'expense' or emoji is not null or archived_at is not null)
+  not valid;
+```
+
+- El índice único protege duplicados exactos; la UI normaliza `\uFE0F` para casos como `🛍️` vs `🛍`.
+- `not valid` permite que una categoría existente sin emoji siga funcionando, pero bloquea nuevos gastos activos sin emoji.
+- Aplicar la migración al proyecto remoto y verificar índices/constraint.
+
+#### Datos y reglas
+
+- `listCustomCategories` devuelve todas las categorías, incluidas las archivadas.
+- `getAvailableCategories(kind, categories)` excluye archivadas; se usa en selects de movimientos nuevos.
+- `getCategoryInfo(kind, value, categories)` incluye archivadas; se usa en listados, detalles, borrado y dashboard.
+- El modal de edición incluye la categoría actual aunque esté archivada, para no romper movimientos históricos.
+- Los nombres/valores archivados conservan el unique; no se podrá reutilizar el mismo `value` hasta implementar una restauración.
+
+#### Emoji
+
+- Emoji obligatorio solo en gastos al crear/editar.
+- `normalizeEmoji` debe eliminar variaciones (`\uFE0F`) antes de comparar.
+- El set de emojis usados incluye built-in + custom (activas y archivadas), excluyendo la categoría que se edita.
+- El picker deshabilita visualmente los emojis usados y muestra el motivo; la validación se repite al guardar.
+- Usar `emoji-picker-react` v5 con `cssLayer="epr"`, `colorScheme` según el tema, celdas `Emoji` personalizadas y carga lazy.
+- Declarar en `src/index.css`: `@layer epr, theme, base, components, utilities;`.
+- No añadir una librería de modales; reutilizar el patrón existente.
+
+#### Settings
+
+- `CategoryForm`: añadir `emoji` al schema/RHF, selector obligatorio para gastos e inclusión del emoji al crear.
+- `CustomCategoriesSection`: mostrar emoji, aviso “Falta emoji” y acciones editar/eliminar en categorías activas.
+- Editar emoji mediante modal o panel con el mismo picker.
+- Eliminar debe abrir confirmación y archivar; el texto debe aclarar que los movimientos anteriores conservan nombre y emoji.
+- Invalidar `customCategoryKeys.user(userId)` después de crear, editar o archivar.
+
+#### Movimientos
+
+- Convertir `MovementsSchema` en factory: `createMovementsSchema({ incomeValues, expenseValues })`.
+- `MovementsRegisterForm` y `MovementEditModal` usan built-in + categorías activas.
+- Las opciones del select muestran el emoji cuando exista.
+- Si una categoría deja de estar disponible, limpiar el select o mostrar error.
+- `MovementsRegisterPage` obtiene las categorías una vez y las pasa a lista, detalles, edición y borrado.
+- Listados/detalles/borrado usan `getCategoryInfo` y fallback al `value`.
+
+#### Dashboard
+
+- Pasar las categorías custom a `useExpensesByCategory` y `HigherExpenses`.
+- Resolver label, color, border y emoji con `getCategoryInfo`; las archivadas siguen apareciendo en históricos.
+
+### Criterios de aceptación
+
+- [ ] Una categoría custom de gasto se crea con emoji y aparece en el select de gastos.
+- [ ] Una categoría custom de ingreso aparece en el select de ingresos sin emoji.
+- [ ] Un emoji usado por built-in u otra custom no se puede seleccionar/guardar.
+- [ ] El emoji de una categoría custom de gasto se puede editar.
+- [ ] Archivar una categoría la quita de la lista activa y de los selects nuevos.
+- [ ] Los movimientos anteriores conservan nombre y emoji de la categoría archivada.
+- [ ] El dashboard muestra label/color/emoji correctos para categorías custom y archivadas.
+- [ ] Un gasto activo sin emoji muestra aviso y acción para asignarlo; no se autoselecciona emoji.
+- [ ] La migración remota queda aplicada con índice único y constraint verificados.
+- [ ] `pnpm run lint`, `pnpm run build`, `pnpm run format:check` y `pnpm dev` funcionan.
+
+### Riesgos y notas
+
+- El `value` único de una categoría archivada no se puede reutilizar; si se necesita, añadir restauración o un flujo de renombrado en otra iteración.
+- El unique de DB solo protege duplicados exactos; la normalización de variaciones vive en la UI.
+- La categoría existente sin emoji queda editable; no se le asigna un emoji automáticamente.
+- `emoji-picker-react` aumenta el bundle; debe cargarse lazy y verificar el layer de Tailwind v4.
+- No hay runner de tests; la verificación es lint/build/format + checklist manual.
+
+### Verificación sugerida
+
+- `pnpm run lint`
+- `pnpm run build`
+- `pnpm run format:check`
+- `pnpm dev`
+- Probar alta/edición/archivado, duplicados de emoji, modo oscuro, móvil, teclado/Escape y persistencia de históricos.
+- Consultar en Supabase el índice `user_categories_user_kind_emoji_key` y la columna `archived_at`.
 
 ## Notas de Supabase
 

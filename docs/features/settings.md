@@ -9,6 +9,7 @@
 
 - Fecha: 2026-12-07
 - Código: las cuatro secciones están implementadas (`ProfileSection`, `PreferencesSection`, `SecuritySection`, `DangerZoneSection`).
+- Extensión pendiente: integración de categorías custom en movimientos, emoji editable y archivado; ver [backlog S-10](../backlog.md#feature-categorías-personalizadas-pendiente).
 - Refactors compartidos: `passwordSchema`, `PasswordStrength` y `useShowPassword` movidos a `src/shared/`; `queryClient` singleton con limpieza al cerrar sesión.
 - Migración: `supabase/migrations/20261130041857_user_categories.sql`, aplicada en remoto el 2026-11-30; RLS/grants verificados.
 - Edge Function: creada en `supabase/functions/delete-account/index.ts`, pendiente de desplegar.
@@ -52,8 +53,8 @@ La página debe ser funcional, accesible y segura. Las funcionalidades que depen
 - Cambiar el email de autenticación.
 - Subir o cambiar avatar.
 - Crear movimientos automáticos de arrastre de balance.
-- Usar categorías personalizadas dentro del formulario de movimientos.
-- Editar o eliminar categorías personalizadas en esta iteración.
+- Usar categorías personalizadas dentro del formulario de movimientos (pendiente en backlog S-10).
+- Editar, archivar o eliminar categorías personalizadas en esta iteración; queda documentado como soft delete en backlog S-10.
 - MFA, gestión de dispositivos o sesiones más allá de cerrar otras sesiones al cambiar contraseña.
 - Internacionalización, moneda o notificaciones.
 
@@ -591,7 +592,7 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 
 ## 17. Decisiones resueltas
 
-- Las categorías personalizadas se crean; edición y eliminación quedan para después con soft delete.
+- Las categorías personalizadas se crean; edición de emoji, archivado e integración con movimientos quedan para después con soft delete (ver backlog S-10).
 - El auto-balance es interactivo, muestra el badge “Próximamente”, persiste la preferencia y no tiene efecto.
 - La frase de eliminación incluye el email, por ser único.
 - El cambio de contraseña cierra otras sesiones.
