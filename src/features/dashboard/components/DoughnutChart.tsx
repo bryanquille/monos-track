@@ -1,8 +1,8 @@
 import { Chart as ChartJS, ArcElement, Title, Tooltip, Legend } from 'chart.js'
 import { Doughnut } from 'react-chartjs-2'
-import { cn } from '../../../shared/utils/cn';
-import { useTheme } from '../../../shared/stores/themeStore';
-import { AlertCircleIcon } from 'lucide-react';
+import { cn } from '../../../shared/utils/cn'
+import { useTheme } from '../../../shared/stores/themeStore'
+import { AlertCircleIcon } from 'lucide-react'
 
 ChartJS.register(ArcElement, Title, Tooltip, Legend)
 
@@ -14,7 +14,13 @@ interface DoughnutChartPropsTypes {
   selectedYear: string
 }
 
-export const DoughnutChart = ({ labels, values, colors, border, selectedYear }: DoughnutChartPropsTypes) => {
+export const DoughnutChart = ({
+  labels,
+  values,
+  colors,
+  border,
+  selectedYear,
+}: DoughnutChartPropsTypes) => {
   const { isDark } = useTheme()
 
   const themeColors = {
@@ -30,8 +36,8 @@ export const DoughnutChart = ({ labels, values, colors, border, selectedYear }: 
         backgroundColor: colors,
         borderColor: border,
         borderWidth: 2,
-      }
-    ]
+      },
+    ],
   }
 
   const options = {
@@ -43,12 +49,12 @@ export const DoughnutChart = ({ labels, values, colors, border, selectedYear }: 
         font: {
           size: 20,
           weight: 'bold' as const,
-        }
+        },
       },
       legend: {
         display: false,
       },
-    }
+    },
   }
 
   const totalValue = values.reduce((acc, curr) => acc + curr, 0)
@@ -65,29 +71,36 @@ export const DoughnutChart = ({ labels, values, colors, border, selectedYear }: 
 
   if (selectedYear === 'noYearSelected') {
     return (
-      <div className={cn('p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20')}>
+      <div
+        className={cn(
+          'p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20',
+        )}
+      >
         <h2 className={cn('text-xl font-semibold')}>Gastos por categoría</h2>
         <AlertCircleIcon size={40} />
-        <p className={cn('text-lg text-center')}>Selecciona un año para ver los gastos por categoría</p>
+        <p className={cn('text-lg text-center')}>
+          Selecciona un año para ver los gastos por categoría
+        </p>
       </div>
     )
   }
 
   return (
-    <div className={cn('p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20')}>
+    <div
+      className={cn(
+        'p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20',
+      )}
+    >
       <div className={cn('h-fit mb-6')}>
-        <Doughnut
-          data={data}
-          options={options}
-        />
+        <Doughnut data={data} options={options} />
       </div>
       <ul className={cn('w-full flex flex-col gap-6')}>
-        {legendsInformation.map(item => (
+        {legendsInformation.map((item) => (
           <li
             className={cn(
               'w-full p-2 pb-0.5 flex flex-col justify-between gap-1 rounded-md',
               'lg:grid lg:grid-cols-2 lg:gap-4 lg:px-4',
-              'shadow-sm shadow-neutral-light dark:shadow-neutral-dark/40'
+              'shadow-sm shadow-neutral-light dark:shadow-neutral-dark/40',
             )}
             key={item.label}
           >
@@ -101,10 +114,7 @@ export const DoughnutChart = ({ labels, values, colors, border, selectedYear }: 
               ></div>
               <p className={cn('')}>{item.label}</p>
             </div>
-            <div className={cn(
-              'flex justify-between items-center gap-4',
-              'lg:justify-evenly'
-            )}>
+            <div className={cn('flex justify-between items-center gap-4', 'lg:justify-evenly')}>
               <span className={cn('font-Geist-Mono text-center')}>${item.value.toFixed(2)}</span>
               <span className={cn('font-Geist-Mono')}>{item.percentage}%</span>
             </div>

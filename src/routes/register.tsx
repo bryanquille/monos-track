@@ -18,7 +18,9 @@ export const Route = createFileRoute('/register')({
     const isLoading = state.isLoading
 
     if (isLoading) {
-      const { data: { session } } = await supabase.auth.getSession()
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
       user = session?.user ?? null
     }
 

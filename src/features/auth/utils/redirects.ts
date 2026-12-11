@@ -4,10 +4,12 @@ const AUTH_ROUTES = ['/login', '/register']
 
 const isAuthRoute = (value: string) => {
   return AUTH_ROUTES.some((route) => {
-    return value === route ||
+    return (
+      value === route ||
       value.startsWith(`${route}?`) ||
       value.startsWith(`${route}#`) ||
       value.startsWith(`${route}/`)
+    )
   })
 }
 

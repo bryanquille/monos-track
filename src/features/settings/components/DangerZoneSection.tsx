@@ -20,8 +20,8 @@ function DangerZoneSection() {
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-2xl text-sm opacity-80">
-            Eliminar tu cuenta borrará todos tus movimientos, recibos, categorías
-            y preferencias. No podrás recuperar esta información.
+            Eliminar tu cuenta borrará todos tus movimientos, recibos, categorías y preferencias. No
+            podrás recuperar esta información.
           </p>
           <button
             type="button"
@@ -36,10 +36,7 @@ function DangerZoneSection() {
       </SettingsCard>
 
       {isModalOpen && canDeleteAccount && (
-        <DeleteAccountModal
-          email={user?.email ?? ''}
-          onClose={() => setIsModalOpen(false)}
-        />
+        <DeleteAccountModal email={user?.email ?? ''} onClose={() => setIsModalOpen(false)} />
       )}
     </>
   )

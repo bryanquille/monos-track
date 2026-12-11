@@ -1,8 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useAuthStore } from '../features/auth/store/authStore'
 import { supabase } from '../shared/lib/supabase'
-import LoginPage from '../features/auth/pages/LoginPage';
-import { DEFAULT_AUTH_REDIRECT, sanitizeRedirect } from '../features/auth/utils/redirects';
+import LoginPage from '../features/auth/pages/LoginPage'
+import { DEFAULT_AUTH_REDIRECT, sanitizeRedirect } from '../features/auth/utils/redirects'
 
 export const Route = createFileRoute('/login')({
   validateSearch: (search): { redirect?: string } => {
@@ -18,7 +18,9 @@ export const Route = createFileRoute('/login')({
     const isLoading = state.isLoading
 
     if (isLoading) {
-      const { data: { session } } = await supabase.auth.getSession()
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
       user = session?.user ?? null
     }
 

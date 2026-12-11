@@ -10,7 +10,9 @@ export const Route = createFileRoute('/_app/')({
     const isLoading = state.isLoading
 
     if (isLoading) {
-      const { data: { session } } = await supabase.auth.getSession()
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
       user = session?.user ?? null
     }
 

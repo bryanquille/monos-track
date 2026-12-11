@@ -42,9 +42,7 @@ function SettingsCard({
         </span>
         <div className="flex flex-col gap-1">
           <h2 className="text-xl font-medium">{title}</h2>
-          {description && (
-            <p className="text-sm opacity-70 text-pretty">{description}</p>
-          )}
+          {description && <p className="text-sm opacity-70 text-pretty">{description}</p>}
         </div>
       </header>
       {children}

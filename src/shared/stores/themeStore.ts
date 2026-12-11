@@ -1,5 +1,5 @@
-import { create } from "zustand"
-import { persist } from "zustand/middleware"
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 interface ThemeState {
   isDark: boolean
@@ -15,7 +15,7 @@ export const useTheme = create<ThemeState>()(
       toggleTheme: () => set((state) => ({ isDark: !state.isDark })),
     }),
     {
-      name: 'theme'
-    }
-  )
+      name: 'theme',
+    },
+  ),
 )

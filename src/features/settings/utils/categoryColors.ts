@@ -9,5 +9,4 @@ const CATEGORY_COLORS = [
   { color: '#EAB308', border: '#CA8A04' },
 ]
 
-export const pickCategoryColor = (index: number) =>
-  CATEGORY_COLORS[index % CATEGORY_COLORS.length]
+export const pickCategoryColor = (index: number) => CATEGORY_COLORS[index % CATEGORY_COLORS.length]

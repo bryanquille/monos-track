@@ -20,10 +20,7 @@ const isFunctionsHttpError = (error: unknown): error is { context: Response } =>
   'context' in error &&
   (error as { context?: unknown }).context instanceof Response
 
-export const updateProfile = async ({
-  first_name,
-  last_name,
-}: ProfileFormData): Promise<User> => {
+export const updateProfile = async ({ first_name, last_name }: ProfileFormData): Promise<User> => {
   const { data, error } = await supabase.auth.updateUser({
     data: { first_name, last_name },
   })
@@ -34,16 +31,15 @@ export const updateProfile = async ({
   return data.user
 }
 
-export const updatePreferences = async (
-  preferences: Partial<UserPreferences>,
-): Promise<User> => {
+export const updatePreferences = async (preferences: Partial<UserPreferences>): Promise<User> => {
   const { data: userData, error: userError } = await supabase.auth.getUser()
 
   if (userError || !userData.user) {
     throw new Error('No se pudo leer tu perfil.')
   }
 
-  const currentPreferences = (userData.user.user_metadata?.preferences ?? {}) as Partial<UserPreferences>
+  const currentPreferences = (userData.user.user_metadata?.preferences ??
+    {}) as Partial<UserPreferences>
 
   const { data, error } = await supabase.auth.updateUser({
     data: {
@@ -72,14 +68,8 @@ export const listCustomCategories = async (userId: string): Promise<CustomCatego
   return (data ?? []) as CustomCategory[]
 }
 
-export const createCustomCategory = async (
-  input: NewCustomCategory,
-): Promise<CustomCategory> => {
-  const { data, error } = await supabase
-    .from('user_categories')
-    .insert(input)
-    .select()
-    .single()
+export const createCustomCategory = async (input: NewCustomCategory): Promise<CustomCategory> => {
+  const { data, error } = await supabase.from('user_categories').insert(input).select().single()
 
   if (error) {
     if (error.code === '23505') {
@@ -111,8 +101,7 @@ export const changePassword = async ({
 
   if (reauthError) {
     const isWrongPassword =
-      reauthError.status === 400 ||
-      /invalid login credentials/i.test(reauthError.message)
+      reauthError.status === 400 || /invalid login credentials/i.test(reauthError.message)
 
     if (isWrongPassword) throw new CurrentPasswordError()
 

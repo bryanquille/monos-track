@@ -1,5 +1,5 @@
-import { useState } from "react";
-import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage";
+import { useState } from 'react'
+import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
 
 export const useReadMovement = () => {
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false)
@@ -11,14 +11,14 @@ export const useReadMovement = () => {
   }
 
   const handleCloseModal = () => {
-    setIsDetailsModalOpen(false);
-    setSelectedMovement(null);
-  };
+    setIsDetailsModalOpen(false)
+    setSelectedMovement(null)
+  }
 
   return {
     isDetailsModalOpen,
     selectedMovement,
     handleViewDetails,
-    handleCloseModal
+    handleCloseModal,
   }
 }

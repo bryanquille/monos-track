@@ -14,9 +14,7 @@ function ThemePreference() {
   return (
     <div className="flex flex-col gap-2">
       <h3 className="font-medium">Tema</h3>
-      <p className="text-sm opacity-70">
-        Elige cómo se ve Monos Track en este dispositivo.
-      </p>
+      <p className="text-sm opacity-70">Elige cómo se ve Monos Track en este dispositivo.</p>
       <div
         role="group"
         aria-label="Tema de la aplicación"

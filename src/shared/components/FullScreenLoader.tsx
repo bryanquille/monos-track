@@ -1,5 +1,5 @@
-import { cn } from "../utils/cn";
-import Loader from "./Loader";
+import { cn } from '../utils/cn'
+import Loader from './Loader'
 
 interface FullScreenLoaderProps {
   text?: string

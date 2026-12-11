@@ -1,10 +1,10 @@
-import { Outlet } from "@tanstack/react-router"
-import { useTheme } from "../shared/stores/themeStore";
-import { useEffect } from "react";
-import { useAuthStore } from "../features/auth/store/authStore";
-import { supabase } from "../shared/lib/supabase";
-import FullScreenLoader from "../shared/components/FullScreenLoader";
-import { Toaster } from "sileo";
+import { Outlet } from '@tanstack/react-router'
+import { useTheme } from '../shared/stores/themeStore'
+import { useEffect } from 'react'
+import { useAuthStore } from '../features/auth/store/authStore'
+import { supabase } from '../shared/lib/supabase'
+import FullScreenLoader from '../shared/components/FullScreenLoader'
+import { Toaster } from 'sileo'
 
 function RootComponent() {
   const isDark = useTheme((state) => state.isDark)
@@ -24,7 +24,8 @@ function RootComponent() {
 
   // Manage session
   useEffect(() => {
-    supabase.auth.getSession()
+    supabase.auth
+      .getSession()
       .then(({ data: { session }, error }) => {
         if (error) {
           console.error('No se pudo recuperar la sesión:', error.message)
@@ -38,7 +39,9 @@ function RootComponent() {
         setSession(null)
       })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session?.user ?? null)
     })
 
@@ -51,7 +54,7 @@ function RootComponent() {
 
   return (
     <>
-      <Toaster position='top-center' />
+      <Toaster position="top-center" />
       <Outlet />
     </>
   )

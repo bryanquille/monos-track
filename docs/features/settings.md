@@ -22,8 +22,8 @@
 
 1. Desplegar la Edge Function:
    ```bash
-   supabase login
-   supabase functions deploy delete-account
+   pnpm exec supabase login
+   pnpm exec supabase functions deploy delete-account
    ```
 2. Probar con un usuario de prueba: perfil, tema, auto-balance, categorías, contraseña y borrado.
 3. Verificar responsive en 375/768/1280 y navegación por teclado (tabs, Enter, Escape y foco en modales).
@@ -512,17 +512,17 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 
 ## 12. Estado y query keys
 
-| Estado | Tecnología | Ubicación |
-|---|---|---|
-| Usuario autenticado | Zustand `useAuthStore` | `src/features/auth/store/authStore.ts` |
-| Tema | Zustand `useTheme` + persist | `src/shared/stores/themeStore.ts` |
-| Perfil (nombre/apellido) | Supabase Auth `user_metadata` + auth store | `authStore` |
-| Preferencias | Supabase Auth `user_metadata` + TanStack Query mutation | `settings.api.ts` |
-| Categorías personalizadas | TanStack Query + Supabase table | `settings.api.ts` |
-| Formularios | React Hook Form | componentes de Settings |
-| Modal / tabs | `useState` local | componentes de Settings |
-| Toasts | `sileo` | hooks/componentes |
-| Caché remota | TanStack Query | `QueryClient` global |
+| Estado                    | Tecnología                                              | Ubicación                              |
+| ------------------------- | ------------------------------------------------------- | -------------------------------------- |
+| Usuario autenticado       | Zustand `useAuthStore`                                  | `src/features/auth/store/authStore.ts` |
+| Tema                      | Zustand `useTheme` + persist                            | `src/shared/stores/themeStore.ts`      |
+| Perfil (nombre/apellido)  | Supabase Auth `user_metadata` + auth store              | `authStore`                            |
+| Preferencias              | Supabase Auth `user_metadata` + TanStack Query mutation | `settings.api.ts`                      |
+| Categorías personalizadas | TanStack Query + Supabase table                         | `settings.api.ts`                      |
+| Formularios               | React Hook Form                                         | componentes de Settings                |
+| Modal / tabs              | `useState` local                                        | componentes de Settings                |
+| Toasts                    | `sileo`                                                 | hooks/componentes                      |
+| Caché remota              | TanStack Query                                          | `QueryClient` global                   |
 
 ## 13. Preparado para otras features
 

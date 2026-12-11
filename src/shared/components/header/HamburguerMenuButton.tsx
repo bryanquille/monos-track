@@ -1,6 +1,6 @@
-import { useEffect } from "react"
-import { useHambMenu } from "../../stores/hambMenuStore"
-import { cn } from "../../utils/cn"
+import { useEffect } from 'react'
+import { useHambMenu } from '../../stores/hambMenuStore'
+import { cn } from '../../utils/cn'
 
 function HamburguerMenuButton() {
   const isHambMenuOpen = useHambMenu((state) => state.isHambMenuOpen)
@@ -18,35 +18,34 @@ function HamburguerMenuButton() {
     }
   }, [isHambMenuOpen])
 
-
   return (
     <button
       type="button"
-      className='cursor-pointer flex flex-col justify-center ite gap-0.75 md:hidden'
+      className="cursor-pointer flex flex-col justify-center ite gap-0.75 md:hidden"
       onClick={toggleHambMenu}
     >
       <span
         className={cn(
           'w-6 h-1 block rounded-xl bg-secondary-light transform transition-transform duration-300 dark:bg-neutral-dark',
           {
-            'translate-y-0.75 rotate-45': isHambMenuOpen
-          }
+            'translate-y-0.75 rotate-45': isHambMenuOpen,
+          },
         )}
       ></span>
       <span
         className={cn(
           'w-6 h-1 block rounded-xl bg-secondary-light transition-all duration-300 dark:bg-neutral-dark',
           {
-            'hidden': isHambMenuOpen,
-          }
+            hidden: isHambMenuOpen,
+          },
         )}
       ></span>
       <span
         className={cn(
           'w-6 h-1 block rounded-xl bg-secondary-light transform transition-transform duration-300 dark:bg-neutral-dark',
           {
-            '-translate-y-0.75 -rotate-45': isHambMenuOpen
-          }
+            '-translate-y-0.75 -rotate-45': isHambMenuOpen,
+          },
         )}
       ></span>
     </button>

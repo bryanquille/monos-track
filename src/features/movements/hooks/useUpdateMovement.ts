@@ -1,19 +1,18 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { sileo } from "sileo";
-import { updateMovementInSupabase, type updateMovementInSupabasePropsTypes } from "../api/movements.api";
-import { useAuthStore } from "../../auth/store/authStore";
-import { financialDataKeys } from "../../../shared/lib/queryKeys";
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { sileo } from 'sileo'
+import {
+  updateMovementInSupabase,
+  type updateMovementInSupabasePropsTypes,
+} from '../api/movements.api'
+import { useAuthStore } from '../../auth/store/authStore'
+import { financialDataKeys } from '../../../shared/lib/queryKeys'
 
 export const useUpdateMovement = () => {
   const queryClient = useQueryClient()
   const userId = useAuthStore((state) => state.user?.id)
 
   return useMutation({
-    mutationFn: async ({
-      id,
-      data,
-      oldReceiptPath
-    }: updateMovementInSupabasePropsTypes) => {
+    mutationFn: async ({ id, data, oldReceiptPath }: updateMovementInSupabasePropsTypes) => {
       if (!id) {
         throw new Error('No se pudo identificar el movimiento a actualizar.')
       }
@@ -22,12 +21,12 @@ export const useUpdateMovement = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: userId ? financialDataKeys.user(userId) : financialDataKeys.all
+        queryKey: userId ? financialDataKeys.user(userId) : financialDataKeys.all,
       })
       sileo.success({ title: '¡Movimiento actualizado con éxito!' })
     },
     onError: (error) => {
       sileo.error({ title: 'Error al actualizar el movimiento', description: error.message })
-    }
+    },
   })
 }

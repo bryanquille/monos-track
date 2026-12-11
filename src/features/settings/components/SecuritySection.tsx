@@ -2,10 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, KeyRound, LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import type { FocusEventHandler } from 'react'
-import {
-  useForm,
-  type UseFormRegisterReturn,
-} from 'react-hook-form'
+import { useForm, type UseFormRegisterReturn } from 'react-hook-form'
 import { sileo } from 'sileo'
 import PasswordStrength from '../../../shared/components/PasswordStrength'
 import { useShowPassword } from '../../../shared/hooks/useShowPassword'
@@ -71,7 +68,9 @@ function PasswordInput({
         <button
           type="button"
           onClick={onToggle}
-          aria-label={showPassword ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`}
+          aria-label={
+            showPassword ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`
+          }
           className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-1 text-secondary-light/60 hover:text-primary dark:text-neutral-dark/60 dark:hover:text-primary"
         >
           {showPassword ? (

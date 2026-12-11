@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from 'react'
 
 export const useElementHeight = () => {
   const [elementHeight, setElementHeight] = useState(0)
@@ -27,6 +27,6 @@ export const useElementHeight = () => {
     elementHeight,
     elementWidth,
     elementLeftPosition,
-    elementRef
+    elementRef,
   }
 }

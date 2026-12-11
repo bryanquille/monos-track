@@ -110,18 +110,14 @@ function DeleteAccountModal({ email, onClose }: DeleteAccountModalProps) {
         </header>
 
         <div id="delete-account-description" className="flex flex-col gap-3 text-sm">
-          <p>
-            Esta acción es permanente y no se puede deshacer. Se eliminarán:
-          </p>
+          <p>Esta acción es permanente y no se puede deshacer. Se eliminarán:</p>
           <ul className="list-inside list-disc opacity-80">
             <li>Todos tus movimientos.</li>
             <li>Todos los recibos guardados.</li>
             <li>Tus categorías personalizadas y preferencias.</li>
             <li>Tu cuenta y tu acceso a Monos Track.</li>
           </ul>
-          <p>
-            Para confirmar, escribe exactamente la siguiente frase:
-          </p>
+          <p>Para confirmar, escribe exactamente la siguiente frase:</p>
           <code className="block overflow-x-auto rounded-lg bg-red-500/10 px-3 py-2 font-Geist-Mono text-xs text-red-700 dark:text-red-300">
             {phrase}
           </code>

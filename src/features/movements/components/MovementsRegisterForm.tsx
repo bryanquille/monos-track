@@ -1,25 +1,33 @@
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, MONEY_METHOD_CATEGORIES } from "../../../shared/constants/constants";
-import { ChevronDown, CloudUpload, X } from "lucide-react";
-import { MovementsSchema, type MovementInput, type MovementOutput } from "../schemas/movementsSchema";
-import { useForm, useWatch } from "react-hook-form";
-import { useCreateMovement } from "../hooks/useCreateMovement";
-import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useEffect, useId, useMemo, useState } from "react";
-import { cn } from "../../../shared/utils/cn";
+import {
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
+  MONEY_METHOD_CATEGORIES,
+} from '../../../shared/constants/constants'
+import { ChevronDown, CloudUpload, X } from 'lucide-react'
+import {
+  MovementsSchema,
+  type MovementInput,
+  type MovementOutput,
+} from '../schemas/movementsSchema'
+import { useForm, useWatch } from 'react-hook-form'
+import { useCreateMovement } from '../hooks/useCreateMovement'
+import { zodResolver } from '@hookform/resolvers/zod'
+import React, { useEffect, useId, useMemo, useState } from 'react'
+import { cn } from '../../../shared/utils/cn'
 
 interface MovementsRegisterFormProps {
   isIncome: boolean
 }
 
 function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
-  "use no memo"
+  'use no memo'
 
   const formId = useId()
   const fieldId = (field: string) => `${formId}-${field}`
 
   const getDefaultValues = () => ({
     amount: '',
-    movementType: isIncome ? 'income' as const : 'expense' as const,
+    movementType: isIncome ? ('income' as const) : ('expense' as const),
     category: '',
     paymentMethod: '',
     description: '',
@@ -33,21 +41,20 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
     setValue,
     reset,
     control,
-    formState: { errors }
+    formState: { errors },
   } = useForm<MovementInput, unknown, MovementOutput>({
     resolver: zodResolver(MovementsSchema),
     defaultValues: getDefaultValues(),
   })
 
-  const { ref: rhfFileRef, ...fileRegisterRest } = register('receiptUpload');
+  const { ref: rhfFileRef, ...fileRegisterRest } = register('receiptUpload')
 
   const receiptFileList = useWatch({
     control,
-    name: 'receiptUpload'
+    name: 'receiptUpload',
   })
 
-  const selectedFile = receiptFileList && receiptFileList.length > 0
-    ? receiptFileList[0] : null
+  const selectedFile = receiptFileList && receiptFileList.length > 0 ? receiptFileList[0] : null
   const previewUrl = useMemo(() => {
     if (!selectedFile || !selectedFile.type.startsWith('image/')) return null
     return URL.createObjectURL(selectedFile)
@@ -76,7 +83,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
       onSuccess: () => {
         reset(getDefaultValues(), { keepFieldsRef: true })
         setFileInputKey((key) => key + 1)
-      }
+      },
     })
   }
 
@@ -103,19 +110,15 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
           aria-describedby={errors.amount ? fieldId('amount-error') : undefined}
           className={cn(
             'px-5 py-3 border-2 border-secondary-light/70 rounded-md',
-            'dark:border-neutral-light/70 dark:text-neutral-dark'
+            'dark:border-neutral-light/70 dark:text-neutral-dark',
           )}
           {...register('amount')}
         />
-        {errors.amount &&
-          <span
-            className={cn('text-sm text-red-500')}
-            id={fieldId('amount-error')}
-            role="alert"
-          >
+        {errors.amount && (
+          <span className={cn('text-sm text-red-500')} id={fieldId('amount-error')} role="alert">
             {errors.amount.message}
           </span>
-        }
+        )}
       </div>
       {/* Date field */}
       <div className={cn('flex flex-col gap-1')}>
@@ -128,11 +131,11 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
           className={cn(
             'px-5 py-3 border-2 border-secondary-light/70 rounded-md',
             'dark:border-neutral-light/70 dark:text-neutral-dark',
-            'dark:scheme-dark'
+            'dark:scheme-dark',
           )}
           {...register('movementDate')}
         />
-        {errors.movementDate &&
+        {errors.movementDate && (
           <span
             className={cn('text-sm text-red-500')}
             id={fieldId('movementDate-error')}
@@ -140,7 +143,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
           >
             {errors.movementDate.message}
           </span>
-        }
+        )}
       </div>
       {/* Category field */}
       <div className={cn('flex flex-col gap-1')}>
@@ -153,55 +156,46 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
             className={cn(
               'w-full pl-5 pr-10 py-3 appearance-none',
               'border-2 border-secondary-light/70 rounded-md',
-              'dark:border-neutral-light/70 dark:text-neutral-dark'
+              'dark:border-neutral-light/70 dark:text-neutral-dark',
             )}
             {...register('category')}
           >
-            <option
-              value=""
-              className={cn('bg-white dark:bg-tertiary-dark')}
-            >
+            <option value="" className={cn('bg-white dark:bg-tertiary-dark')}>
               Escoge una categoría
             </option>
-            {isIncome ? (
-              INCOME_CATEGORIES.map((category) => (
-                <option
-                  key={category.value}
-                  value={category.value}
-                  className={cn('bg-white dark:bg-tertiary-dark')}
-                >
-                  {category.label}
-                </option>
-              ))
-            ) : (
-              EXPENSE_CATEGORIES.map((category) => (
-                <option
-                  key={category.value}
-                  value={category.value}
-                  className={cn('bg-white dark:bg-tertiary-dark')}
-                >
-                  {category.label}
-                </option>
-              ))
-            )}
+            {isIncome
+              ? INCOME_CATEGORIES.map((category) => (
+                  <option
+                    key={category.value}
+                    value={category.value}
+                    className={cn('bg-white dark:bg-tertiary-dark')}
+                  >
+                    {category.label}
+                  </option>
+                ))
+              : EXPENSE_CATEGORIES.map((category) => (
+                  <option
+                    key={category.value}
+                    value={category.value}
+                    className={cn('bg-white dark:bg-tertiary-dark')}
+                  >
+                    {category.label}
+                  </option>
+                ))}
           </select>
           <ChevronDown
             size={20}
             className={cn(
               'absolute top-1/2 right-2.5 pointer-events-none',
-              'transform -translate-x-1/2 -translate-y-1/2'
+              'transform -translate-x-1/2 -translate-y-1/2',
             )}
           />
         </div>
-        {errors.category &&
-          <span
-            className={cn('text-sm text-red-500')}
-            id={fieldId('category-error')}
-            role="alert"
-          >
+        {errors.category && (
+          <span className={cn('text-sm text-red-500')} id={fieldId('category-error')} role="alert">
             {errors.category.message}
           </span>
-        }
+        )}
       </div>
       {/* Payment method field */}
       <div className={cn('flex flex-col gap-1')}>
@@ -214,17 +208,14 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
             className={cn(
               'w-full pl-5 pr-10 py-3 appearance-none',
               'border-2 border-secondary-light/70 rounded-md',
-              'dark:border-neutral-light/70 dark:text-neutral-dark'
+              'dark:border-neutral-light/70 dark:text-neutral-dark',
             )}
             {...register('paymentMethod')}
           >
-            <option
-              value=""
-              className={cn('bg-white dark:bg-tertiary-dark')}
-            >
+            <option value="" className={cn('bg-white dark:bg-tertiary-dark')}>
               Escoge un método
             </option>
-            {MONEY_METHOD_CATEGORIES.map(category => {
+            {MONEY_METHOD_CATEGORIES.map((category) => {
               return (
                 <option
                   key={category.value}
@@ -240,11 +231,11 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
             size={20}
             className={cn(
               'absolute top-1/2 right-2.5 pointer-events-none',
-              'transform -translate-x-1/2 -translate-y-1/2'
+              'transform -translate-x-1/2 -translate-y-1/2',
             )}
           />
         </div>
-        {errors.paymentMethod &&
+        {errors.paymentMethod && (
           <span
             className={cn('text-sm text-red-500')}
             id={fieldId('paymentMethod-error')}
@@ -252,7 +243,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
           >
             {errors.paymentMethod.message}
           </span>
-        }
+        )}
       </div>
       {/* Description field */}
       <div className={cn('flex flex-col gap-1')}>
@@ -262,7 +253,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
           className={cn(
             'h-30 px-5 py-3 resize-none',
             'border-2 border-secondary-light/70 rounded-md',
-            'dark:border-neutral-light/70 dark:text-neutral-dark'
+            'dark:border-neutral-light/70 dark:text-neutral-dark',
           )}
           {...register('description')}
         ></textarea>
@@ -286,12 +277,14 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
 
         {selectedFile ? (
           /* View 1: The file is selected */
-          <div className={cn(
-            'relative p-3 min-h-30',
-            'flex flex-col items-center justify-center gap-2',
-            'border-2 border-emerald-500/70 rounded-md',
-            'bg-emerald-500/10',
-          )}>
+          <div
+            className={cn(
+              'relative p-3 min-h-30',
+              'flex flex-col items-center justify-center gap-2',
+              'border-2 border-emerald-500/70 rounded-md',
+              'bg-emerald-500/10',
+            )}
+          >
             <button
               type="button"
               onClick={handleRemoveFile}
@@ -299,7 +292,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
               className={cn(
                 'absolute top-2 right-2 p-1 rounded-full',
                 'bg-red-500/20 text-red-500',
-                'hover:bg-red-500/40 transition-colors'
+                'hover:bg-red-500/40 transition-colors',
               )}
               title="Quitar archivo"
             >
@@ -309,14 +302,22 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
             {previewUrl && (
               /* Image preview */
               <div className={cn('flex flex-col items-center gap-2 w-full')}>
-                <div className={cn('relative w-4/5 h-20 rounded overflow-hidden border border-emerald-500/30')}>
+                <div
+                  className={cn(
+                    'relative w-4/5 h-20 rounded overflow-hidden border border-emerald-500/30',
+                  )}
+                >
                   <img
                     src={previewUrl}
                     alt="Previsualización del comprobante"
                     className={cn('w-full h-full object-cover')}
                   />
                 </div>
-                <span className={cn('text-xs text-emerald-600 dark:text-emerald-400 font-medium truncate max-w-50')}>
+                <span
+                  className={cn(
+                    'text-xs text-emerald-600 dark:text-emerald-400 font-medium truncate max-w-50',
+                  )}
+                >
                   {selectedFile.name}
                 </span>
               </div>
@@ -326,7 +327,9 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
           /* View 2: Initial state when no file has been uploaded */
           <label
             htmlFor={fieldId('receiptUpload')}
-            className={cn('cursor-pointer w-full h-30 flex flex-col justify-center items-center gap-0.5 border-2 border-dashed rounded-md bg-neutral-light/30 dark:bg-primary-dark/50 hover:border-primary transition-colors')}
+            className={cn(
+              'cursor-pointer w-full h-30 flex flex-col justify-center items-center gap-0.5 border-2 border-dashed rounded-md bg-neutral-light/30 dark:bg-primary-dark/50 hover:border-primary transition-colors',
+            )}
           >
             <span className={cn('p-2 rounded-full bg-white dark:bg-tertiary-dark')}>
               <CloudUpload strokeWidth={3} className={cn('text-neutral-light/70')} />
@@ -352,7 +355,9 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
       <button
         type="submit"
         disabled={isPending}
-        className={cn('cursor-pointer p-2 flex justify-center items-center gap-2 rounded-md bg-primary text-white font-semibold text-lg transition-all duration-200 hover:bg-primary/80 md:py-4 md:col-span-2')}
+        className={cn(
+          'cursor-pointer p-2 flex justify-center items-center gap-2 rounded-md bg-primary text-white font-semibold text-lg transition-all duration-200 hover:bg-primary/80 md:py-4 md:col-span-2',
+        )}
       >
         {isPending ? 'Guardando movimiento...' : 'Confirmar Movimiento'}
       </button>

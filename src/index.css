@@ -1,5 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap");
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -8,14 +8,14 @@
   --color-secondary-light: #0f172a;
   --color-tertiary-light: #df6402;
   --color-neutral-light: #b4becc;
-  --color-primary-dark: #0A0E15;
+  --color-primary-dark: #0a0e15;
   --color-secondary-dark: #38bdf8;
   --color-tertiary-dark: #102036;
   --color-neutral-dark: #f5f5f5;
   --color-gray-text: #404754;
-  --font-Geist: "Geist", sans-serif;
-  --font-Geist-Mono: "Geist Mono", monospace;
-  --font-Plus-Jakarta-Sans: "Plus Jakarta Sans", sans-serif;
+  --font-Geist: 'Geist', sans-serif;
+  --font-Geist-Mono: 'Geist Mono', monospace;
+  --font-Plus-Jakarta-Sans: 'Plus Jakarta Sans', sans-serif;
 }
 
 body {

@@ -1,9 +1,13 @@
-import { cn } from "../../../shared/utils/cn"
-import { Eye, Edit, Trash2, TriangleAlert } from "lucide-react"
-import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage"
-import { EXPENSE_CATEGORIES, MONEY_METHOD_CATEGORIES, INCOME_CATEGORIES } from "../../../shared/constants/constants"
-import { useState } from "react"
-import Loader from "../../../shared/components/Loader"
+import { cn } from '../../../shared/utils/cn'
+import { Eye, Edit, Trash2, TriangleAlert } from 'lucide-react'
+import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
+import {
+  EXPENSE_CATEGORIES,
+  MONEY_METHOD_CATEGORIES,
+  INCOME_CATEGORIES,
+} from '../../../shared/constants/constants'
+import { useState } from 'react'
+import Loader from '../../../shared/components/Loader'
 
 interface MovementListProps {
   movements: FinancialDataListTypes[] | undefined
@@ -42,9 +46,7 @@ export const MovementList = ({
       >
         <TriangleAlert size={36} />
         <p className="font-semibold">No se pudieron cargar los movimientos.</p>
-        <p className="text-sm">
-          {error?.message ?? 'Intenta recargar la página.'}
-        </p>
+        <p className="text-sm">{error?.message ?? 'Intenta recargar la página.'}</p>
       </div>
     )
   }
@@ -61,12 +63,12 @@ export const MovementList = ({
   const hasMoreItems = visibleCount < movements.length
 
   const handleLoadMore = () => {
-    setVisibleCount(prev => prev + 10)
+    setVisibleCount((prev) => prev + 10)
   }
 
   return (
     <>
-      { }
+      {}
       <div className="w-full space-y-4">
         <h3 className="text-lg font-semibold px-2">Historial de Movimientos</h3>
 
@@ -76,33 +78,32 @@ export const MovementList = ({
             <div
               key={item.id}
               className={cn(
-                "p-4",
-                "border border-neutral-light/80 dark:border-neutral-dark/30 rounded-xl",
-                "shadow-sm flex flex-col gap-2"
+                'p-4',
+                'border border-neutral-light/80 dark:border-neutral-dark/30 rounded-xl',
+                'shadow-sm flex flex-col gap-2',
               )}
             >
               <div className="flex justify-between items-center">
                 <span className="font-semibold capitalize text-sm text-secondary-light dark:text-neutral-dark">
-                  {
-                    EXPENSE_CATEGORIES.find(expenseItem => expenseItem.value === item.category)?.label ||
-                    INCOME_CATEGORIES.find(incomeItem => incomeItem.value === item.category)?.label
-                  }
+                  {EXPENSE_CATEGORIES.find((expenseItem) => expenseItem.value === item.category)
+                    ?.label ||
+                    INCOME_CATEGORIES.find((incomeItem) => incomeItem.value === item.category)
+                      ?.label}
                 </span>
                 <span
                   className={cn(
-                    "font-bold text-base font-Geist-Mono",
-                    item.movement_type === "income"
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-red-600 dark:text-red-400"
+                    'font-bold text-base font-Geist-Mono',
+                    item.movement_type === 'income'
+                      ? 'text-green-600 dark:text-green-400'
+                      : 'text-red-600 dark:text-red-400',
                   )}
                 >
-                  {item.movement_type === "income" ? "+" : "-"}$
-                  {item.amount.toFixed(2)}
+                  {item.movement_type === 'income' ? '+' : '-'}${item.amount.toFixed(2)}
                 </span>
               </div>
 
               <p className="text-xs text-secondary-light/80 dark:text-neutral-dark/80 line-clamp-2">
-                {item.description || "Sin descripción"}
+                {item.description || 'Sin descripción'}
               </p>
 
               <div className="flex justify-between items-center text-xs text-secondary-light/60 dark:text-neutral-dark/60 mt-2 pt-2 border-t border-t-secondary-light/20 dark:border-t-neutral-dark/20">
@@ -158,30 +159,28 @@ export const MovementList = ({
                     {item.movement_date}
                   </td>
                   <td className="p-3.5 font-medium capitalize">
-                    {
-                      EXPENSE_CATEGORIES.find(expenseItem => expenseItem.value === item.category)?.label ||
-                      INCOME_CATEGORIES.find(incomeItem => incomeItem.value === item.category)?.label
-                    }
+                    {EXPENSE_CATEGORIES.find((expenseItem) => expenseItem.value === item.category)
+                      ?.label ||
+                      INCOME_CATEGORIES.find((incomeItem) => incomeItem.value === item.category)
+                        ?.label}
                   </td>
                   <td className="p-3.5 text-secondary-light/80 dark:text-neutral-light max-w-xs truncate">
-                    {item.description || "-"}
+                    {item.description || '-'}
                   </td>
                   <td className="p-3.5 capitalize text-secondary-light/80 dark:text-neutral-light">
-                    {
-                      MONEY_METHOD_CATEGORIES.find(metItem => metItem.value === item.payment_method)?.label
-                      || "-"
-                    }
+                    {MONEY_METHOD_CATEGORIES.find(
+                      (metItem) => metItem.value === item.payment_method,
+                    )?.label || '-'}
                   </td>
                   <td
                     className={cn(
-                      "p-3.5 font-bold",
-                      item.movement_type === "income"
-                        ? "text-green-600 dark:text-green-400"
-                        : "text-red-600 dark:text-red-400"
+                      'p-3.5 font-bold',
+                      item.movement_type === 'income'
+                        ? 'text-green-600 dark:text-green-400'
+                        : 'text-red-600 dark:text-red-400',
                     )}
                   >
-                    {item.movement_type === "income" ? "+" : "-"}$
-                    {item.amount.toFixed(2)}
+                    {item.movement_type === 'income' ? '+' : '-'}${item.amount.toFixed(2)}
                   </td>
                   <td className="p-3.5">
                     <div className="flex justify-center items-center gap-1.5">
@@ -220,13 +219,14 @@ export const MovementList = ({
             <button
               onClick={handleLoadMore}
               className={cn(
-                "px-6 py-2.5 rounded-lg font-medium text-sm transition-colors cursor-pointer",
-                "bg-primary text-white",
-                "border border-blue-600",
-                "hover:opacity-60"
+                'px-6 py-2.5 rounded-lg font-medium text-sm transition-colors cursor-pointer',
+                'bg-primary text-white',
+                'border border-blue-600',
+                'hover:opacity-60',
               )}
             >
-              Cargar más movimientos ({Math.min(visibleCount, movements.length)} de {movements.length})
+              Cargar más movimientos ({Math.min(visibleCount, movements.length)} de{' '}
+              {movements.length})
             </button>
           </div>
         )}

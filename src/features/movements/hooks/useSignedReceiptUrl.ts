@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { supabase } from '../../../shared/lib/supabase';
+import { supabase } from '../../../shared/lib/supabase'
 
 interface useSignedReceiptUrlPropsTypes {
   receiptPath: string | null
@@ -10,7 +10,7 @@ export const useSignedReceiptUrl = ({ receiptPath, isOpen }: useSignedReceiptUrl
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null)
   const [isLoadingImage, setIsLoadingImage] = useState<boolean>(false)
 
-  // Fetch receipt image url 
+  // Fetch receipt image url
   useEffect(() => {
     let isMounted = true
 
@@ -50,6 +50,6 @@ export const useSignedReceiptUrl = ({ receiptPath, isOpen }: useSignedReceiptUrl
 
   return {
     receiptUrl: isOpen ? receiptUrl : null,
-    isLoadingImage
+    isLoadingImage,
   }
 }

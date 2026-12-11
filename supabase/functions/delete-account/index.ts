@@ -105,10 +105,7 @@ Deno.serve(async (req) => {
   }
 
   // 2. Borrar movimientos.
-  const { error: movementsError } = await admin
-    .from('movements')
-    .delete()
-    .eq('user_id', user.id)
+  const { error: movementsError } = await admin.from('movements').delete().eq('user_id', user.id)
 
   if (movementsError) {
     return json({ error: 'No se pudieron borrar los movimientos' }, 500)

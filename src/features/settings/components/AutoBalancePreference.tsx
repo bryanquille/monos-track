@@ -10,9 +10,7 @@ function AutoBalancePreference() {
   const user = useAuthStore((state) => state.user)
   const updatePreferences = useUpdatePreferences()
 
-  const storedValue = Boolean(
-    user?.user_metadata.preferences?.auto_balance_carry_over,
-  )
+  const storedValue = Boolean(user?.user_metadata.preferences?.auto_balance_carry_over)
   const [optimisticValue, setOptimisticValue] = useState<boolean | null>(null)
   const enabled = optimisticValue ?? storedValue
 
@@ -48,8 +46,8 @@ function AutoBalancePreference() {
       </div>
       <div className="flex items-start justify-between gap-4">
         <p id="auto-balance-help" className="max-w-2xl text-sm opacity-70">
-          Agrega automáticamente el balance del mes anterior al mes actual. Por
-          ahora solo guardamos tu preferencia; todavía no se crean movimientos.
+          Agrega automáticamente el balance del mes anterior al mes actual. Por ahora solo guardamos
+          tu preferencia; todavía no se crean movimientos.
         </p>
         <button
           type="button"

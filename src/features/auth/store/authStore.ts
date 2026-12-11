@@ -23,5 +23,5 @@ export const useAuthStore = create<AuthState>((set) => ({
       queryClient.clear()
       set({ user: null, isLoading: false })
     }
-  }
+  },
 }))

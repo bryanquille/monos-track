@@ -1,13 +1,13 @@
-import { useWatch, type Control, type FieldValues, type Path } from "react-hook-form";
-import { cn } from "../utils/cn";
-import { Check, X } from "lucide-react";
+import { useWatch, type Control, type FieldValues, type Path } from 'react-hook-form'
+import { cn } from '../utils/cn'
+import { Check, X } from 'lucide-react'
 import {
   PASSWORD_MIN_LENGTH,
   PASSWORD_NUMBER_REGEX,
   PASSWORD_REQUIREMENTS,
   PASSWORD_SPECIAL_CHAR_REGEX,
   PASSWORD_UPPERCASE_REGEX,
-} from "../schemas/passwordSchema";
+} from '../schemas/passwordSchema'
 
 interface PasswordStrengthProps<T extends FieldValues> {
   control: Control<T>
@@ -22,7 +22,11 @@ const passwordStates = [
   { score: 4, label: 'Fuerte 💪', color: 'bg-emerald-500' },
 ]
 
-function PasswordStrength<T extends FieldValues>({ control, name, className }: PasswordStrengthProps<T>) {
+function PasswordStrength<T extends FieldValues>({
+  control,
+  name,
+  className,
+}: PasswordStrengthProps<T>) {
   const watchedPassword = useWatch({
     control,
     name: (name ?? 'password') as Path<T>,
@@ -32,7 +36,7 @@ function PasswordStrength<T extends FieldValues>({ control, name, className }: P
 
   const passwordChecks = PASSWORD_REQUIREMENTS.map((req) => ({
     ...req,
-    met: req.test(retrievedPassword)
+    met: req.test(retrievedPassword),
   }))
 
   const calculateStrength = (pass: string) => {
@@ -50,7 +54,12 @@ function PasswordStrength<T extends FieldValues>({ control, name, className }: P
   const { score, label, color } = calculateStrength(retrievedPassword)
 
   return (
-    <article className={cn('absolute bottom-full p-3 rounded-xl shadow-xs shadow-secondary-light bg-neutral-dark', className)}>
+    <article
+      className={cn(
+        'absolute bottom-full p-3 rounded-xl shadow-xs shadow-secondary-light bg-neutral-dark',
+        className,
+      )}
+    >
       <h3 className={cn('mb-2 text-xs font-semibold')}>Requisitos y seguridad de la contraseña:</h3>
       <ul className={cn('flex flex-col justify-center gap-1')}>
         {passwordChecks.map((req, index) => (
@@ -79,8 +88,9 @@ function PasswordStrength<T extends FieldValues>({ control, name, className }: P
           {[...Array(4)].map((_, index) => (
             <div
               key={index}
-              className={`h-full flex-1 rounded-full transition-all duration-300 ${index < score ? color : 'bg-zinc-300 dark:bg-zinc-800'
-                }`}
+              className={`h-full flex-1 rounded-full transition-all duration-300 ${
+                index < score ? color : 'bg-zinc-300 dark:bg-zinc-800'
+              }`}
             />
           ))}
         </div>

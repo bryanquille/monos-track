@@ -1,12 +1,12 @@
 # Auditoría de la aplicación — Monos Track
 
-| Campo | Valor |
-|---|---|
-| Fecha | 2026-11-29 |
-| Commit revisado | `288225e` |
-| Alcance | Auth, dashboard, movimientos, settings, Supabase, tooling y documentación |
-| Método | Revisión manual + `pnpm run lint` + `tsc --noEmit` + `pnpm audit --prod` + advisors de Supabase |
-| Nota global | **6/10** |
+| Campo           | Valor                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| Fecha           | 2026-11-29                                                                                      |
+| Commit revisado | `288225e`                                                                                       |
+| Alcance         | Auth, dashboard, movimientos, settings, Supabase, tooling y documentación                       |
+| Método          | Revisión manual + `pnpm run lint` + `tsc --noEmit` + `pnpm audit --prod` + advisors de Supabase |
+| Nota global     | **6/10**                                                                                        |
 
 ## Resumen ejecutivo
 
@@ -18,14 +18,14 @@ Como MVP personal: **7,5/10**. Como app financiera lista para producción: **4,5
 
 ## Calificación por área
 
-| Área | Nota | Comentario |
-|---|---:|---|
-| Arquitectura y organización | 7,5 | Feature-based, TS estricto, separación razonable |
-| Correctitud funcional | 5 | Varios bugs que rompen flujos reales |
-| Seguridad | 6,5 | RLS bien planteado, pero hay detalles serios |
-| UX / accesibilidad | 5,5 | Funciona, pero faltan estados, foco y semántica |
-| Testing / CI | 2 | No hay tests ni pipelines |
-| Documentación | 6 | README útil, pero con afirmaciones que no se cumplen |
+| Área                        | Nota | Comentario                                           |
+| --------------------------- | ---: | ---------------------------------------------------- |
+| Arquitectura y organización |  7,5 | Feature-based, TS estricto, separación razonable     |
+| Correctitud funcional       |    5 | Varios bugs que rompen flujos reales                 |
+| Seguridad                   |  6,5 | RLS bien planteado, pero hay detalles serios         |
+| UX / accesibilidad          |  5,5 | Funciona, pero faltan estados, foco y semántica      |
+| Testing / CI                |    2 | No hay tests ni pipelines                            |
+| Documentación               |    6 | README útil, pero con afirmaciones que no se cumplen |
 
 ## Alcance y método
 
@@ -104,8 +104,9 @@ Si el dashboard carga primero, la lista de movimientos puede recibir objetos sin
 **Evidencia:** `src/features/dashboard/hooks/useExpensesByCategory.ts:60`
 
 ```ts
-const filteredByMonth = expensesData
-  .filter(item => Number(item.movement_date.slice(5, 7)) === monthSelectedIndex)
+const filteredByMonth = expensesData.filter(
+  (item) => Number(item.movement_date.slice(5, 7)) === monthSelectedIndex,
+)
 ```
 
 **Impacto:** seleccionar noviembre de 2025 suma también noviembre de 2024 y anteriores.
@@ -196,7 +197,9 @@ No hay test runner, tests unitarios, tests de integración ni workflows de CI. P
 **Evidencia:** `src/features/dashboard/components/HigherExpenses.tsx:40`
 
 ```tsx
-{EXPENSE_CATEGORIES.filter(item => item.value === item.value)[0].emoji}
+{
+  EXPENSE_CATEGORIES.filter((item) => item.value === item.value)[0].emoji
+}
 ```
 
 El `filter(...)[0]` puede ser `undefined` si la DB contiene una categoría que no está en `EXPENSE_CATEGORIES`. La DB no tiene constraint de categoría, así que datos antiguos/importados pueden tumbar el render.
@@ -224,25 +227,25 @@ Esto no cambia el email de login; solo escribe `email` en `user_metadata`. En la
 
 ## Hallazgos P2 — Calidad / UX
 
-| ID | Hallazgo | Evidencia |
-|---|---|---|
-| P2-1 | Los formularios se resetean antes de que termine la mutación | `LoginForm.tsx`, `RegisterForm.tsx:25` |
-| P2-2 | El login exige 8 caracteres, pero Supabase permite 6 | `loginSchema.ts:10`, `config.jsonc:212` |
-| P2-3 | `site_url` local apunta al puerto 3000 | `config.jsonc:189` |
-| P2-4 | `seed.sql` referenciado pero inexistente | `config.jsonc` |
-| P2-5 | README promete realtime y devtools no montados | `README.md:20`, `:121` |
-| P2-6 | Modales sin rol, focus trap ni Escape | componentes de movimientos |
-| P2-7 | `index.html` en `lang="en"` con UI en español | `index.html:2` |
-| P2-8 | Fuentes de Google y avatar de Unsplash externos | `index.css:1`, `ProfileSection.tsx` |
-| P2-9 | Movimientos paginados solo en cliente | `MovementsList.tsx:20` |
-| P2-10 | Guards de auth duplicados en 5 rutas | `src/routes/**` |
-| P2-11 | Prettier y plugin de query sin config efectiva | `package.json`, `eslint.config.js` |
-| P2-12 | Faltan constraints de amount/categoría/método de pago | migración de movements |
-| P2-13 | El parámetro `redirect` se ignora | rutas protegidas, `useLoginForm.ts` |
-| P2-14 | Devtools de TanStack en `dependencies` sin montar | `package.json:24`, `:26` |
-| P2-15 | El botón de editar avatar no hace nada | `ProfileSection.tsx` |
-| P2-16 | Sin error boundary ni estados de error/carga | `App.tsx`, dashboard, movimientos |
-| P2-17 | Sin cabeceras de seguridad en el repo | deployment |
+| ID    | Hallazgo                                                     | Evidencia                               |
+| ----- | ------------------------------------------------------------ | --------------------------------------- |
+| P2-1  | Los formularios se resetean antes de que termine la mutación | `LoginForm.tsx`, `RegisterForm.tsx:25`  |
+| P2-2  | El login exige 8 caracteres, pero Supabase permite 6         | `loginSchema.ts:10`, `config.jsonc:212` |
+| P2-3  | `site_url` local apunta al puerto 3000                       | `config.jsonc:189`                      |
+| P2-4  | `seed.sql` referenciado pero inexistente                     | `config.jsonc`                          |
+| P2-5  | README promete realtime y devtools no montados               | `README.md:20`, `:121`                  |
+| P2-6  | Modales sin rol, focus trap ni Escape                        | componentes de movimientos              |
+| P2-7  | `index.html` en `lang="en"` con UI en español                | `index.html:2`                          |
+| P2-8  | Fuentes de Google y avatar de Unsplash externos              | `index.css:1`, `ProfileSection.tsx`     |
+| P2-9  | Movimientos paginados solo en cliente                        | `MovementsList.tsx:20`                  |
+| P2-10 | Guards de auth duplicados en 5 rutas                         | `src/routes/**`                         |
+| P2-11 | Prettier y plugin de query sin config efectiva               | `package.json`, `eslint.config.js`      |
+| P2-12 | Faltan constraints de amount/categoría/método de pago        | migración de movements                  |
+| P2-13 | El parámetro `redirect` se ignora                            | rutas protegidas, `useLoginForm.ts`     |
+| P2-14 | Devtools de TanStack en `dependencies` sin montar            | `package.json:24`, `:26`                |
+| P2-15 | El botón de editar avatar no hace nada                       | `ProfileSection.tsx`                    |
+| P2-16 | Sin error boundary ni estados de error/carga                 | `App.tsx`, dashboard, movimientos       |
+| P2-17 | Sin cabeceras de seguridad en el repo                        | deployment                              |
 
 ## Seguridad y privacidad
 

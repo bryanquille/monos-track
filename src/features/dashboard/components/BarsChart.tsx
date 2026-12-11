@@ -9,16 +9,9 @@ import {
 } from 'chart.js'
 import { Bar } from 'react-chartjs-2'
 import { cn } from '../../../shared/utils/cn'
-import { useTheme } from '../../../shared/stores/themeStore';
+import { useTheme } from '../../../shared/stores/themeStore'
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend,
-)
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
 interface BarsChartPropsTypes {
   labels: string[]
@@ -35,21 +28,21 @@ function BarsChart({ labels, incomesValues, expensesValues }: BarsChartPropsType
       {
         label: 'Ingresos',
         data: incomesValues,
-        backgroundColor: 'rgb(53, 162, 235)'
+        backgroundColor: 'rgb(53, 162, 235)',
       },
       {
         label: 'Gastos',
         data: expensesValues,
-        backgroundColor: 'rgb(255, 99, 132)'
-      }
-    ]
+        backgroundColor: 'rgb(255, 99, 132)',
+      },
+    ],
   }
 
   const themeColors = {
     title: isDark ? '#f5f5f5' : '#0f172a',
     legend: isDark ? '#f5f5f5' : '#0f172a',
     ticks: isDark ? '#f5f5f5' : '#0f172a',
-    grid: isDark ? '#81878faa' : '#565b6166'
+    grid: isDark ? '#81878faa' : '#565b6166',
   }
 
   const options = {
@@ -63,14 +56,14 @@ function BarsChart({ labels, incomesValues, expensesValues }: BarsChartPropsType
         font: {
           size: 20,
           weight: 'bold' as const,
-        }
+        },
       },
       legend: {
         labels: {
           color: themeColors.legend,
           font: {
-            size: 14
-          }
+            size: 14,
+          },
         },
         position: 'top' as const,
       },
@@ -84,9 +77,9 @@ function BarsChart({ labels, incomesValues, expensesValues }: BarsChartPropsType
         ticks: {
           color: themeColors.ticks,
           font: {
-            size: 12
-          }
-        }
+            size: 12,
+          },
+        },
       },
       y: {
         grid: {
@@ -96,19 +89,20 @@ function BarsChart({ labels, incomesValues, expensesValues }: BarsChartPropsType
         ticks: {
           color: themeColors.ticks,
           font: {
-            size: 12
-          }
-        }
-      }
+            size: 12,
+          },
+        },
+      },
     },
   }
 
   return (
-    <div className={cn('w-full h-80 p-4 flex justify-center items-center rounded-2xl bg-neutral-light/20 md:h-96 lg:h-114')}>
-      <Bar
-        options={options}
-        data={data}
-      />
+    <div
+      className={cn(
+        'w-full h-80 p-4 flex justify-center items-center rounded-2xl bg-neutral-light/20 md:h-96 lg:h-114',
+      )}
+    >
+      <Bar options={options} data={data} />
     </div>
   )
 }

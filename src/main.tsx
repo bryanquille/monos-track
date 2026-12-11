@@ -7,5 +7,5 @@ import { queryClient } from './shared/lib/queryClient.ts'
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <App />
-  </QueryClientProvider>
+  </QueryClientProvider>,
 )

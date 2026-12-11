@@ -1,4 +1,4 @@
-import { cn } from '../utils/cn';
+import { cn } from '../utils/cn'
 
 interface LoaderProps {
   className?: string
@@ -28,7 +28,9 @@ function Loader({ className, text }: LoaderProps) {
         <div className="absolute -bottom-1 -right-1 w-2 h-2 bg-blue-500 rounded-full animate-ping delay-300" />
       </div>
       {text && (
-        <p className={cn('mt-4 text-sm font-medium text-zinc-600 dark:text-zinc-400 animate-pulse')}>
+        <p
+          className={cn('mt-4 text-sm font-medium text-zinc-600 dark:text-zinc-400 animate-pulse')}
+        >
           {text}
         </p>
       )}

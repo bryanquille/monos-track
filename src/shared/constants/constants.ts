@@ -10,7 +10,7 @@ export const MONTH_NAMES = [
   'Septiembre',
   'Octubre',
   'Noviembre',
-  'Diciembre'
+  'Diciembre',
 ]
 
 export const EXPENSE_CATEGORIES = [
@@ -19,112 +19,112 @@ export const EXPENSE_CATEGORIES = [
     label: 'Alimentación',
     color: '#EF4444',
     border: '#B91C1C',
-    emoji: '🍴'
+    emoji: '🍴',
   },
   {
     value: 'housing',
     label: 'Vivienda',
     color: '#0EA5E9',
     border: '#0284C7',
-    emoji: '🏠'
+    emoji: '🏠',
   },
   {
     value: 'transport',
     label: 'Transporte',
     color: '#FF6B6B',
     border: '#DC2626',
-    emoji: '🚗'
+    emoji: '🚗',
   },
   {
     value: 'utilities',
     label: 'Servicios',
     color: '#F97316',
     border: '#EA580C',
-    emoji: '💡'
+    emoji: '💡',
   },
   {
     value: 'health',
     label: 'Salud y Cuidado',
     color: '#2563EB',
     border: '#1D4ED8',
-    emoji: '🩺'
+    emoji: '🩺',
   },
   {
     value: 'entertainment',
     label: 'Entretenimiento y Ocio',
     color: '#EC4899',
     border: '#BE185D',
-    emoji: '🎬'
+    emoji: '🎬',
   },
   {
     value: 'shopping',
     label: 'Compras Personales',
     color: '#10B981',
     border: '#059669',
-    emoji: '🛍️'
+    emoji: '🛍️',
   },
   {
     value: 'education',
     label: 'Educación',
     color: '#14B8A6',
     border: '#0D9488',
-    emoji: '📚'
+    emoji: '📚',
   },
   {
     value: 'debt',
     label: 'Pago de Deudas',
     color: '#D946EF',
     border: '#A21CAF',
-    emoji: '💳'
+    emoji: '💳',
   },
   {
     value: 'pets',
     label: 'Mascotas',
     color: '#968569',
     border: '#3b3224',
-    emoji: '🐶'
+    emoji: '🐶',
   },
   {
     value: 'other_expense',
     label: 'Otros Gastos',
     color: '#EAB308',
     border: '#CA8A04',
-    emoji: '📦'
+    emoji: '📦',
   },
 ]
 
 export const INCOME_CATEGORIES = [
   {
     value: 'salary',
-    label: 'Salario / Nómina'
+    label: 'Salario / Nómina',
   },
   {
     value: 'freelance',
-    label: 'Honorarios / Freelance'
+    label: 'Honorarios / Freelance',
   },
   {
     value: 'sales',
-    label: 'Ventas'
+    label: 'Ventas',
   },
   {
     value: 'investments',
-    label: 'Inversiones y Rendimientos'
+    label: 'Inversiones y Rendimientos',
   },
   {
     value: 'gifts',
-    label: 'Regalos / Donaciones'
+    label: 'Regalos / Donaciones',
   },
   {
     value: 'refunds',
-    label: 'Reembolsos'
+    label: 'Reembolsos',
   },
   {
     value: 'carry_over',
-    label: 'Arrastre de mes'
+    label: 'Arrastre de mes',
   },
   {
     value: 'other_income',
-    label: 'Otros Ingresos'
+    label: 'Otros Ingresos',
   },
 ]
 
@@ -132,5 +132,5 @@ export const MONEY_METHOD_CATEGORIES = [
   { value: 'cash', label: 'Efectivo' },
   { value: 'transfer', label: 'Transferencia' },
   { value: 'deposit', label: 'Deposito' },
-  { value: 'credit_card', label: 'Tarjeta de Crédito' }
+  { value: 'credit_card', label: 'Tarjeta de Crédito' },
 ]

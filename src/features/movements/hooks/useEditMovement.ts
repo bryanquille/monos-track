@@ -1,9 +1,10 @@
-import { useState } from "react";
-import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage";
+import { useState } from 'react'
+import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
 
 export const useEditMovement = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
-  const [selectedMovementToEdit, setSelectedMovementToEdit] = useState<FinancialDataListTypes | null>(null)
+  const [selectedMovementToEdit, setSelectedMovementToEdit] =
+    useState<FinancialDataListTypes | null>(null)
 
   const handleOpenEdit = (movement: FinancialDataListTypes) => {
     setIsEditModalOpen(true)
@@ -19,6 +20,6 @@ export const useEditMovement = () => {
     isEditModalOpen,
     selectedMovementToEdit,
     handleOpenEdit,
-    handleCloseEdit
+    handleCloseEdit,
   }
 }

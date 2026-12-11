@@ -1,14 +1,14 @@
-import Navbar from "./Navbar"
-import HamburguerMenuButton from "./HamburguerMenuButton"
-import BrandLogo from "./BrandLogo"
-import BackScreen from "./BackScreen"
-import { useElementHeight } from "../../hooks/useElementWidthHeight"
-import DarkThemeButton from "../../../shared/components/DarkThemeButton"
-import { useAuthStore } from "../../../features/auth/store/authStore";
-import { LogOut, UserCircle } from "lucide-react";
-import { cn } from "../../utils/cn";
-import { useNavigate } from "@tanstack/react-router";
-import { useHambMenu } from "../../stores/hambMenuStore";
+import Navbar from './Navbar'
+import HamburguerMenuButton from './HamburguerMenuButton'
+import BrandLogo from './BrandLogo'
+import BackScreen from './BackScreen'
+import { useElementHeight } from '../../hooks/useElementWidthHeight'
+import DarkThemeButton from '../../../shared/components/DarkThemeButton'
+import { useAuthStore } from '../../../features/auth/store/authStore'
+import { LogOut, UserCircle } from 'lucide-react'
+import { cn } from '../../utils/cn'
+import { useNavigate } from '@tanstack/react-router'
+import { useHambMenu } from '../../stores/hambMenuStore'
 
 function Header() {
   const { elementHeight, elementWidth, elementLeftPosition, elementRef } = useElementHeight()
@@ -28,7 +28,9 @@ function Header() {
       <BackScreen />
       <header
         ref={elementRef}
-        className={cn('relative z-40 w-[95%] max-w-7xl mt-2.5 px-4 py-2 flex justify-between items-center gap-2 rounded-xl bg-white lg:px-8 dark:bg-tertiary-dark dark:text-neutral-dark')}
+        className={cn(
+          'relative z-40 w-[95%] max-w-7xl mt-2.5 px-4 py-2 flex justify-between items-center gap-2 rounded-xl bg-white lg:px-8 dark:bg-tertiary-dark dark:text-neutral-dark',
+        )}
       >
         <BrandLogo />
         <div className="grow flex flex-row-reverse justify-evenly items-center">
@@ -41,7 +43,9 @@ function Header() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className={cn('hidden w-full cursor-pointer justify-end items-center gap-1 md:flex')}
+                  className={cn(
+                    'hidden w-full cursor-pointer justify-end items-center gap-1 md:flex',
+                  )}
                 >
                   <LogOut />
                 </button>

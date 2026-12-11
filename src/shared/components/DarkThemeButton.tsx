@@ -1,7 +1,7 @@
-import { Sun, Moon } from "lucide-react"
-import { useElementHeight } from "../hooks/useElementWidthHeight"
-import { cn } from "../utils/cn"
-import { useTheme } from "../stores/themeStore"
+import { Sun, Moon } from 'lucide-react'
+import { useElementHeight } from '../hooks/useElementWidthHeight'
+import { cn } from '../utils/cn'
+import { useTheme } from '../stores/themeStore'
 
 interface DarkThemeButtonProps {
   className?: string
@@ -16,7 +16,10 @@ function DarkThemeButton({ className }: DarkThemeButtonProps) {
     <button
       type="button"
       ref={elementRef as React.Ref<HTMLButtonElement>}
-      className={cn("relative cursor-pointer p-0.5 flex justify-evenly items-center gap-1 border-2 rounded-4xl border-primary", className)}
+      className={cn(
+        'relative cursor-pointer p-0.5 flex justify-evenly items-center gap-1 border-2 rounded-4xl border-primary',
+        className,
+      )}
       onClick={toggleTheme}
     >
       <div

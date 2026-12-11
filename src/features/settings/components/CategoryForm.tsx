@@ -3,15 +3,8 @@ import { LoaderCircle, Plus } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { sileo } from 'sileo'
 import { cn } from '../../../shared/utils/cn'
-import {
-  customCategorySchema,
-  type CustomCategoryFormData,
-} from '../schemas/settingsSchemas'
-import type {
-  CategoryKind,
-  CustomCategory,
-  NewCustomCategory,
-} from '../types/settingsTypes'
+import { customCategorySchema, type CustomCategoryFormData } from '../schemas/settingsSchemas'
+import type { CategoryKind, CustomCategory, NewCustomCategory } from '../types/settingsTypes'
 import { pickCategoryColor } from '../utils/categoryColors'
 import { isDuplicateCategory, slugifyCategory } from '../utils/categorySlug'
 import { getErrorMessage } from '../utils/settingsErrors'
@@ -78,11 +71,7 @@ function CategoryForm({ kind, categories, isPending, onCreate }: CategoryFormPro
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-col gap-2"
-      noValidate
-    >
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-2" noValidate>
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="flex-1">
           <label htmlFor={`category-${kind}`} className="sr-only">
@@ -91,7 +80,9 @@ function CategoryForm({ kind, categories, isPending, onCreate }: CategoryFormPro
           <input
             id={`category-${kind}`}
             type="text"
-            placeholder={kind === 'expense' ? 'Ej. Mascotas, Viajes...' : 'Ej. Bonos, Alquileres...'}
+            placeholder={
+              kind === 'expense' ? 'Ej. Mascotas, Viajes...' : 'Ej. Bonos, Alquileres...'
+            }
             aria-invalid={Boolean(errors.label)}
             aria-describedby={errors.label ? `category-${kind}-error` : undefined}
             className={settingsInputClassName}

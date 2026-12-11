@@ -1,7 +1,14 @@
-import { useMemo } from "react"
-import { MONTH_NAMES } from "../../../shared/constants/constants"
-import { getDataByMonth, getDataByYear, getLastUpdatesDate, getTotalExpenseFromData, getTotalIncomeFromData, type dataTypes } from "../utils/filterDataFunctions"
-import type { FinancialDataTypes } from "../types/dashboardTypes"
+import { useMemo } from 'react'
+import { MONTH_NAMES } from '../../../shared/constants/constants'
+import {
+  getDataByMonth,
+  getDataByYear,
+  getLastUpdatesDate,
+  getTotalExpenseFromData,
+  getTotalIncomeFromData,
+  type dataTypes,
+} from '../utils/filterDataFunctions'
+import type { FinancialDataTypes } from '../types/dashboardTypes'
 
 interface FinancialCardsDataProps {
   selectedYear: string
@@ -25,25 +32,32 @@ export interface FinancialCardData {
 export const useFinancialCardsData = ({
   selectedYear,
   selectedMonth,
-  financialData = []
+  financialData = [],
 }: FinancialCardsDataProps): FinancialCardData[] => {
-
   const lastUpdatedDate = useMemo(() => {
     return getLastUpdatesDate(financialData)
   }, [financialData])
 
-  const periodLabel = selectedYear === 'noYearSelected'
-    ? null
-    : selectedMonth === 'nomonthselected'
-      ? 'año'
-      : 'mes'
+  const periodLabel =
+    selectedYear === 'noYearSelected' ? null : selectedMonth === 'nomonthselected' ? 'año' : 'mes'
 
   return useMemo<FinancialCardData[]>(() => {
     if (selectedYear === 'noYearSelected') {
       return [
-        { cardType: 'incomes', title: 'Ingresos', iconBg: 'bg-cyan-100', iconColor: 'text-primary' },
+        {
+          cardType: 'incomes',
+          title: 'Ingresos',
+          iconBg: 'bg-cyan-100',
+          iconColor: 'text-primary',
+        },
         { cardType: 'expenses', title: 'Gastos', iconBg: 'bg-red-100', iconColor: 'text-red-500' },
-        { cardType: 'balance', title: 'Balance', iconBg: 'bg-sky-100', iconColor: 'text-sky-500', lastUpdatedDate }
+        {
+          cardType: 'balance',
+          title: 'Balance',
+          iconBg: 'bg-sky-100',
+          iconColor: 'text-sky-500',
+          lastUpdatedDate,
+        },
       ]
     }
 
@@ -83,7 +97,8 @@ export const useFinancialCardsData = ({
 
     // Cálculo de porcentajes de diferencia encapsulado aquí
     const incomeDiff = lastIncomes > 0 ? ((currentIncomes - lastIncomes) * 100) / lastIncomes : 0
-    const expenseDiff = lastExpenses > 0 ? ((currentExpenses - lastExpenses) * 100) / lastExpenses : 0
+    const expenseDiff =
+      lastExpenses > 0 ? ((currentExpenses - lastExpenses) * 100) / lastExpenses : 0
 
     const suffix = periodLabel ? `% desde el ${periodLabel} pasado` : ''
 
@@ -114,7 +129,7 @@ export const useFinancialCardsData = ({
         iconBg: 'bg-cyan-100',
         iconColor: 'text-primary',
         diffText: incomeTrend.text,
-        trend: incomeTrend.trend
+        trend: incomeTrend.trend,
       },
       {
         cardType: 'expenses',
@@ -123,7 +138,7 @@ export const useFinancialCardsData = ({
         iconBg: 'bg-red-100',
         iconColor: 'text-red-500',
         diffText: expenseTrend.text,
-        trend: expenseTrend.trend
+        trend: expenseTrend.trend,
       },
       {
         cardType: 'balance',
@@ -131,9 +146,8 @@ export const useFinancialCardsData = ({
         amount: currentBalance,
         iconBg: 'bg-sky-100',
         iconColor: 'text-sky-500',
-        lastUpdatedDate
-      }
+        lastUpdatedDate,
+      },
     ]
-
   }, [selectedYear, selectedMonth, financialData, lastUpdatedDate, periodLabel])
 }

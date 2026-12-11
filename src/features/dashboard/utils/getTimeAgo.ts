@@ -1,10 +1,10 @@
 export function getTimeAgo(timestamp: Date | number): string {
   const now = Date.now()
-  const time = typeof timestamp === "number" ? timestamp : timestamp.getTime()
+  const time = typeof timestamp === 'number' ? timestamp : timestamp.getTime()
   const diffInSeconds = Math.floor((now - time) / 1000)
 
   if (diffInSeconds < 60) {
-    return "hace un momento"
+    return 'hace un momento'
   }
 
   const diffInMinutes = Math.floor(diffInSeconds / 60)

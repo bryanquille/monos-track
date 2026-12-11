@@ -73,7 +73,10 @@ function CustomCategoriesSection() {
             Cargando categorías...
           </div>
         ) : isError ? (
-          <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/5 px-4 py-6 text-center text-sm text-red-600 dark:text-red-400">
+          <p
+            role="alert"
+            className="rounded-lg border border-red-500/30 bg-red-500/5 px-4 py-6 text-center text-sm text-red-600 dark:text-red-400"
+          >
             No se pudieron cargar tus categorías. Inténtalo de nuevo más tarde.
           </p>
         ) : filteredCategories.length === 0 ? (

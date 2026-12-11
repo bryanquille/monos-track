@@ -1,9 +1,10 @@
-import { useState } from "react";
-import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage";
+import { useState } from 'react'
+import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
 
 export const useDeleteMovementModal = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
-  const [selectedMovementToDelete, setSelectedMovementToDelete] = useState<FinancialDataListTypes | null>(null)
+  const [selectedMovementToDelete, setSelectedMovementToDelete] =
+    useState<FinancialDataListTypes | null>(null)
 
   const handleOpenDelete = (movement: FinancialDataListTypes) => {
     setIsDeleteModalOpen(true)
@@ -19,6 +20,6 @@ export const useDeleteMovementModal = () => {
     isDeleteModalOpen,
     selectedMovementToDelete,
     handleOpenDelete,
-    handleCloseDelete
+    handleCloseDelete,
   }
 }

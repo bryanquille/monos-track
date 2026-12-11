@@ -1,8 +1,11 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { deleteMovementFromSupabase, type deleteMovementFromSupabasePropsTypes } from "../api/movements.api";
-import { sileo } from "sileo";
-import { useAuthStore } from "../../auth/store/authStore";
-import { financialDataKeys } from "../../../shared/lib/queryKeys";
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  deleteMovementFromSupabase,
+  type deleteMovementFromSupabasePropsTypes,
+} from '../api/movements.api'
+import { sileo } from 'sileo'
+import { useAuthStore } from '../../auth/store/authStore'
+import { financialDataKeys } from '../../../shared/lib/queryKeys'
 
 export const useDeleteMovement = () => {
   const queryClient = useQueryClient()
@@ -14,12 +17,12 @@ export const useDeleteMovement = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: userId ? financialDataKeys.user(userId) : financialDataKeys.all
+        queryKey: userId ? financialDataKeys.user(userId) : financialDataKeys.all,
       })
       sileo.success({ title: '¡Movimiento eliminado con éxito!' })
     },
     onError: (error) => {
       sileo.error({ title: 'Error al eliminar el movimiento', description: error.message })
-    }
+    },
   })
 }

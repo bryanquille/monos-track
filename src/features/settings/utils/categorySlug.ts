@@ -1,7 +1,4 @@
-import {
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-} from '../../../shared/constants/constants'
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../../../shared/constants/constants'
 import type { CategoryKind, CustomCategory } from '../types/settingsTypes'
 
 const normalizeText = (value: string) =>
@@ -41,10 +38,7 @@ export const isDuplicateCategory = (
   )
 }
 
-export const getAvailableCategories = (
-  kind: CategoryKind,
-  customCategories: CustomCategory[],
-) => {
+export const getAvailableCategories = (kind: CategoryKind, customCategories: CustomCategory[]) => {
   const builtInCategories = kind === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES
 
   return [

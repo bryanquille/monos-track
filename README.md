@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-08.
+Last updated: 2026-12-10.
 
 ## Latest updates
 
@@ -23,7 +23,7 @@ Last updated: 2026-12-08.
 - Dashboard chart filters and movement data loading corrected, including year/month boundaries.
 - Session recovery, dashboard fallback, and receipt/DB consistency fixes.
 - Database hardening: least-privilege grants, an index for `movements.user_id`, and RLS policies using `(select auth.uid())`.
-- Dependency audit reports 0 vulnerabilities; ESLint 10 is configured.
+- Dependency audit reports 0 vulnerabilities; ESLint 10 and Prettier are configured, TypeScript strict mode is enabled, and TanStack Query lint rules are active.
 - React Compiler enabled through the Vite/Babel toolchain.
 
 > The `delete-account` Edge Function is implemented but not yet deployed. The account deletion UI reports a controlled error until the function is available.
@@ -55,7 +55,7 @@ Last updated: 2026-12-08.
 - Chart.js and react-chartjs-2
 - Lucide React
 - Sileo
-- ESLint
+- ESLint and Prettier
 - React Compiler
 
 ## Application routes
@@ -90,7 +90,7 @@ Last updated: 2026-12-08.
 
 ## Environment variables
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` and fill in your Supabase project values:
 
 ```env
 VITE_SUPABASE_URL=your_supabase_url
@@ -110,19 +110,21 @@ The Vite development server runs at `http://localhost:5173` by default.
 
 ## Available scripts
 
-| Command | Description |
-|---|---|
-| `pnpm run dev` | Start the Vite development server |
-| `pnpm run build` | Run the TypeScript build and create a production bundle |
-| `pnpm run lint` | Run ESLint across the repository |
-| `pnpm run preview` | Preview the production build |
-| `pnpm run db:start` | Start the Supabase local stack |
-| `pnpm run db:stop` | Stop the Supabase local stack |
-| `pnpm run db:reset` | Reset the local Supabase database |
-| `pnpm run db:pull` | Pull remote database changes |
-| `pnpm run db:push` | Push local database changes |
-| `pnpm run db:diff` | Compare local and remote database schemas |
-| `pnpm run db:new -- <name>` | Create a new Supabase migration |
+| Command                     | Description                                             |
+| --------------------------- | ------------------------------------------------------- |
+| `pnpm run dev`              | Start the Vite development server                       |
+| `pnpm run build`            | Run the TypeScript build and create a production bundle |
+| `pnpm run lint`             | Run ESLint across the repository                        |
+| `pnpm run format`           | Format the repository with Prettier                     |
+| `pnpm run format:check`     | Check formatting without writing files                  |
+| `pnpm run preview`          | Preview the production build                            |
+| `pnpm run db:start`         | Start the Supabase local stack                          |
+| `pnpm run db:stop`          | Stop the Supabase local stack                           |
+| `pnpm run db:reset`         | Reset the local Supabase database                       |
+| `pnpm run db:pull`          | Pull remote database changes                            |
+| `pnpm run db:push`          | Push local database changes                             |
+| `pnpm run db:diff`          | Compare local and remote database schemas               |
+| `pnpm run db:new -- <name>` | Create a new Supabase migration                         |
 
 Cross-platform local database helper:
 
@@ -142,8 +144,8 @@ The database migrations include movement receipts, private bucket configuration,
 To deploy the account deletion function:
 
 ```bash
-supabase login
-supabase functions deploy delete-account
+pnpm exec supabase login
+pnpm exec supabase functions deploy delete-account
 ```
 
 The Edge Function must have access to Supabase secrets for `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
@@ -171,7 +173,7 @@ The Edge Function must have access to Supabase secrets for `SUPABASE_URL`, `SUPA
 
 ## License
 
-Open-source project. No license file is currently included; add one before redistribution.
+Released under the [MIT License](LICENSE).
 
 ---
 
@@ -179,7 +181,7 @@ Open-source project. No license file is currently included; add one before redis
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-08.
+Última actualización: 2026-12-10.
 
 ## Últimos cambios
 
@@ -200,7 +202,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Correcciones en los filtros de dashboard, carga de movimientos y límites entre años/meses.
 - Recuperación de sesión, fallback del dashboard y consistencia recibos/DB.
 - Hardening de base de datos: grants mínimos, índice para `movements.user_id` y políticas RLS con `(select auth.uid())`.
-- Auditoría de dependencias sin vulnerabilidades; ESLint 10 configurado.
+- Auditoría de dependencias sin vulnerabilidades; ESLint 10 y Prettier configurados, TypeScript estricto y reglas de lint de TanStack Query activas.
 - React Compiler habilitado mediante el toolchain de Vite/Babel.
 
 > La Edge Function `delete-account` está implementada, pero aún no está desplegada. La interfaz muestra un error controlado hasta que la función esté disponible.
@@ -232,7 +234,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Chart.js y react-chartjs-2
 - Lucide React
 - Sileo
-- ESLint
+- ESLint and Prettier
 - React Compiler
 
 ## Rutas de la aplicación
@@ -267,7 +269,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 
 ## Variables de entorno
 
-Crea un archivo `.env` en la raíz del proyecto:
+Copia `.env.example` a `.env` y completa los valores de tu proyecto Supabase:
 
 ```env
 VITE_SUPABASE_URL=your_supabase_url
@@ -287,19 +289,21 @@ El servidor de desarrollo de Vite estará disponible en `http://localhost:5173` 
 
 ## Scripts disponibles
 
-| Comando | Descripción |
-|---|---|
-| `pnpm run dev` | Inicia el servidor de desarrollo de Vite |
-| `pnpm run build` | Ejecuta el build de TypeScript y genera el bundle de producción |
-| `pnpm run lint` | Ejecuta ESLint en todo el repositorio |
-| `pnpm run preview` | Previsualiza el build de producción |
-| `pnpm run db:start` | Inicia Supabase local |
-| `pnpm run db:stop` | Detiene Supabase local |
-| `pnpm run db:reset` | Reinicia la base de datos local |
-| `pnpm run db:pull` | Obtiene cambios remotos de la base de datos |
-| `pnpm run db:push` | Envía cambios locales de la base de datos |
-| `pnpm run db:diff` | Compara los schemas local y remoto |
-| `pnpm run db:new -- <name>` | Crea una nueva migración de Supabase |
+| Comando                     | Descripción                                                     |
+| --------------------------- | --------------------------------------------------------------- |
+| `pnpm run dev`              | Inicia el servidor de desarrollo de Vite                        |
+| `pnpm run build`            | Ejecuta el build de TypeScript y genera el bundle de producción |
+| `pnpm run lint`             | Ejecuta ESLint en todo el repositorio                           |
+| `pnpm run format`           | Formatea el repositorio con Prettier                            |
+| `pnpm run format:check`     | Comprueba el formato sin escribir archivos                      |
+| `pnpm run preview`          | Previsualiza el build de producción                             |
+| `pnpm run db:start`         | Inicia Supabase local                                           |
+| `pnpm run db:stop`          | Detiene Supabase local                                          |
+| `pnpm run db:reset`         | Reinicia la base de datos local                                 |
+| `pnpm run db:pull`          | Obtiene cambios remotos de la base de datos                     |
+| `pnpm run db:push`          | Envía cambios locales de la base de datos                       |
+| `pnpm run db:diff`          | Compara los schemas local y remoto                              |
+| `pnpm run db:new -- <name>` | Crea una nueva migración de Supabase                            |
 
 Ayudante local multiplataforma:
 
@@ -319,8 +323,8 @@ Las migraciones incluyen recibos de movimientos, configuración del bucket priva
 Para desplegar la función de eliminación de cuenta:
 
 ```bash
-supabase login
-supabase functions deploy delete-account
+pnpm exec supabase login
+pnpm exec supabase functions deploy delete-account
 ```
 
 La Edge Function necesita acceso a los secretos `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`.
@@ -348,4 +352,4 @@ La Edge Function necesita acceso a los secretos `SUPABASE_URL`, `SUPABASE_ANON_K
 
 ## Licencia
 
-Proyecto open-source. Actualmente no hay archivo de licencia; añade uno antes de redistribuir.
+Distribuido bajo la [Licencia MIT](LICENSE).

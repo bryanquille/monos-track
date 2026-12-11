@@ -1,13 +1,21 @@
-import { useForm, useWatch } from "react-hook-form";
-import type { FinancialDataListTypes } from "../pages/MovementsRegisterPage";
-import { useUpdateMovement } from "../hooks/useUpdateMovement";
-import { useEffect, useId } from "react";
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, MONEY_METHOD_CATEGORIES } from "../../../shared/constants/constants";
-import { X } from "lucide-react";
-import { cn } from "../../../shared/utils/cn";
-import { MovementsSchema, type MovementInput, type MovementOutput } from "../schemas/movementsSchema";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { sileo } from "sileo";
+import { useForm, useWatch } from 'react-hook-form'
+import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
+import { useUpdateMovement } from '../hooks/useUpdateMovement'
+import { useEffect, useId } from 'react'
+import {
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
+  MONEY_METHOD_CATEGORIES,
+} from '../../../shared/constants/constants'
+import { X } from 'lucide-react'
+import { cn } from '../../../shared/utils/cn'
+import {
+  MovementsSchema,
+  type MovementInput,
+  type MovementOutput,
+} from '../schemas/movementsSchema'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { sileo } from 'sileo'
 
 interface MovementEditModalPropsTypes {
   isOpen: boolean
@@ -25,7 +33,7 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
     control,
     getValues,
     setValue,
-    formState: { errors, isDirty }
+    formState: { errors, isDirty },
   } = useForm<MovementInput, unknown, MovementOutput>({
     resolver: zodResolver(MovementsSchema),
     defaultValues: {
@@ -35,8 +43,8 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
       movementDate: movement?.movement_date,
       paymentMethod: movement?.payment_method,
       description: movement?.description || '',
-      receiptUpload: undefined
-    }
+      receiptUpload: undefined,
+    },
   })
 
   const { mutate: updateMovement, isPending } = useUpdateMovement()
@@ -65,10 +73,13 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
   }, [isOpen])
 
   const onSubmit = (data: MovementOutput) => {
-    const hasNewFile = data.receiptUpload && data.receiptUpload.length > 0;
+    const hasNewFile = data.receiptUpload && data.receiptUpload.length > 0
 
     if (!isDirty && !hasNewFile) {
-      sileo.warning({ title: 'No se detectaron cambios.', description: 'No se puede actualizar si no hay cambios.' })
+      sileo.warning({
+        title: 'No se detectaron cambios.',
+        description: 'No se puede actualizar si no hay cambios.',
+      })
       onClose()
       return
     }
@@ -77,11 +88,13 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
       {
         id: movement?.id,
         data,
-        oldReceiptPath: movement?.receipt_path
+        oldReceiptPath: movement?.receipt_path,
       },
       {
-        onSuccess: () => { onClose() }
-      }
+        onSuccess: () => {
+          onClose()
+        },
+      },
     )
   }
 
@@ -93,17 +106,11 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
         'dark:bg-primary-dark dark:text-neutral-dark',
         'shadow-lg shadow-tertiary-light/40 dark:shadow-secondary-dark/40',
         isOpen ? 'block' : 'hidden',
-        'md:h-[unset] md:max-h-11/12 md:rounded-2xl'
+        'md:h-[unset] md:max-h-11/12 md:rounded-2xl',
       )}
     >
-      <header
-        className={cn('relative p-4')}
-      >
-        <h3
-          className={cn('text-center font-semibold text-xl')}
-        >
-          Editar Movimiento
-        </h3>
+      <header className={cn('relative p-4')}>
+        <h3 className={cn('text-center font-semibold text-xl')}>Editar Movimiento</h3>
         <button
           type="button"
           onClick={onClose}
@@ -111,54 +118,39 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
             'cursor-pointer absolute top-4 right-4 p-1',
             'rounded-full bg-tertiary-light/25',
             'dark:bg-tertiary-light/90',
-            ''
+            '',
           )}
         >
           <X
             size={20}
             strokeWidth={4}
-            className={cn(
-              'text-tertiary-light',
-              'dark:text-neutral-dark/90'
-            )}
+            className={cn('text-tertiary-light', 'dark:text-neutral-dark/90')}
           />
         </button>
       </header>
       <main>
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className={cn('flex flex-col gap-6')}
-        >
+        <form onSubmit={handleSubmit(onSubmit)} className={cn('flex flex-col gap-6')}>
           {/* Amount */}
-          <div
-            className={cn('flex flex-col gap-1')}
-          >
-            <div
-              className={cn(
-                'flex flex-col gap-0.5',
-              )}
-            >
-              <label
-                htmlFor={fieldId('amount')}
-                className={cn('font-medium')}
-              >
+          <div className={cn('flex flex-col gap-1')}>
+            <div className={cn('flex flex-col gap-0.5')}>
+              <label htmlFor={fieldId('amount')} className={cn('font-medium')}>
                 Monto
               </label>
               <input
                 type="number"
                 id={fieldId('amount')}
-                step='0.01'
+                step="0.01"
                 className={cn(
                   'px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
-                  'dark:border-neutral-dark/80'
+                  'dark:border-neutral-dark/80',
                 )}
                 aria-invalid={!!errors.amount}
                 aria-describedby={errors.amount ? fieldId('amount-error') : undefined}
                 {...register('amount', { required: true })}
               />
             </div>
-            {errors.amount &&
+            {errors.amount && (
               <span
                 className={cn('text-sm text-red-500')}
                 id={fieldId('amount-error')}
@@ -166,18 +158,13 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               >
                 {errors.amount.message}
               </span>
-            }
+            )}
           </div>
 
           {/* Movement Type */}
-          <div
-            className={cn('flex flex-col gap-1')}
-          >
+          <div className={cn('flex flex-col gap-1')}>
             <div className={cn('flex flex-col gap-0.5')}>
-              <label
-                htmlFor={fieldId('movementType')}
-                className={cn('font-medium')}
-              >
+              <label htmlFor={fieldId('movementType')} className={cn('font-medium')}>
                 Tipo de movimiento
               </label>
               <select
@@ -185,21 +172,21 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                 className={cn(
                   'px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
-                  'dark:border-neutral-dark/80'
+                  'dark:border-neutral-dark/80',
                 )}
                 aria-invalid={!!errors.movementType}
                 aria-describedby={errors.movementType ? fieldId('movementType-error') : undefined}
                 {...register('movementType')}
               >
-                <option value="income"
-                  className={cn('dark:text-primary-dark')}
-                >Ingreso</option>
-                <option value="expense"
-                  className={cn('dark:text-primary-dark')}
-                >Gasto</option>
+                <option value="income" className={cn('dark:text-primary-dark')}>
+                  Ingreso
+                </option>
+                <option value="expense" className={cn('dark:text-primary-dark')}>
+                  Gasto
+                </option>
               </select>
             </div>
-            {errors.movementType &&
+            {errors.movementType && (
               <span
                 className={cn('text-sm text-red-500')}
                 id={fieldId('movementType-error')}
@@ -207,20 +194,13 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               >
                 {errors.movementType.message}
               </span>
-            }
+            )}
           </div>
 
           {/* Category */}
-          <div
-            className={cn('flex flex-col gap-1')}
-          >
-            <div
-              className={cn('flex flex-col gap-0.5')}
-            >
-              <label
-                htmlFor={fieldId('category')}
-                className={cn('font-medium')}
-              >
+          <div className={cn('flex flex-col gap-1')}>
+            <div className={cn('flex flex-col gap-0.5')}>
+              <label htmlFor={fieldId('category')} className={cn('font-medium')}>
                 Categoría
               </label>
               <select
@@ -228,19 +208,16 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                 className={cn(
                   'px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
-                  'dark:border-neutral-dark/80'
+                  'dark:border-neutral-dark/80',
                 )}
                 aria-invalid={!!errors.category}
                 aria-describedby={errors.category ? fieldId('category-error') : undefined}
                 {...register('category', { required: true })}
               >
-                <option
-                  value=""
-                  className={cn('dark:text-primary-dark')}
-                >
+                <option value="" className={cn('dark:text-primary-dark')}>
                   Escoge una categoría
                 </option>
-                {categories.map(cat => (
+                {categories.map((cat) => (
                   <option
                     key={cat.value}
                     value={cat.value}
@@ -251,7 +228,7 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                 ))}
               </select>
             </div>
-            {errors.category &&
+            {errors.category && (
               <span
                 className={cn('text-sm text-red-500')}
                 id={fieldId('category-error')}
@@ -259,20 +236,13 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               >
                 {errors.category.message}
               </span>
-            }
+            )}
           </div>
 
           {/* Movement Date */}
-          <div
-            className={cn('flex flex-col gap-1')}
-          >
-            <div
-              className={cn('flex flex-col gap-0.5')}
-            >
-              <label
-                htmlFor={fieldId('movementDate')}
-                className={cn('font-medium')}
-              >
+          <div className={cn('flex flex-col gap-1')}>
+            <div className={cn('flex flex-col gap-0.5')}>
+              <label htmlFor={fieldId('movementDate')} className={cn('font-medium')}>
                 Fecha de movimiento
               </label>
               <input
@@ -281,14 +251,14 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                 className={cn(
                   'px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
-                  'dark:scheme-dark dark:border-neutral-dark/80'
+                  'dark:scheme-dark dark:border-neutral-dark/80',
                 )}
                 aria-invalid={!!errors.movementDate}
                 aria-describedby={errors.movementDate ? fieldId('movementDate-error') : undefined}
                 {...register('movementDate', { required: true })}
               />
             </div>
-            {errors.movementDate &&
+            {errors.movementDate && (
               <span
                 className={cn('text-sm text-red-500')}
                 id={fieldId('movementDate-error')}
@@ -296,20 +266,13 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               >
                 {errors.movementDate.message}
               </span>
-            }
+            )}
           </div>
 
           {/* Payment Method */}
-          <div
-            className={cn('flex flex-col gap-1')}
-          >
-            <div
-              className={cn('flex flex-col gap-0.5')}
-            >
-              <label
-                htmlFor={fieldId('paymentMethod')}
-                className={cn('font-medium')}
-              >
+          <div className={cn('flex flex-col gap-1')}>
+            <div className={cn('flex flex-col gap-0.5')}>
+              <label htmlFor={fieldId('paymentMethod')} className={cn('font-medium')}>
                 Método de pago
               </label>
               <select
@@ -317,13 +280,13 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                 className={cn(
                   'px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
-                  'dark:border-neutral-dark/80'
+                  'dark:border-neutral-dark/80',
                 )}
                 aria-invalid={!!errors.paymentMethod}
                 aria-describedby={errors.paymentMethod ? fieldId('paymentMethod-error') : undefined}
                 {...register('paymentMethod', { required: true })}
               >
-                {MONEY_METHOD_CATEGORIES.map(method => (
+                {MONEY_METHOD_CATEGORIES.map((method) => (
                   <option
                     key={method.value}
                     value={method.value}
@@ -334,7 +297,7 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                 ))}
               </select>
             </div>
-            {errors.paymentMethod &&
+            {errors.paymentMethod && (
               <span
                 className={cn('text-sm text-red-500')}
                 id={fieldId('paymentMethod-error')}
@@ -342,17 +305,12 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               >
                 {errors.paymentMethod.message}
               </span>
-            }
+            )}
           </div>
 
           {/* Description */}
-          <div
-            className={cn('flex flex-col gap-0.5')}
-          >
-            <label
-              htmlFor={fieldId('description')}
-              className={cn('font-medium')}
-            >
+          <div className={cn('flex flex-col gap-0.5')}>
+            <label htmlFor={fieldId('description')} className={cn('font-medium')}>
               Descripción
             </label>
             <textarea
@@ -360,35 +318,20 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               className={cn(
                 'h-30 px-4 py-2 appearance-none resize-none',
                 'border border-secondary-light rounded-lg',
-                'dark:border-neutral-dark/80'
+                'dark:border-neutral-dark/80',
               )}
               {...register('description')}
-            >
-            </textarea>
+            ></textarea>
           </div>
 
           {/* New field to change or upload a receipt */}
-          <div
-            className={cn('flex flex-col gap-1')}
-          >
-            <div
-              className={cn('flex flex-col gap-0.5')}
-            >
-              <label
-                htmlFor={fieldId('receiptUpload')}
-                className={cn('font-medium')}
-              >
+          <div className={cn('flex flex-col gap-1')}>
+            <div className={cn('flex flex-col gap-0.5')}>
+              <label htmlFor={fieldId('receiptUpload')} className={cn('font-medium')}>
                 Comprobante / Recibo
               </label>
-              <div
-                className={cn('flex flex-col gap-0.5')}
-              >
-                <p
-                  className={cn(
-                    'text-sm',
-                    movement?.receipt_path && 'text-tertiary-light'
-                  )}
-                >
+              <div className={cn('flex flex-col gap-0.5')}>
+                <p className={cn('text-sm', movement?.receipt_path && 'text-tertiary-light')}>
                   {movement?.receipt_path
                     ? 'Este movimiento ya tiene un recibo. Si subes uno nuevo se reemplazará al anterior.'
                     : 'Sube un comprobante en formato .png, .jpg o .webp'}
@@ -400,15 +343,17 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                   className={cn(
                     'px-4 py-2 appearance-none',
                     'border border-secondary-light rounded-lg',
-                    'dark:border-neutral-dark/80'
+                    'dark:border-neutral-dark/80',
                   )}
                   aria-invalid={!!errors.receiptUpload}
-                  aria-describedby={errors.receiptUpload ? fieldId('receiptUpload-error') : undefined}
+                  aria-describedby={
+                    errors.receiptUpload ? fieldId('receiptUpload-error') : undefined
+                  }
                   {...register('receiptUpload')}
                 />
               </div>
             </div>
-            {errors.receiptUpload &&
+            {errors.receiptUpload && (
               <span
                 className={cn('text-sm text-red-500')}
                 id={fieldId('receiptUpload-error')}
@@ -416,13 +361,11 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
               >
                 {errors.receiptUpload.message}
               </span>
-            }
+            )}
           </div>
 
           {/* Action buttons */}
-          <div
-            className={cn('py-2 flex justify-evenly items-center gap-2')}
-          >
+          <div className={cn('py-2 flex justify-evenly items-center gap-2')}>
             <button
               type="button"
               onClick={onClose}
@@ -441,7 +384,7 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                 'cursor-pointer p-2',
                 'font-semibold text-lg text-neutral-dark',
                 'border-2 border-primary rounded-xl',
-                'bg-primary/70'
+                'bg-primary/70',
               )}
             >
               {isPending ? 'Actualizando' : 'Guardar cambios'}

@@ -1,10 +1,10 @@
-import { MONTH_NAMES } from "../../../shared/constants/constants.ts";
-import { getDataByYear } from "../utils/filterDataFunctions.ts";
+import { MONTH_NAMES } from '../../../shared/constants/constants.ts'
+import { getDataByYear } from '../utils/filterDataFunctions.ts'
 
 interface mockFinancialDataTypes {
-  movement_type: string;
-  amount: number;
-  movement_date: string;
+  movement_type: string
+  amount: number
+  movement_date: string
 }
 
 export const mockFinancialData = [
@@ -97,19 +97,20 @@ export const mockFinancialData = [
 ]
 
 // Get a list of available years in data
-const availableYears = Array.from(new Set(mockFinancialData.map(item => item.movement_date.slice(0, 4))))
+const availableYears = Array.from(
+  new Set(mockFinancialData.map((item) => item.movement_date.slice(0, 4))),
+)
 availableYears.unshift('none')
 
 // Getting current date
 const currentMonth = new Date().getMonth() // Get current month
-const currentYear = String(new Date().getFullYear())  // Get current year
+const currentYear = String(new Date().getFullYear()) // Get current year
 
 // Get the array of data filtered by year
 const dataByYears = getDataByYear(mockFinancialData, currentYear)
 
 // Create a list of months
-const monthNamesList = MONTH_NAMES.map(month => month.toLowerCase())
-
+const monthNamesList = MONTH_NAMES.map((month) => month.toLowerCase())
 
 // Create an object with the months as a key with an empty array as value
 const dataByMonths: Record<string, mockFinancialDataTypes[]> = {
@@ -124,33 +125,33 @@ const dataByMonths: Record<string, mockFinancialDataTypes[]> = {
   septiembre: [],
   octubre: [],
   noviembre: [],
-  diciembre: []
+  diciembre: [],
 }
 
 // Fill the array of each month with data according to each month for the current year
-dataByYears.forEach(item => {
+dataByYears.forEach((item) => {
   const month = monthNamesList[Number(item.movement_date.slice(5, 7)) - 1]
   dataByMonths[month].push(item)
 })
 
 // Calculating the total incomes and expenses of the current month
 export const totalIncomeValue = dataByMonths[monthNamesList[currentMonth]]
-  .filter(item => item.movement_type === 'income')
+  .filter((item) => item.movement_type === 'income')
   .reduce((acc, item) => acc + item.amount, 0)
 
 export const totalExpenseValue = dataByMonths[monthNamesList[currentMonth]]
-  .filter(item => item.movement_type === 'expense')
+  .filter((item) => item.movement_type === 'expense')
   .reduce((acc, item) => acc + item.amount, 0)
 
 // console.log(totalIncomeValue)
 // console.log(totalExpenseValue)
 
 export const getLastDate = (mockData: mockFinancialDataTypes[]) => {
-  if (!mockData) return;
+  if (!mockData) return
 
-  const sortDataByDate = [...mockData].sort((a, b) => (
-    new Date(b.movement_date).getTime() - new Date(a.movement_date).getTime()
-  ))
+  const sortDataByDate = [...mockData].sort(
+    (a, b) => new Date(b.movement_date).getTime() - new Date(a.movement_date).getTime(),
+  )
 
   return new Date(sortDataByDate[0].movement_date).getTime()
 }

@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import MovementsRegisterPage from '../../../features/movements/pages/MovementsRegisterPage';
-import { useAuthStore } from '../../../features/auth/store/authStore';
-import { supabase } from '../../../shared/lib/supabase';
+import MovementsRegisterPage from '../../../features/movements/pages/MovementsRegisterPage'
+import { useAuthStore } from '../../../features/auth/store/authStore'
+import { supabase } from '../../../shared/lib/supabase'
 
 export const Route = createFileRoute('/_app/dashboard/movements')({
   beforeLoad: async () => {
@@ -10,7 +10,9 @@ export const Route = createFileRoute('/_app/dashboard/movements')({
     const { isLoading } = state
 
     if (isLoading) {
-      const { data: { session } } = await supabase.auth.getSession()
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
       user = session?.user ?? null
     }
 
@@ -18,8 +20,8 @@ export const Route = createFileRoute('/_app/dashboard/movements')({
       throw redirect({
         to: '/login',
         search: {
-          redirect: '/dashboard/movements'
-        }
+          redirect: '/dashboard/movements',
+        },
       })
     }
   },

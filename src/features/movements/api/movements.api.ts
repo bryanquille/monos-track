@@ -1,5 +1,5 @@
-import { supabase } from "../../../shared/lib/supabase";
-import type { MovementOutput, MovementsData } from "../schemas/movementsSchema";
+import { supabase } from '../../../shared/lib/supabase'
+import type { MovementOutput, MovementsData } from '../schemas/movementsSchema'
 
 export interface updateMovementInSupabasePropsTypes {
   id: string | undefined
@@ -13,7 +13,10 @@ export interface deleteMovementFromSupabasePropsTypes {
 }
 
 export const submitMovementToSupabase = async (data: MovementsData) => {
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
 
   if (authError || !user) {
     throw new Error(`No se puede verificar tu sesión. Por favor vuelve a iniciar sesión.`)
@@ -37,18 +40,16 @@ export const submitMovementToSupabase = async (data: MovementsData) => {
     receiptPath = uploadData.path
   }
 
-  const { error: dbError } = await supabase
-    .from('movements')
-    .insert({
-      user_id: user.id,
-      movement_type: data.movementType,
-      amount: data.amount,
-      category: data.category,
-      movement_date: data.movementDate,
-      payment_method: data.paymentMethod,
-      description: data.description,
-      receipt_path: receiptPath
-    })
+  const { error: dbError } = await supabase.from('movements').insert({
+    user_id: user.id,
+    movement_type: data.movementType,
+    amount: data.amount,
+    category: data.category,
+    movement_date: data.movementDate,
+    payment_method: data.paymentMethod,
+    description: data.description,
+    receipt_path: receiptPath,
+  })
 
   if (dbError) {
     if (receiptPath) {
@@ -63,35 +64,38 @@ export const submitMovementToSupabase = async (data: MovementsData) => {
 export const updateMovementInSupabase = async ({
   id,
   data,
-  oldReceiptPath
+  oldReceiptPath,
 }: updateMovementInSupabasePropsTypes) => {
   // Verify user session for security
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
 
   if (authError || !user) {
     throw new Error(`No se puede verificar tu sesión. Por favor vuelve a iniciar sesión.`)
   }
 
-  let newReceiptPath = oldReceiptPath;
-  let uploadedReceiptPath: string | undefined;
+  let newReceiptPath = oldReceiptPath
+  let uploadedReceiptPath: string | undefined
 
   // Receipt upload handling (Supabase Storage: 'receipts')
   if (data.receiptUpload && data.receiptUpload.length > 0) {
-    const file = data.receiptUpload[0];
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+    const file = data.receiptUpload[0]
+    const fileExt = file.name.split('.').pop()
+    const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
 
     // Upload the new receipt to Supabase Storage bucket 'receipts'
     const { data: uploadData, error: uploadError } = await supabase.storage
       .from('receipts')
-      .upload(fileName, file);
+      .upload(fileName, file)
 
     if (uploadError) {
-      throw new Error('No se pudo subir el nuevo comprobante. Inténtalo de nuevo.');
+      throw new Error('No se pudo subir el nuevo comprobante. Inténtalo de nuevo.')
     }
 
-    uploadedReceiptPath = uploadData.path;
-    newReceiptPath = uploadData.path;
+    uploadedReceiptPath = uploadData.path
+    newReceiptPath = uploadData.path
   }
 
   // Update the movement in movements table in Supabase DB
@@ -106,47 +110,51 @@ export const updateMovementInSupabase = async ({
       description: data.description,
       receipt_path: newReceiptPath,
     })
-    .eq('id', id);
+    .eq('id', id)
 
   if (dbError) {
     // La DB no cambió: conservamos el recibo anterior y limpiamos solo el nuevo.
     if (uploadedReceiptPath) {
       const { error: cleanupError } = await supabase.storage
         .from('receipts')
-        .remove([uploadedReceiptPath]);
+        .remove([uploadedReceiptPath])
 
       if (cleanupError) {
-        console.error('No se pudo limpiar el recibo subido tras el error de la DB:', cleanupError.message);
+        console.error(
+          'No se pudo limpiar el recibo subido tras el error de la DB:',
+          cleanupError.message,
+        )
       }
     }
-    throw new Error('No se pudo actualizar el movimiento. Inténtalo de nuevo.');
+    throw new Error('No se pudo actualizar el movimiento. Inténtalo de nuevo.')
   }
 
   // La DB ya apunta al recibo nuevo: el anterior se puede borrar sin riesgo.
   if (uploadedReceiptPath && oldReceiptPath && oldReceiptPath !== uploadedReceiptPath) {
-    const { error: removeError } = await supabase.storage
-      .from('receipts')
-      .remove([oldReceiptPath]);
+    const { error: removeError } = await supabase.storage.from('receipts').remove([oldReceiptPath])
 
     if (removeError) {
-      console.warn('No se pudo eliminar el recibo anterior:', removeError.message);
+      console.warn('No se pudo eliminar el recibo anterior:', removeError.message)
     }
   }
 
-  return true;
+  return true
 }
 
-export const deleteMovementFromSupabase = async ({ id, receiptPath }: deleteMovementFromSupabasePropsTypes) => {
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
+export const deleteMovementFromSupabase = async ({
+  id,
+  receiptPath,
+}: deleteMovementFromSupabasePropsTypes) => {
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
 
   if (authError || !user) {
     throw new Error('No se puede verificar tu sesión. Por favor vuelve a iniciar sesión.')
   }
 
-  const { error: dbError } = await supabase
-    .from('movements')
-    .delete()
-    .eq('id', id)
+  const { error: dbError } = await supabase.from('movements').delete().eq('id', id)
 
   if (dbError) {
     // La fila sigue existiendo: no tocamos el recibo para no dejarlo roto.
@@ -155,9 +163,7 @@ export const deleteMovementFromSupabase = async ({ id, receiptPath }: deleteMove
 
   // La fila ya no existe: limpiar el recibo es best-effort.
   if (receiptPath) {
-    const { error: storageError } = await supabase.storage
-      .from('receipts')
-      .remove([receiptPath])
+    const { error: storageError } = await supabase.storage.from('receipts').remove([receiptPath])
 
     if (storageError) {
       console.warn('No se pudo eliminar el archivo del storage:', storageError.message)

@@ -86,8 +86,7 @@ function main() {
   const dstSupabase = path.join(workdir, 'supabase')
   const dstConfig = path.join(dstSupabase, 'config.jsonc')
   const dstTemp = path.join(dstSupabase, '.temp')
-  const legacyStorage =
-    options.legacyStorage || process.platform === 'win32' || isWsl()
+  const legacyStorage = options.legacyStorage || process.platform === 'win32' || isWsl()
 
   if (!existsSync(srcSupabase)) {
     throw new Error(`No se encontro la carpeta supabase en ${srcSupabase}.`)

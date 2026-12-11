@@ -14,13 +14,9 @@ export const profileSchema = z.object({
 
 export const passwordChangeSchema = z
   .object({
-    currentPassword: z
-      .string()
-      .min(1, { message: 'Debes ingresar tu contraseña actual' }),
+    currentPassword: z.string().min(1, { message: 'Debes ingresar tu contraseña actual' }),
     newPassword: passwordSchema,
-    confirmPassword: z
-      .string()
-      .min(1, { message: 'Debes confirmar la nueva contraseña' }),
+    confirmPassword: z.string().min(1, { message: 'Debes confirmar la nueva contraseña' }),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     message: 'Las contraseñas no coinciden',

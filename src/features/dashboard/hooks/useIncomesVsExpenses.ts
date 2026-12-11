@@ -1,6 +1,6 @@
-import type { FinancialDataTypes } from "../types/dashboardTypes"
-import { filterDataForChartBars } from "../utils/fiterDataForChartBars"
-import { MONTH_NAMES } from "../../../shared/constants/constants"
+import type { FinancialDataTypes } from '../types/dashboardTypes'
+import { filterDataForChartBars } from '../utils/fiterDataForChartBars'
+import { MONTH_NAMES } from '../../../shared/constants/constants'
 
 interface useIncomesVsExpensesPropsTypes {
   selectedMonth: string
@@ -17,7 +17,6 @@ export const useIncomesVsExpenses = ({
   currentMonth,
   financialData = [],
 }: useIncomesVsExpensesPropsTypes) => {
-
   // Calculate the data immutably
   const { labels, incomesValues, expensesValues } = (() => {
     // If no year is selected, return the default empty state
@@ -29,11 +28,11 @@ export const useIncomesVsExpenses = ({
       }
     }
 
-    // If the selected year is the current year, 
-    // we show only the available months. 
+    // If the selected year is the current year,
+    // we show only the available months.
     // Otherwise, we show all months for past years
     if (selectedMonth === 'nomonthselected') {
-      const mode = selectedYear === currentYear ? 'available' : 'all';
+      const mode = selectedYear === currentYear ? 'available' : 'all'
 
       const dataForChartBars = filterDataForChartBars(
         financialData,
@@ -41,7 +40,7 @@ export const useIncomesVsExpenses = ({
         selectedMonth,
         currentMonth,
         MONTH_NAMES,
-        mode
+        mode,
       )
 
       return {
@@ -58,7 +57,7 @@ export const useIncomesVsExpenses = ({
       selectedMonth,
       currentMonth,
       MONTH_NAMES,
-      'lastSix'
+      'lastSix',
     )
 
     return {

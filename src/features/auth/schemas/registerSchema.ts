@@ -1,31 +1,29 @@
-import { z } from 'zod';
-import { passwordSchema } from '../../../shared/schemas/passwordSchema';
+import { z } from 'zod'
+import { passwordSchema } from '../../../shared/schemas/passwordSchema'
 
-export const RegisterSchema = z.object({
-  firstName: z
-    .string()
-    .min(1, { message: "El nombre es obligatorio" })
-    .max(50, { message: "El nombre no puede exceder los 50 caracteres" }),
-  lastName: z
-    .string()
-    .min(1, { message: "El apellido es obligatorio" })
-    .max(50, { message: "El apellido no puede exceder los 50 caracteres" }),
-  email: z
-    .string()
-    .min(1, { message: "El correo es obligatorio" })
-    .email({ message: "Formato de correo inválido" }),
-  password: passwordSchema,
-  confirmPassword: z
-    .string()
-    .min(1, { message: "Debes confirmar tu contraseña" }),
-  termsAndConditions: z
-    .literal(true, {
-      error: () => ({ message: "Debes aceptar los térmimos y condiciones." }),
+export const RegisterSchema = z
+  .object({
+    firstName: z
+      .string()
+      .min(1, { message: 'El nombre es obligatorio' })
+      .max(50, { message: 'El nombre no puede exceder los 50 caracteres' }),
+    lastName: z
+      .string()
+      .min(1, { message: 'El apellido es obligatorio' })
+      .max(50, { message: 'El apellido no puede exceder los 50 caracteres' }),
+    email: z
+      .string()
+      .min(1, { message: 'El correo es obligatorio' })
+      .email({ message: 'Formato de correo inválido' }),
+    password: passwordSchema,
+    confirmPassword: z.string().min(1, { message: 'Debes confirmar tu contraseña' }),
+    termsAndConditions: z.literal(true, {
+      error: () => ({ message: 'Debes aceptar los térmimos y condiciones.' }),
     }),
-})
+  })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Las contraseñas no coinciden",
-    path: ["confirmPassword"], // The error will be associated with the confirmPassword field
-  });
+    message: 'Las contraseñas no coinciden',
+    path: ['confirmPassword'], // The error will be associated with the confirmPassword field
+  })
 
-export type RegisterData = z.infer<typeof RegisterSchema>;
+export type RegisterData = z.infer<typeof RegisterSchema>

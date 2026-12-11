@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router"
-import type { ComponentPropsWithoutRef } from "react"
+import { Link } from '@tanstack/react-router'
+import type { ComponentPropsWithoutRef } from 'react'
 
 interface RegisterButtonProps extends ComponentPropsWithoutRef<'a'> {
   handleClick?: () => void
@@ -9,17 +9,12 @@ interface RegisterButtonProps extends ComponentPropsWithoutRef<'a'> {
 
 function RegisterButton({
   handleClick,
-  text = "Registrarse",
+  text = 'Registrarse',
   search,
   ...props
 }: RegisterButtonProps) {
   return (
-    <Link
-      to="/register"
-      search={search}
-      onClick={handleClick}
-      {...props}
-    >
+    <Link to="/register" search={search} onClick={handleClick} {...props}>
       {text}
     </Link>
   )

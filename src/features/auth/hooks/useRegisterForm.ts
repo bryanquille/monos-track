@@ -1,9 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
-import { useNavigate, useSearch } from "@tanstack/react-router";
-import type { RegisterData } from "../schemas/registerSchema";
-import { supabase } from "../../../shared/lib/supabase";
-import { sileo } from "sileo";
-import { getAuthErrorMessage } from "../utils/authErrors";
+import { useMutation } from '@tanstack/react-query'
+import { useNavigate, useSearch } from '@tanstack/react-router'
+import type { RegisterData } from '../schemas/registerSchema'
+import { supabase } from '../../../shared/lib/supabase'
+import { sileo } from 'sileo'
+import { getAuthErrorMessage } from '../utils/authErrors'
 
 export const useRegisterForm = () => {
   const navigate = useNavigate()
@@ -17,8 +17,8 @@ export const useRegisterForm = () => {
           data: {
             first_name: data.firstName,
             last_name: data.lastName,
-          }
-        }
+          },
+        },
       })
       if (signUpError) throw signUpError
     },
@@ -38,11 +38,11 @@ export const useRegisterForm = () => {
         title: 'Error al registrar la cuenta',
         description: getAuthErrorMessage(error, 'No se pudo crear la cuenta. Inténtalo de nuevo.'),
       })
-    }
+    },
   })
 
   return {
     mutate,
-    isPending
+    isPending,
   }
 }

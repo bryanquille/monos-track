@@ -46,11 +46,11 @@ El remoto debe mostrar solo `main`. No recrear, pushear ni fusionar `ui-ux-exper
 
 ## Organización por dispositivo
 
-| Equipo | Slug | Ruta Linux/WSL | Ruta Windows |
-| --- | --- | --- | --- |
-| PC Ubuntu | `pc-ubuntu` | `~/opencode-sessions-pc-ubuntu` | — |
+| Equipo         | Slug             | Ruta Linux/WSL                       | Ruta Windows                                     |
+| -------------- | ---------------- | ------------------------------------ | ------------------------------------------------ |
+| PC Ubuntu      | `pc-ubuntu`      | `~/opencode-sessions-pc-ubuntu`      | —                                                |
 | Laptop Windows | `laptop-windows` | `~/opencode-sessions-laptop-windows` | `%USERPROFILE%\opencode-sessions-laptop-windows` |
-| PC Windows | `pc-windows` | `~/opencode-sessions-pc-windows` | `%USERPROFILE%\opencode-sessions-pc-windows` |
+| PC Windows     | `pc-windows`     | `~/opencode-sessions-pc-windows`     | `%USERPROFILE%\opencode-sessions-pc-windows`     |
 
 Los slugs evitan colisiones y permiten consolidar los tres archivos sin renombrar nada.
 
