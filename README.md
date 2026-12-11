@@ -108,6 +108,8 @@ pnpm run dev
 
 The Vite development server runs at `http://localhost:5173` by default.
 
+> On Windows, clone the repository to a path without spaces (for example, `C:\dev\monos-track`). Standalone pnpm fails when the path contains spaces.
+
 ## Available scripts
 
 | Command                     | Description                                             |
@@ -286,6 +288,8 @@ pnpm run dev
 ```
 
 El servidor de desarrollo de Vite estará disponible en `http://localhost:5173` por defecto.
+
+> En Windows, clona el repositorio en una ruta sin espacios (por ejemplo, `C:\dev\monos-track`). pnpm standalone falla cuando la ruta contiene espacios.
 
 ## Scripts disponibles
 
