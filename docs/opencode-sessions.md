@@ -15,11 +15,13 @@ Este documento explica cómo se archivan, qué debe hacer un equipo nuevo y cóm
 
 El 2026-12-10 se eliminaron los transcripts del árbol y de la historia con `git-filter-repo`. La reescritura quedó en el commit `7cb6d8473cc5f59f969f83d03f71234a50ba906b`; la documentación se añadió en `620e9d9c2ea00fc6858ce5b55a1b74480ff16aa3`.
 
+Verificado el 2026-12-10: el repositorio público solo tiene `main`; el SHA antiguo `05c4418` ya no resuelve (`422 No commit found` en la API y `404` en raw); no hay tags, releases ni forks.
+
 GitHub puede seguir sirviendo commits antiguos por SHA durante un tiempo, aunque ya no estén en `main`. Por eso:
 
 - No uses clones antiguos para hacer merge.
 - No publiques ramas de respaldo que contengan transcripts.
-- Si un SHA antiguo sigue devolviendo contenido, hay que pedir la limpieza a GitHub Support.
+- Si un SHA antiguo vuelve a devolver contenido, hay que pedir la limpieza a GitHub Support.
 
 ## Rama `ui-ux-experiments` eliminada
 

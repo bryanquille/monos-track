@@ -38,7 +38,7 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P1-14 | auth | Login exige 8 y puede bloquear cuentas antiguas de 6–7 | `src/features/auth/schemas/loginSchema.ts:8-11` | Hecho | Login valida solo presencia; registro/cambio mantienen mínimo 8. Lint/build OK (2026-12-09) |
 | P1-15 | auth | Cambio de contraseña sin reautenticación server-side | `supabase/config.jsonc:264`, `src/features/settings/api/settings.api.ts:107-132` | Pendiente | Activar `secure_password_change`; reauth server-side; manejar fallo parcial de `signOut` |
 | P1-16 | auth | Política de Auth remota incompleta | `supabase/config.jsonc:207`, `:216`, `:248-252`, `:262` | Pendiente | Email confirmations, CAPTCHA, `password_requirements`, MFA y timeouts |
-| P1-17 | privacy | Transcripts privados trackeados en repo público | `docs/opencode-sessions.md` | Hecho | 3 transcripts fuera del árbol y de la historia con `git-filter-repo` (2026-12-10); reescritura `7cb6d84`; docs `620e9d9`; GitHub aún sirve el SHA antiguo `05c4418` → ticket de soporte |
+| P1-17 | privacy | Transcripts privados trackeados en repo público | `docs/opencode-sessions.md` | Hecho | 3 transcripts fuera del árbol y de la historia con `git-filter-repo` (2026-12-10); reescritura `7cb6d84`; docs `620e9d9`; verificado 2026-12-10: `05c4418` ya no existe en GitHub (API 422, raw 404) |
 | P1-18 | tooling | `strict` no está activo en los tsconfig referenciados | `tsconfig.app.json`, `tsconfig.node.json` | Pendiente | Añadir `strict: true` o `extends`; corregir errores resultantes |
 | P1-19 | settings | Borrado de cuenta no atómico y flujo cliente frágil | `supabase/functions/delete-account/index.ts:76-132`, `src/features/settings/hooks/useDeleteAccount.ts:15-24` | Pendiente | Orden DB-first/compensación; `try/finally` en `signOut`; reauth/rate limit |
 | P1-20 | dashboard | “Mes anterior” incorrecto en enero y centinela mal escrito | `src/features/dashboard/hooks/useHigherExpenses.ts:47-90` | Hecho | `noYearSelected`; enero usa diciembre del año anterior; cálculo memoizado. Lint/build OK (2026-12-09) |
@@ -120,5 +120,5 @@ Ver [spec de Settings](features/settings.md).
 - `pnpm run lint` — OK
 - `pnpm run build` — OK (aviso de chunk principal >500 kB, P2-30)
 - Historial reescrito sin `session-*`; reescritura `7cb6d84`; docs `620e9d9`; árbol idéntico salvo los 3 transcripts eliminados
-- GitHub: raw de `main` devuelve 404; el SHA antiguo `05c4418` todavía puede servirse hasta la limpieza de soporte
+- GitHub: solo `main`; `05c4418` ya no resuelve (API 422 “No commit found”, raw 404); sin tags, releases ni forks
 - Rama `ui-ux-experiments` eliminada en local y remoto; el remoto solo tiene `main`
