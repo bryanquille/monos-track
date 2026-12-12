@@ -16,7 +16,7 @@
 - Entorno local: `pnpm db:local` (workaround storage v1.80.0 en Windows/WSL por Node 26/Alpine); `.env` apunta al proyecto remoto.
 - Borrado de cuenta: sin feature flag; si la función no está desplegada, el cliente muestra un error controlado.
 - Auto-balance: solo persiste la preferencia; la UI muestra el badge “Próximamente” y no automatiza movimientos.
-- Tests: Vitest + React Testing Library quedan en backlog por decisión del usuario; verificación manual pendiente.
+- Tests: Vitest + React Testing Library configurados (setup global, CI y tests de schemas/utils/API); la cobertura de componentes/hooks sigue pendiente.
 - Verificación manual: pendiente (responsive 375/768/1280, teclado y flujo de borrado).
 
 ### Pendiente para probar
@@ -311,8 +311,10 @@ Reglas:
 
 ### Endurecimiento
 
-- Activar Leaked Password Protection en Supabase Auth.
-- Considerar `secure_password_change = true` en Supabase.
+- Activar Leaked Password Protection en Supabase Auth (requiere plan Pro; pendiente).
+- `secure_password_change = true` en local; falta activarlo en el proyecto remoto (Dashboard).
+- `password_requirements = letters_digits` en local; falta aplicarlo en remoto. El cliente sigue exigiendo mayúscula, número y símbolo.
+- Email confirmations, CAPTCHA, MFA y timeouts de sesión quedan pendientes por decisión de alcance (MFA requiere Pro; CAPTCHA requiere claves del proveedor).
 - No mostrar detalles internos de Supabase al usuario.
 
 ### Tecnologías
@@ -546,7 +548,8 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 - La Edge Function valida JWT y frase; service role solo en servidor.
 - No confiar en la validación de la frase solo en el cliente.
 - Limpiar `QueryClient` al eliminar cuenta/cerrar sesión.
-- Activar Leaked Password Protection.
+- Activar Leaked Password Protection (Pro; pendiente).
+- Aplicar `secure_password_change` y `password_requirements=letters_digits` en el proyecto remoto desde el Dashboard.
 - Probar la eliminación con un usuario de prueba.
 
 ## 15. Tests y verificación
