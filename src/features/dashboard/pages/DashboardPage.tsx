@@ -29,9 +29,12 @@ function DashboardPage() {
     queryKey: financialDataKeys.dashboard(userId ?? ''),
     enabled: Boolean(userId),
     queryFn: async () => {
+      if (!userId) return []
+
       const { data, error } = await supabase
         .from('movements')
         .select('movement_type, amount, movement_date, created_at, category')
+        .eq('user_id', userId)
 
       if (error) throw new Error(error.message)
       return data as FinancialDataTypes[]

@@ -42,9 +42,12 @@ function MovementsRegisterPage() {
     queryKey: financialDataKeys.movements(userId ?? ''),
     enabled: Boolean(userId),
     queryFn: async () => {
+      if (!userId) return []
+
       const { data, error } = await supabase
         .from('movements')
         .select('*')
+        .eq('user_id', userId)
         .order('movement_date', { ascending: false })
 
       if (error) throw new Error(error.message)

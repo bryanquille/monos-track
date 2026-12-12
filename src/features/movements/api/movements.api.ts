@@ -1,6 +1,22 @@
 import { supabase } from '../../../shared/lib/supabase'
 import type { MovementOutput, MovementsData } from '../schemas/movementsSchema'
 
+const RECEIPT_EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+}
+
+const getReceiptExtension = (file: File) => {
+  const extension = RECEIPT_EXTENSIONS[file.type]
+
+  if (!extension) {
+    throw new Error('El comprobante debe ser una imagen JPG, PNG o WEBP.')
+  }
+
+  return extension
+}
+
 export interface updateMovementInSupabasePropsTypes {
   id: string | undefined
   data: MovementOutput
@@ -26,7 +42,7 @@ export const submitMovementToSupabase = async (data: MovementsData) => {
 
   if (data.receiptUpload && data.receiptUpload.length > 0) {
     const file = data.receiptUpload[0]
-    const fileExt = file.name.split('.').pop()
+    const fileExt = getReceiptExtension(file)
     const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
 
     const { data: uploadData, error: uploadError } = await supabase.storage
@@ -76,13 +92,17 @@ export const updateMovementInSupabase = async ({
     throw new Error(`No se puede verificar tu sesión. Por favor vuelve a iniciar sesión.`)
   }
 
+  if (!id) {
+    throw new Error('No se pudo identificar el movimiento.')
+  }
+
   let newReceiptPath = oldReceiptPath
   let uploadedReceiptPath: string | undefined
 
   // Receipt upload handling (Supabase Storage: 'receipts')
   if (data.receiptUpload && data.receiptUpload.length > 0) {
     const file = data.receiptUpload[0]
-    const fileExt = file.name.split('.').pop()
+    const fileExt = getReceiptExtension(file)
     const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
 
     // Upload the new receipt to Supabase Storage bucket 'receipts'
@@ -99,7 +119,7 @@ export const updateMovementInSupabase = async ({
   }
 
   // Update the movement in movements table in Supabase DB
-  const { error: dbError } = await supabase
+  const { data: updatedMovement, error: dbError } = await supabase
     .from('movements')
     .update({
       amount: data.amount,
@@ -111,8 +131,11 @@ export const updateMovementInSupabase = async ({
       receipt_path: newReceiptPath,
     })
     .eq('id', id)
+    .eq('user_id', user.id)
+    .select('id')
+    .maybeSingle()
 
-  if (dbError) {
+  if (dbError || !updatedMovement) {
     // La DB no cambió: conservamos el recibo anterior y limpiamos solo el nuevo.
     if (uploadedReceiptPath) {
       const { error: cleanupError } = await supabase.storage
@@ -151,12 +174,22 @@ export const deleteMovementFromSupabase = async ({
   } = await supabase.auth.getUser()
 
   if (authError || !user) {
-    throw new Error('No se puede verificar tu sesión. Por favor vuelve a iniciar sesión.')
+    throw new Error(`No se puede verificar tu sesión. Por favor vuelve a iniciar sesión.`)
   }
 
-  const { error: dbError } = await supabase.from('movements').delete().eq('id', id)
+  if (!id) {
+    throw new Error('No se pudo identificar el movimiento.')
+  }
 
-  if (dbError) {
+  const { data: deletedMovement, error: dbError } = await supabase
+    .from('movements')
+    .delete()
+    .eq('id', id)
+    .eq('user_id', user.id)
+    .select('id')
+    .maybeSingle()
+
+  if (dbError || !deletedMovement) {
     // La fila sigue existiendo: no tocamos el recibo para no dejarlo roto.
     throw new Error('No se pudo eliminar el movimiento. Inténtalo de nuevo.')
   }
