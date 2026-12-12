@@ -11,6 +11,7 @@
 - Format: `pnpm run format` / `pnpm run format:check` (Prettier)
 - Preview prod build: `pnpm run preview`
 - Supabase local CLI (dev dep): `pnpm run db:start|db:stop|db:reset|db:pull|db:push|db:diff`, `pnpm run db:new -- <name>`
+- Remote migrations: `pnpm exec supabase db push --remote` after linking; in CLI 3.4.0 plain `db push` targets the local database.
 - Supabase local workaround (temp workdir, Windows/WSL legacy storage): `pnpm db:local [--reset|--stop]` (see `docs/features/settings.md`)
 
 CI runs in `.github/workflows/ci.yml` (install, format:check, lint, typecheck, test, build) on PRs and pushes to `main`. Verify changes locally with `pnpm run lint`, `pnpm run typecheck`, `pnpm run test`, `pnpm run build`, and `pnpm run format:check`.

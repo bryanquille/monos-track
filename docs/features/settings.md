@@ -36,7 +36,7 @@
 - Linux nativo: usa la versión de storage del repo (`v1.100.0` si `.temp` está disponible; si no, el default del CLI). Si también falla, `pnpm db:local --legacy-storage`.
 - Flags: `--reset`, `--stop`, `--help`.
 - Requiere Docker y `pnpm install`; no ejecutar junto a `pnpm db:start` (mismos puertos).
-- `secure_password_change` está activo en `supabase/config.jsonc` para el stack local (P1-15). En el proyecto remoto debe activarse manualmente desde Dashboard → Authentication; no usar `supabase config push` porque el config local apunta a `localhost` y desactiva seed/realtime.
+- `secure_password_change` y requisitos letters+digits están activos en `supabase/config.jsonc` para el stack local y en el proyecto remoto (P1-15/P1-16, 2026-12-12). No usar `supabase config push`: el config local apunta a `localhost` y desactiva seed/realtime.
 
 ## 1. Objetivo
 
@@ -312,8 +312,8 @@ Reglas:
 ### Endurecimiento
 
 - Activar Leaked Password Protection en Supabase Auth (requiere plan Pro; pendiente).
-- `secure_password_change = true` en local; falta activarlo en el proyecto remoto (Dashboard).
-- `password_requirements = letters_digits` en local; falta aplicarlo en remoto. El cliente sigue exigiendo mayúscula, número y símbolo.
+- `secure_password_change = true` en local y remoto (2026-12-12).
+- Requisitos letters+digits y mínimo 8 activos en local y remoto (2026-12-12). El cliente sigue exigiendo mayúscula, número y símbolo.
 - Email confirmations, CAPTCHA, MFA y timeouts de sesión quedan pendientes por decisión de alcance (MFA requiere Pro; CAPTCHA requiere claves del proveedor).
 - No mostrar detalles internos de Supabase al usuario.
 
@@ -549,7 +549,7 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 - No confiar en la validación de la frase solo en el cliente.
 - Limpiar `QueryClient` al eliminar cuenta/cerrar sesión.
 - Activar Leaked Password Protection (Pro; pendiente).
-- Aplicar `secure_password_change` y `password_requirements=letters_digits` en el proyecto remoto desde el Dashboard.
+- `secure_password_change` y requisitos letters+digits aplicados en el proyecto remoto el 2026-12-12.
 - Probar la eliminación con un usuario de prueba.
 
 ## 15. Tests y verificación
