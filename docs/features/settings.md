@@ -36,6 +36,7 @@
 - Linux nativo: usa la versión de storage del repo (`v1.100.0` si `.temp` está disponible; si no, el default del CLI). Si también falla, `pnpm db:local --legacy-storage`.
 - Flags: `--reset`, `--stop`, `--help`.
 - Requiere Docker y `pnpm install`; no ejecutar junto a `pnpm db:start` (mismos puertos).
+- `secure_password_change` está activo en `supabase/config.jsonc` para el stack local (P1-15). En el proyecto remoto debe activarse manualmente desde Dashboard → Authentication; no usar `supabase config push` porque el config local apunta a `localhost` y desactiva seed/realtime.
 
 ## 1. Objetivo
 

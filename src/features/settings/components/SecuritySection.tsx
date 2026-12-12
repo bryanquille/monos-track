@@ -111,16 +111,24 @@ function SecuritySection() {
 
   const onSubmit = async (data: PasswordChangeData) => {
     try {
-      await changePassword.mutateAsync({
+      const result = await changePassword.mutateAsync({
         currentPassword: data.currentPassword,
         newPassword: data.newPassword,
       })
       reset()
       setShowRequirements(false)
-      sileo.success({
-        title: 'Contraseña actualizada',
-        description: 'También cerramos tus otras sesiones activas.',
-      })
+
+      if (result.otherSessionsClosed) {
+        sileo.success({
+          title: 'Contraseña actualizada',
+          description: 'También cerramos tus otras sesiones activas.',
+        })
+      } else {
+        sileo.warning({
+          title: 'Contraseña actualizada',
+          description: 'No pudimos cerrar tus otras sesiones activas. Ciérralas manualmente.',
+        })
+      }
     } catch (error) {
       if (error instanceof CurrentPasswordError) {
         setError('currentPassword', {

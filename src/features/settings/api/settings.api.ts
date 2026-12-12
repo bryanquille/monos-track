@@ -81,13 +81,17 @@ export const createCustomCategory = async (input: NewCustomCategory): Promise<Cu
   return data as CustomCategory
 }
 
+export interface ChangePasswordResult {
+  otherSessionsClosed: boolean
+}
+
 export const changePassword = async ({
   currentPassword,
   newPassword,
 }: {
   currentPassword: string
   newPassword: string
-}): Promise<void> => {
+}): Promise<ChangePasswordResult> => {
   const { data: userData, error: userError } = await supabase.auth.getUser()
 
   if (userError || !userData.user?.email) {
@@ -116,9 +120,7 @@ export const changePassword = async ({
 
   const { error: signOutError } = await supabase.auth.signOut({ scope: 'others' })
 
-  if (signOutError) {
-    throw new Error('La contraseña se actualizó, pero no se pudieron cerrar las otras sesiones.')
-  }
+  return { otherSessionsClosed: !signOutError }
 }
 
 export const deleteAccount = async (confirmation: string): Promise<void> => {
