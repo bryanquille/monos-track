@@ -6,12 +6,14 @@
 - Dev server: `pnpm run dev` (Vite, default `http://localhost:5173`)
 - Build: `pnpm run build` (`tsc -b && vite build`)
 - Lint: `pnpm run lint` (ESLint over repo)
+- Typecheck: `pnpm run typecheck` (`tsc -b`)
+- Tests: `pnpm run test` (Vitest + React Testing Library) / `pnpm run test:watch`
 - Format: `pnpm run format` / `pnpm run format:check` (Prettier)
 - Preview prod build: `pnpm run preview`
 - Supabase local CLI (dev dep): `pnpm run db:start|db:stop|db:reset|db:pull|db:push|db:diff`, `pnpm run db:new -- <name>`
 - Supabase local workaround (temp workdir, Windows/WSL legacy storage): `pnpm db:local [--reset|--stop]` (see `docs/features/settings.md`)
 
-No test script/runner is configured. Verify changes with `pnpm run lint`, `pnpm run build`, and `pnpm run format:check` when relevant.
+CI runs in `.github/workflows/ci.yml` (install, format:check, lint, typecheck, test, build) on PRs and pushes to `main`. Verify changes locally with `pnpm run lint`, `pnpm run typecheck`, `pnpm run test`, `pnpm run build`, and `pnpm run format:check`.
 
 ## Environment / Services
 
@@ -32,6 +34,7 @@ No test script/runner is configured. Verify changes with `pnpm run lint`, `pnpm 
 - Forms/validation: React Hook Form + Zod schemas (`src/features/*/schemas`). Movement categories/payment methods are defined in `src/shared/constants/constants.ts`; schema validation depends on these values.
 - Supabase access: use `src/shared/lib/supabase.ts`. Movement CRUD/storage logic is in `src/features/movements/api/movements.api.ts`; receipt upload/delete should keep DB and storage consistent (cleanup orphaned uploads on DB failure, as existing code does).
 - pnpm: do not add `packageManager` or use Corepack. Reproducibility comes from `pnpm-workspace.yaml` (root-only, `packages: []`) and `pnpm-lock.yaml`; do not use npm to install project dependencies. On Windows, standalone pnpm (curl) fails when the repo path contains spaces; use a path without spaces (e.g. `C:\dev\monos-track`) or a JS-installed pnpm.
+- Testing: Vitest + React Testing Library (jsdom). Tests live next to the code as `*.test.ts(x)`; global setup is `src/test/setup.ts` and config is `vitest.config.ts`. Mock Supabase instead of hitting the network.
 - Styling: Tailwind CSS v4 via `@tailwindcss/vite`; `cn()` helper in `src/shared/utils/cn.ts`. UI text is primarily Spanish.
 - Privacidad: las exportaciones de sesiones de OpenCode (`session-*.md`, `session-*.json`) son privadas; nunca commitearlas ni subirlas al repo. El archivo es local por dispositivo; ver `docs/opencode-sessions.md`.
 - Repositorio público/open-source: no cambiar la visibilidad ni la licencia sin pedido explícito. No fusionar ramas experimentales con `main` sin pedido explícito.
