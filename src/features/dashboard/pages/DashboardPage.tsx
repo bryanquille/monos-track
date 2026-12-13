@@ -17,6 +17,8 @@ import DashboardFilters from '../components/DashboardFilters'
 import { useDashboardFilters } from '../hooks/useDashboardFilters'
 import { financialDataKeys } from '../../../shared/lib/queryKeys'
 import { useCustomCategories } from '../../settings/hooks/useCustomCategories'
+import Loader from '../../../shared/components/Loader'
+import { TriangleAlert } from 'lucide-react'
 
 function DashboardPage() {
   const userId = useAuthStore((state) => state.user?.id)
@@ -25,8 +27,9 @@ function DashboardPage() {
   // Get the financial data for processing in dashboard elements
   const {
     data: financialData,
-    // error: financialDataError,
-    // isPending: isFinancialDataPending
+    isPending: isFinancialDataPending,
+    isError: isFinancialDataError,
+    refetch: refetchFinancialData,
   } = useQuery<FinancialDataTypes[]>({
     queryKey: financialDataKeys.dashboard(userId ?? ''),
     enabled: Boolean(userId),
@@ -97,59 +100,92 @@ function DashboardPage() {
     >
       <DashboardHeader />
       <main>
-        {/* Filters */}
-        <DashboardFilters
-          register={register}
-          availableYears={availableYears}
-          availableMonths={availableMonths}
-        />
-        {/* Financial cards */}
-        <div
-          className={cn('p-4 grid grid-cols-1 gap-3 items-center md:grid-cols-2 lg:grid-cols-3')}
-        >
-          {financialCardsData.map((item) => (
-            <FinancialCard
-              key={item.cardType}
-              cardType={item.cardType}
-              title={item.title}
-              amount={item.amount}
-              iconBg={item.iconBg}
-              iconColor={item.iconColor}
-              diffText={item.diffText}
-              trend={item.trend}
-              lastUpdatedDate={item.lastUpdatedDate}
-              selectedYear={selectedYear}
+        {isFinancialDataPending ? (
+          <div className="grid min-h-80 place-items-center p-8">
+            <Loader text="Cargando tus finanzas..." />
+          </div>
+        ) : isFinancialDataError ? (
+          <div
+            role="alert"
+            className={cn(
+              'm-4 flex flex-col items-center gap-3 rounded-xl border border-red-500/30 p-8 text-center',
+              'bg-red-500/5 text-red-700 dark:text-red-300',
+            )}
+          >
+            <TriangleAlert size={36} aria-hidden="true" />
+            <h2 className="text-lg font-semibold">No pudimos cargar tus finanzas</h2>
+            <p className="max-w-md text-sm opacity-80">
+              Revisa tu conexión e inténtalo de nuevo. Tus movimientos no se han perdido.
+            </p>
+            <button
+              type="button"
+              onClick={() => refetchFinancialData()}
+              className="cursor-pointer rounded-lg border border-red-500/50 px-4 py-2 font-medium transition-colors hover:bg-red-500/10"
+            >
+              Reintentar
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Filters */}
+            <DashboardFilters
+              register={register}
+              availableYears={availableYears}
+              availableMonths={availableMonths}
             />
-          ))}
-        </div>
-        {/* Charts */}
-        {/* Bar Chart: Incomes vs Expenses */}
-        <div
-          className={cn('w-full p-4 grid grid-cols-1 place-items-center dark:text-neutral-dark')}
-        >
-          <BarsChart
-            labels={labels}
-            incomesValues={incomesValues}
-            expensesValues={expensesValues}
-          />
-        </div>
-        <div className={cn('p-4 grid grid-cols-1 gap-3 md:grid-cols-2')}>
-          {/* Doughnut Chart: Expenses by category */}
-          <DoughnutChart
-            values={chartData.data}
-            labels={chartData.labels}
-            colors={chartData.colors}
-            border={chartData.border}
-            selectedYear={selectedYear}
-          />
-          {/* Highest Expenses by category */}
-          <HigherExpenses
-            top5Data={top5Data}
-            selectedMonth={selectedMonth}
-            selectedYear={selectedYear}
-            categories={customCategories}
-          />
-        </div>
+            {/* Financial cards */}
+            <div
+              className={cn(
+                'p-4 grid grid-cols-1 gap-3 items-center md:grid-cols-2 lg:grid-cols-3',
+              )}
+            >
+              {financialCardsData.map((item) => (
+                <FinancialCard
+                  key={item.cardType}
+                  cardType={item.cardType}
+                  title={item.title}
+                  amount={item.amount}
+                  iconBg={item.iconBg}
+                  iconColor={item.iconColor}
+                  diffText={item.diffText}
+                  trend={item.trend}
+                  lastUpdatedDate={item.lastUpdatedDate}
+                  selectedYear={selectedYear}
+                />
+              ))}
+            </div>
+            {/* Charts */}
+            {/* Bar Chart: Incomes vs Expenses */}
+            <div
+              className={cn(
+                'w-full p-4 grid grid-cols-1 place-items-center dark:text-neutral-dark',
+              )}
+            >
+              <BarsChart
+                labels={labels}
+                incomesValues={incomesValues}
+                expensesValues={expensesValues}
+              />
+            </div>
+            <div className={cn('p-4 grid grid-cols-1 gap-3 md:grid-cols-2')}>
+              {/* Doughnut Chart: Expenses by category */}
+              <DoughnutChart
+                values={chartData.data}
+                labels={chartData.labels}
+                colors={chartData.colors}
+                border={chartData.border}
+                selectedYear={selectedYear}
+              />
+              {/* Highest Expenses by category */}
+              <HigherExpenses
+                top5Data={top5Data}
+                selectedMonth={selectedMonth}
+                selectedYear={selectedYear}
+                categories={customCategories}
+              />
+            </div>
+          </>
+        )}
       </main>
     </section>
   )

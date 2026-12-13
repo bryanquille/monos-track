@@ -2,7 +2,7 @@ import { Chart as ChartJS, ArcElement, Title, Tooltip, Legend } from 'chart.js'
 import { Doughnut } from 'react-chartjs-2'
 import { cn } from '../../../shared/utils/cn'
 import { useTheme } from '../../../shared/stores/themeStore'
-import { AlertCircleIcon } from 'lucide-react'
+import { AlertCircleIcon, ChartPie } from 'lucide-react'
 
 ChartJS.register(ArcElement, Title, Tooltip, Legend)
 
@@ -77,9 +77,25 @@ export const DoughnutChart = ({
         )}
       >
         <h2 className={cn('text-xl font-semibold')}>Gastos por categoría</h2>
-        <AlertCircleIcon size={40} />
+        <AlertCircleIcon size={40} aria-hidden="true" />
         <p className={cn('text-lg text-center')}>
           Selecciona un año para ver los gastos por categoría
+        </p>
+      </div>
+    )
+  }
+
+  if (values.length === 0 || totalValue === 0) {
+    return (
+      <div
+        className={cn(
+          'p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20',
+        )}
+      >
+        <h2 className={cn('text-xl font-semibold')}>Gastos por categoría</h2>
+        <ChartPie size={40} aria-hidden="true" />
+        <p className={cn('text-lg text-center')}>
+          No hay gastos registrados en el periodo seleccionado.
         </p>
       </div>
     )

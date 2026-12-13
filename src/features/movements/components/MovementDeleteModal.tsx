@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { useDeleteMovement } from '../hooks/useDeleteMovement'
 import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
 import { cn } from '../../../shared/utils/cn'
@@ -6,6 +5,7 @@ import { AlertTriangle, X } from 'lucide-react'
 import { formatDateOnly } from '../../../shared/utils/formatDateOnly'
 import type { CustomCategory } from '../../settings/types/settingsTypes'
 import { getCategoryInfo } from '../../settings/utils/categorySlug'
+import Modal from '../../../shared/components/Modal'
 
 interface MovementDeleteModalPropsTypes {
   isOpen: boolean
@@ -22,18 +22,7 @@ function MovementDeleteModal({
 }: MovementDeleteModalPropsTypes) {
   const { mutate: deleteMovement, isPending } = useDeleteMovement()
 
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
-    }
-    return () => {
-      document.body.style.overflow = 'unset'
-    }
-  }, [isOpen])
-
-  if (!isOpen || !movement) return null
+  if (!movement) return null
 
   const handleDelete = () => {
     deleteMovement(
@@ -55,23 +44,27 @@ function MovementDeleteModal({
   const formattedDate = formatDateOnly(movement.movement_date)
 
   return (
-    <section
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy="movement-delete-title"
+      describedBy="movement-delete-description"
       className={cn(
-        'fixed top-1/2 left-1/2 -translate-1/2 z-50',
-        'w-4/5 max-w-80 p-4 bg-white overflow-y-auto rounded-2xl',
-        'dark:bg-primary-dark dark:text-neutral-dark',
-        'shadow-lg shadow-tertiary-light/40 dark:shadow-secondary-dark/40',
-        isOpen ? 'block' : 'hidden',
+        'w-4/5 max-w-80 overflow-y-auto rounded-2xl bg-white p-4',
+        'shadow-lg shadow-tertiary-light/40 dark:bg-primary-dark dark:shadow-secondary-dark/40',
       )}
     >
       <header className={cn('relative mb-3')}>
         <div className={cn('flex flex-col-reverse justify-center items-center gap-1')}>
-          <h2 className={cn('text-lg text-center font-medium')}>Eliminar movimiento</h2>
-          <AlertTriangle size={38} className={cn('text-red-500')} />
+          <h2 id="movement-delete-title" className={cn('text-lg text-center font-medium')}>
+            Eliminar movimiento
+          </h2>
+          <AlertTriangle size={38} className={cn('text-red-500')} aria-hidden="true" />
         </div>
         <button
           type="button"
           onClick={onClose}
+          aria-label="Cerrar"
           className={cn(
             'cursor-pointer absolute top-2 right-2 p-1 rounded-full',
             'bg-tertiary-light/25 dark:bg-tertiary-light',
@@ -85,7 +78,10 @@ function MovementDeleteModal({
         </button>
       </header>
       <main className={cn('flex flex-col justify-center items-center gap-2 mb-3')}>
-        <p className={cn('text-center text-xl font-semibold text-pretty')}>
+        <p
+          id="movement-delete-description"
+          className={cn('text-center text-xl font-semibold text-pretty')}
+        >
           ¿Estás seguro de que deseas eliminar este registro?
         </p>
         <div
@@ -133,10 +129,10 @@ function MovementDeleteModal({
             'bg-red-300 dark:text-primary-dark',
           )}
         >
-          {isPending ? 'Eliminando...' : 'Si, eliminar'}
+          {isPending ? 'Eliminando...' : 'Sí, eliminar'}
         </button>
       </footer>
-    </section>
+    </Modal>
   )
 }
 

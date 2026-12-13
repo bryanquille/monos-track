@@ -14,6 +14,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { sileo } from 'sileo'
 import type { CustomCategory } from '../../settings/types/settingsTypes'
 import { getAvailableCategories, type CategoryOption } from '../../settings/utils/categorySlug'
+import Modal from '../../../shared/components/Modal'
 
 interface MovementEditModalPropsTypes {
   isOpen: boolean
@@ -103,17 +104,6 @@ function MovementEditModal({
     }
   }, [categoryOptions, getValues, setValue, isCategoriesLoading, isCategoriesError])
 
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
-    }
-    return () => {
-      document.body.style.overflow = 'unset'
-    }
-  }, [isOpen])
-
   const onSubmit = (data: MovementOutput) => {
     const hasNewFile = data.receiptUpload && data.receiptUpload.length > 0
 
@@ -141,21 +131,24 @@ function MovementEditModal({
   }
 
   return (
-    <section
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy="movement-edit-title"
       className={cn(
-        'fixed top-1/2 left-1/2 -translate-1/2 z-50',
-        'w-full h-full max-w-140 p-6 bg-white overflow-y-auto',
-        'dark:bg-primary-dark dark:text-neutral-dark',
-        'shadow-lg shadow-tertiary-light/40 dark:shadow-secondary-dark/40',
-        isOpen ? 'block' : 'hidden',
+        'w-full h-full max-w-140 overflow-y-auto bg-white p-6',
+        'shadow-lg shadow-tertiary-light/40 dark:bg-primary-dark dark:shadow-secondary-dark/40',
         'md:h-[unset] md:max-h-11/12 md:rounded-2xl',
       )}
     >
       <header className={cn('relative p-4')}>
-        <h3 className={cn('text-center font-semibold text-xl')}>Editar Movimiento</h3>
+        <h2 id="movement-edit-title" className={cn('text-center font-semibold text-xl')}>
+          Editar Movimiento
+        </h2>
         <button
           type="button"
           onClick={onClose}
+          aria-label="Cerrar"
           className={cn(
             'cursor-pointer absolute top-4 right-4 p-1',
             'rounded-full bg-tertiary-light/25',
@@ -182,6 +175,7 @@ function MovementEditModal({
                 type="number"
                 id={fieldId('amount')}
                 step="0.01"
+                autoFocus
                 className={cn(
                   'px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
@@ -434,7 +428,7 @@ function MovementEditModal({
           </div>
         </form>
       </main>
-    </section>
+    </Modal>
   )
 }
 

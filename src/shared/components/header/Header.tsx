@@ -39,15 +39,17 @@ function Header() {
               <>
                 <DarkThemeButton className={cn('hidden md:flex')} />
                 {/* TODO: Change for profile image */}
-                <UserCircle size={28} className={cn('shrink-0')} />
+                <UserCircle size={28} aria-hidden="true" className={cn('shrink-0')} />
                 <button
                   type="button"
                   onClick={handleLogout}
+                  aria-label="Cerrar sesión"
+                  title="Cerrar sesión"
                   className={cn(
                     'hidden w-full cursor-pointer justify-end items-center gap-1 md:flex',
                   )}
                 >
-                  <LogOut />
+                  <LogOut aria-hidden="true" />
                 </button>
               </>
             ) : (

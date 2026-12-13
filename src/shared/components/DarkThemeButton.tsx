@@ -16,6 +16,9 @@ function DarkThemeButton({ className }: DarkThemeButtonProps) {
     <button
       type="button"
       ref={elementRef as React.Ref<HTMLButtonElement>}
+      aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+      aria-pressed={isDark}
+      title={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
       className={cn(
         'relative cursor-pointer p-0.5 flex justify-evenly items-center gap-1 border-2 rounded-4xl border-primary',
         className,
@@ -23,14 +26,15 @@ function DarkThemeButton({ className }: DarkThemeButtonProps) {
       onClick={toggleTheme}
     >
       <div
+        aria-hidden="true"
         style={{ width: elementHeight, height: elementHeight }}
         className={cn(
           `absolute rounded-full bg-primary transform transition-all duration-300`,
           isDark ? '-translate-x-1/2' : 'translate-x-1/2',
         )}
       ></div>
-      <Sun color="#df6402" />
-      <Moon color="#b4becc" />
+      <Sun color="#df6402" aria-hidden="true" />
+      <Moon color="#b4becc" aria-hidden="true" />
     </button>
   )
 }

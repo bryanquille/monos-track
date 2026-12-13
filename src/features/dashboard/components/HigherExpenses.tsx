@@ -1,4 +1,4 @@
-import { AlertCircleIcon, ThumbsUp, TriangleAlert } from 'lucide-react'
+import { AlertCircleIcon, ChartPie, ThumbsUp, TriangleAlert } from 'lucide-react'
 import { cn } from '../../../shared/utils/cn'
 import type { top5DataTypes } from '../hooks/useHigherExpenses'
 import { getCategoryInfo } from '../../settings/utils/categorySlug'
@@ -23,8 +23,22 @@ export const HigherExpenses = ({
         className={cn('p-4 flex flex-col items-center gap-4 rounded-2xl bg-neutral-light/20')}
       >
         <h2 className={cn('pb-0.5 font-semibold text-xl')}>Top 5 - Mayores Gastos</h2>
-        <AlertCircleIcon size={40} />
+        <AlertCircleIcon size={40} aria-hidden="true" />
         <p className={cn('text-lg text-center')}>Selecciona un año para ver los mayores gastos.</p>
+      </article>
+    )
+  }
+
+  if (top5Data.length === 0) {
+    return (
+      <article
+        className={cn('p-4 flex flex-col items-center gap-4 rounded-2xl bg-neutral-light/20')}
+      >
+        <h2 className={cn('pb-0.5 font-semibold text-xl')}>Top 5 - Mayores Gastos</h2>
+        <ChartPie size={40} aria-hidden="true" />
+        <p className={cn('text-lg text-center')}>
+          No hay gastos registrados en el periodo seleccionado.
+        </p>
       </article>
     )
   }
@@ -89,8 +103,10 @@ export const HigherExpenses = ({
                       El gasto&nbsp;
                       <span>
                         {(item.currentAmount - item.previousAmount) / item.previousAmount > 0
-                          ? 'aumento'
-                          : 'disminuyo'}
+                          ? 'aumentó'
+                          : (item.currentAmount - item.previousAmount) / item.previousAmount < 0
+                            ? 'disminuyó'
+                            : 'se mantuvo'}
                         :
                       </span>
                       &nbsp;

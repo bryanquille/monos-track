@@ -364,7 +364,9 @@ function MovementsRegisterForm({ isIncome, categories }: MovementsRegisterFormPr
         {isPending ? 'Guardando movimiento...' : 'Confirmar Movimiento'}
       </button>
       {mutationError && (
-        <p className={cn('text-red-500')}>Ocurrio un error: {mutationError.message}</p>
+        <p role="alert" className={cn('text-red-500')}>
+          Ocurrió un error: {mutationError.message}
+        </p>
       )}
     </form>
   )

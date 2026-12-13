@@ -39,7 +39,7 @@ export const createMovementsSchema = ({
       }),
 
       amount: z.coerce
-        .number({ error: 'La cantidad en dolares es requerida.' })
+        .number({ error: 'La cantidad es requerida.' })
         .positive('El valor ingresado debe ser mayor a cero.'),
 
       movementDate: z.iso.date('La fecha es requerida.'),

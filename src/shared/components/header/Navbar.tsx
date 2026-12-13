@@ -28,6 +28,8 @@ function Navbar({ headerHeight, headerWidth, headerLeftPosition }: NavbarProps) 
 
   return (
     <nav
+      id="main-navigation"
+      aria-label="Navegación principal"
       style={
         {
           '--header-offset-top': `${headerHeight + 28}px`,
@@ -35,10 +37,10 @@ function Navbar({ headerHeight, headerWidth, headerLeftPosition }: NavbarProps) 
         } as React.CSSProperties
       }
       className={cn(
-        'fixed top-(--header-offset-top) left-(--header-offset-left) w-3/5 p-4 flex flex-col justify-center items-center gap-3 rounded-xl bg-white transform transition-transform duration-300 md:relative md:inset-0 md:w-[unset] md:ml-auto md:p-0 md:translate-0 md:bg-[unset] lg:gap-8 dark:bg-tertiary-dark dark:text-neutral-dark md:dark:bg-[unset]',
+        'fixed top-(--header-offset-top) left-(--header-offset-left) w-3/5 p-4 flex flex-col justify-center items-center gap-3 rounded-xl bg-white transform transition-transform duration-300 md:relative md:inset-0 md:w-[unset] md:ml-auto md:p-0 md:translate-0 md:bg-[unset] md:visible lg:gap-8 dark:bg-tertiary-dark dark:text-neutral-dark md:dark:bg-[unset]',
         {
-          '-translate-x-full': isHambMenuOpen,
-          'translate-x-[300%]': isHambMenuOpen === false,
+          'visible -translate-x-full': isHambMenuOpen,
+          'invisible translate-x-[300%]': isHambMenuOpen === false,
         },
       )}
     >
@@ -51,17 +53,30 @@ function Navbar({ headerHeight, headerWidth, headerLeftPosition }: NavbarProps) 
             )}
           >
             <li>
-              <Link to="/dashboard" onClick={closeHambMenu}>
+              <Link
+                to="/dashboard"
+                activeOptions={{ exact: true }}
+                activeProps={{ className: 'font-semibold text-primary' }}
+                onClick={closeHambMenu}
+              >
                 Panel principal
               </Link>
             </li>
             <li>
-              <Link to="/dashboard/movements" onClick={closeHambMenu}>
+              <Link
+                to="/dashboard/movements"
+                activeProps={{ className: 'font-semibold text-primary' }}
+                onClick={closeHambMenu}
+              >
                 Registrar Movimientos
               </Link>
             </li>
             <li>
-              <Link to="/dashboard/settings" onClick={closeHambMenu}>
+              <Link
+                to="/dashboard/settings"
+                activeProps={{ className: 'font-semibold text-primary' }}
+                onClick={closeHambMenu}
+              >
                 Perfil
               </Link>
             </li>
@@ -69,6 +84,7 @@ function Navbar({ headerHeight, headerWidth, headerLeftPosition }: NavbarProps) 
           <button
             type="button"
             onClick={handleLogout}
+            aria-label="Cerrar sesión"
             className={cn('w-full cursor-pointer flex justify-end items-center gap-1 md:hidden')}
           >
             <span>Cerrar sesión</span> <LogOut />

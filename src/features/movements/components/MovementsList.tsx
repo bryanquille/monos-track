@@ -6,6 +6,7 @@ import { useState } from 'react'
 import Loader from '../../../shared/components/Loader'
 import type { CustomCategory } from '../../settings/types/settingsTypes'
 import { getCategoryInfo } from '../../settings/utils/categorySlug'
+import { formatDateOnly } from '../../../shared/utils/formatDateOnly'
 
 interface MovementListProps {
   movements: FinancialDataListTypes[] | undefined
@@ -62,6 +63,11 @@ export const MovementList = ({
   const visibleMovements = movements.slice(0, visibleCount)
   const hasMoreItems = visibleCount < movements.length
 
+  const getActionLabel = (action: string, item: FinancialDataListTypes) => {
+    const { label } = getCategoryInfo(item.movement_type, item.category, categories)
+    return `${action} ${label} del ${formatDateOnly(item.movement_date)}`
+  }
+
   const handleLoadMore = () => {
     setVisibleCount((prev) => prev + 10)
   }
@@ -110,25 +116,31 @@ export const MovementList = ({
                 <span>Fecha: {item.movement_date}</span>
                 <div className="flex items-center gap-1">
                   <button
+                    type="button"
                     onClick={() => onViewDetails(item)}
+                    aria-label={getActionLabel('Ver detalles de', item)}
                     title="Ver detalles"
                     className="cursor-pointer p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-md transition-colors"
                   >
-                    <Eye size={16} />
+                    <Eye size={16} aria-hidden="true" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => onEdit(item)}
+                    aria-label={getActionLabel('Editar', item)}
                     title="Editar"
                     className="cursor-pointer p-1.5 text-yellow-500 hover:bg-yellow-50 dark:hover:bg-yellow-950/40 rounded-md transition-colors"
                   >
-                    <Edit size={16} />
+                    <Edit size={16} aria-hidden="true" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => onDelete(item)}
+                    aria-label={getActionLabel('Eliminar', item)}
                     title="Eliminar"
                     className="cursor-pointer p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md transition-colors"
                   >
-                    <Trash2 size={16} />
+                    <Trash2 size={16} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -185,25 +197,31 @@ export const MovementList = ({
                   <td className="p-3.5">
                     <div className="flex justify-center items-center gap-1.5">
                       <button
+                        type="button"
                         onClick={() => onViewDetails(item)}
+                        aria-label={getActionLabel('Ver detalles de', item)}
                         title="Ver detalles"
                         className="cursor-pointer p-1.5 text-blue-500 hover:bg-blue-300 dark:hover:bg-blue-950 rounded-md transition-colors"
                       >
-                        <Eye size={18} />
+                        <Eye size={18} aria-hidden="true" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => onEdit(item)}
+                        aria-label={getActionLabel('Editar', item)}
                         title="Editar"
                         className="cursor-pointer p-1.5 text-yellow-500 hover:bg-yellow-200 dark:hover:bg-yellow-950 rounded-md transition-colors"
                       >
-                        <Edit size={18} />
+                        <Edit size={18} aria-hidden="true" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => onDelete(item)}
+                        aria-label={getActionLabel('Eliminar', item)}
                         title="Eliminar"
                         className="cursor-pointer p-1.5 text-red-500 hover:bg-red-300 dark:hover:bg-red-950 rounded-md transition-colors"
                       >
-                        <Trash2 size={18} />
+                        <Trash2 size={18} aria-hidden="true" />
                       </button>
                     </div>
                   </td>

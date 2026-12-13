@@ -5,6 +5,7 @@ import { cn } from '../../utils/cn'
 function HamburguerMenuButton() {
   const isHambMenuOpen = useHambMenu((state) => state.isHambMenuOpen)
   const toggleHambMenu = useHambMenu((state) => state.toggleHambMenu)
+  const closeHambMenu = useHambMenu((state) => state.closeHambMenu)
 
   useEffect(() => {
     if (isHambMenuOpen) {
@@ -18,13 +19,28 @@ function HamburguerMenuButton() {
     }
   }, [isHambMenuOpen])
 
+  useEffect(() => {
+    if (!isHambMenuOpen) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeHambMenu()
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isHambMenuOpen, closeHambMenu])
+
   return (
     <button
       type="button"
-      className="cursor-pointer flex flex-col justify-center ite gap-0.75 md:hidden"
+      aria-label={isHambMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+      aria-expanded={isHambMenuOpen}
+      aria-controls="main-navigation"
+      className="cursor-pointer flex flex-col justify-center items-center gap-0.75 md:hidden"
       onClick={toggleHambMenu}
     >
       <span
+        aria-hidden="true"
         className={cn(
           'w-6 h-1 block rounded-xl bg-secondary-light transform transition-transform duration-300 dark:bg-neutral-dark',
           {
@@ -33,6 +49,7 @@ function HamburguerMenuButton() {
         )}
       ></span>
       <span
+        aria-hidden="true"
         className={cn(
           'w-6 h-1 block rounded-xl bg-secondary-light transition-all duration-300 dark:bg-neutral-dark',
           {
@@ -41,6 +58,7 @@ function HamburguerMenuButton() {
         )}
       ></span>
       <span
+        aria-hidden="true"
         className={cn(
           'w-6 h-1 block rounded-xl bg-secondary-light transform transition-transform duration-300 dark:bg-neutral-dark',
           {

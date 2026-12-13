@@ -37,6 +37,7 @@ function MovementsRegisterPage() {
     data: customCategories = [],
     isPending: isCategoriesPending,
     isError: isCategoriesError,
+    refetch: refetchCategories,
   } = useCustomCategories(userId)
 
   // Get data for movements
@@ -76,13 +77,6 @@ function MovementsRegisterPage() {
 
   return (
     <>
-      {/* Blur screen when a modal is open */}
-      <div
-        className={cn(
-          'absolute top-0 left-0 z-50 w-full h-full backdrop-blur-sm bg-neutral-light/50 dark:bg-tertiary-dark/50',
-          isDetailsModalOpen || isEditModalOpen || isDeleteModalOpen ? 'block' : 'hidden',
-        )}
-      ></div>
       {/* Register Form */}
       <section
         className={cn(
@@ -108,6 +102,7 @@ function MovementsRegisterPage() {
             </div>
             <button
               type="button"
+              aria-label={isIncome ? 'Cambiar el formulario a gasto' : 'Cambiar el formulario a ingreso'}
               className={cn(
                 'relative cursor-pointer py-2 px-4 overflow-hidden grid grid-cols-2 gap-2 rounded-xl bg-neutral-light dark:bg-primary-dark dark:border dark:border-neutral-dark',
               )}
@@ -125,6 +120,28 @@ function MovementsRegisterPage() {
           </div>
         </header>
         <main className={cn('p-4 md:p-8')}>
+          {isCategoriesError && (
+            <div
+              role="alert"
+              className={cn(
+                'mb-4 flex flex-col gap-2 rounded-lg border border-amber-500/40 px-4 py-3 text-sm',
+                'bg-amber-500/5 text-amber-800 dark:text-amber-200',
+                'sm:flex-row sm:items-center sm:justify-between',
+              )}
+            >
+              <p>
+                No se pudieron cargar tus categorías personalizadas. Puedes seguir registrando con
+                las categorías integradas.
+              </p>
+              <button
+                type="button"
+                onClick={() => refetchCategories()}
+                className="w-fit cursor-pointer rounded-md border border-amber-500/50 px-3 py-1.5 font-medium transition-colors hover:bg-amber-500/10"
+              >
+                Reintentar
+              </button>
+            </div>
+          )}
           <MovementsRegisterForm isIncome={isIncome} categories={customCategories} />
         </main>
         <footer
