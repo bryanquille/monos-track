@@ -1,16 +1,15 @@
 import { cn } from '../../../shared/utils/cn'
 import { Eye, Edit, Trash2, TriangleAlert } from 'lucide-react'
 import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
-import {
-  EXPENSE_CATEGORIES,
-  MONEY_METHOD_CATEGORIES,
-  INCOME_CATEGORIES,
-} from '../../../shared/constants/constants'
+import { MONEY_METHOD_CATEGORIES } from '../../../shared/constants/constants'
 import { useState } from 'react'
 import Loader from '../../../shared/components/Loader'
+import type { CustomCategory } from '../../settings/types/settingsTypes'
+import { getCategoryInfo } from '../../settings/utils/categorySlug'
 
 interface MovementListProps {
   movements: FinancialDataListTypes[] | undefined
+  categories: CustomCategory[]
   isPending?: boolean
   isError?: boolean
   error?: Error | null
@@ -21,6 +20,7 @@ interface MovementListProps {
 
 export const MovementList = ({
   movements,
+  categories,
   isPending,
   isError,
   error,
@@ -85,10 +85,10 @@ export const MovementList = ({
             >
               <div className="flex justify-between items-center">
                 <span className="font-semibold capitalize text-sm text-secondary-light dark:text-neutral-dark">
-                  {EXPENSE_CATEGORIES.find((expenseItem) => expenseItem.value === item.category)
-                    ?.label ||
-                    INCOME_CATEGORIES.find((incomeItem) => incomeItem.value === item.category)
-                      ?.label}
+                  {(() => {
+                    const info = getCategoryInfo(item.movement_type, item.category, categories)
+                    return info.emoji ? `${info.emoji} ${info.label}` : info.label
+                  })()}
                 </span>
                 <span
                   className={cn(
@@ -159,10 +159,10 @@ export const MovementList = ({
                     {item.movement_date}
                   </td>
                   <td className="p-3.5 font-medium capitalize">
-                    {EXPENSE_CATEGORIES.find((expenseItem) => expenseItem.value === item.category)
-                      ?.label ||
-                      INCOME_CATEGORIES.find((incomeItem) => incomeItem.value === item.category)
-                        ?.label}
+                    {(() => {
+                      const info = getCategoryInfo(item.movement_type, item.category, categories)
+                      return info.emoji ? `${info.emoji} ${info.label}` : info.label
+                    })()}
                   </td>
                   <td className="p-3.5 text-secondary-light/80 dark:text-neutral-light max-w-xs truncate">
                     {item.description || '-'}

@@ -1,14 +1,12 @@
-import {
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-  MONEY_METHOD_CATEGORIES,
-} from '../../../shared/constants/constants'
+import { MONEY_METHOD_CATEGORIES } from '../../../shared/constants/constants'
 import { ChevronDown, CloudUpload, X } from 'lucide-react'
 import {
-  MovementsSchema,
+  createMovementsSchema,
   type MovementInput,
   type MovementOutput,
 } from '../schemas/movementsSchema'
+import type { CustomCategory } from '../../settings/types/settingsTypes'
+import { getAvailableCategories } from '../../settings/utils/categorySlug'
 import { useForm, useWatch } from 'react-hook-form'
 import { useCreateMovement } from '../hooks/useCreateMovement'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -17,13 +15,27 @@ import { cn } from '../../../shared/utils/cn'
 
 interface MovementsRegisterFormProps {
   isIncome: boolean
+  categories: CustomCategory[]
 }
 
-function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
+function MovementsRegisterForm({ isIncome, categories }: MovementsRegisterFormProps) {
   'use no memo'
 
   const formId = useId()
   const fieldId = (field: string) => `${formId}-${field}`
+
+  const incomeOptions = useMemo(() => getAvailableCategories('income', categories), [categories])
+  const expenseOptions = useMemo(() => getAvailableCategories('expense', categories), [categories])
+  const categoryOptions = isIncome ? incomeOptions : expenseOptions
+
+  const schema = useMemo(
+    () =>
+      createMovementsSchema({
+        incomeValues: incomeOptions.map((category) => category.value),
+        expenseValues: expenseOptions.map((category) => category.value),
+      }),
+    [incomeOptions, expenseOptions],
+  )
 
   const getDefaultValues = () => ({
     amount: '',
@@ -43,7 +55,7 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
     control,
     formState: { errors },
   } = useForm<MovementInput, unknown, MovementOutput>({
-    resolver: zodResolver(MovementsSchema),
+    resolver: zodResolver(schema),
     defaultValues: getDefaultValues(),
   })
 
@@ -163,25 +175,15 @@ function MovementsRegisterForm({ isIncome }: MovementsRegisterFormProps) {
             <option value="" className={cn('bg-white dark:bg-tertiary-dark')}>
               Escoge una categoría
             </option>
-            {isIncome
-              ? INCOME_CATEGORIES.map((category) => (
-                  <option
-                    key={category.value}
-                    value={category.value}
-                    className={cn('bg-white dark:bg-tertiary-dark')}
-                  >
-                    {category.label}
-                  </option>
-                ))
-              : EXPENSE_CATEGORIES.map((category) => (
-                  <option
-                    key={category.value}
-                    value={category.value}
-                    className={cn('bg-white dark:bg-tertiary-dark')}
-                  >
-                    {category.label}
-                  </option>
-                ))}
+            {categoryOptions.map((category) => (
+              <option
+                key={category.value}
+                value={category.value}
+                className={cn('bg-white dark:bg-tertiary-dark')}
+              >
+                {category.emoji ? `${category.emoji} ${category.label}` : category.label}
+              </option>
+            ))}
           </select>
           <ChevronDown
             size={20}

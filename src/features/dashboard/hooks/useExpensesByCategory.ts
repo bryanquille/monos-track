@@ -1,21 +1,23 @@
-import { EXPENSE_CATEGORIES, MONTH_NAMES } from '../../../shared/constants/constants'
+import { MONTH_NAMES } from '../../../shared/constants/constants'
 import type { FinancialDataTypes } from '../types/dashboardTypes'
+import type { CustomCategory } from '../../settings/types/settingsTypes'
+import { getCategoryInfo } from '../../settings/utils/categorySlug'
 
 interface UseExpensesByCategoryPropsTypes {
   financialData: FinancialDataTypes[]
   selectedYear: string
   selectedMonth: string
+  categories: CustomCategory[]
 }
 
-const getSpanishCategoryLabel = (category: string) => {
-  const foundCategory = EXPENSE_CATEGORIES.find((item) => item.value === category)
-  return foundCategory ? foundCategory.label : category
-}
+const getSpanishCategoryLabel = (category: string, categories: CustomCategory[]) =>
+  getCategoryInfo('expense', category, categories).label
 
 export const useExpensesByCategory = ({
   financialData,
   selectedYear,
   selectedMonth,
+  categories,
 }: UseExpensesByCategoryPropsTypes) => {
   const expensesData = financialData.filter((item) => item.movement_type === 'expense')
   if (selectedYear === 'noYearSelected') {
@@ -41,15 +43,13 @@ export const useExpensesByCategory = ({
       return totalAmount
     })
     return {
-      labels: uniqueCategories.map((category) => getSpanishCategoryLabel(category)),
+      labels: uniqueCategories.map((category) => getSpanishCategoryLabel(category, categories)),
       data: amounts,
       colors: uniqueCategories.map((category) => {
-        const foundCategory = EXPENSE_CATEGORIES.find((item) => item.value === category)
-        return foundCategory ? foundCategory.color : '#000000'
+        return getCategoryInfo('expense', category, categories).color ?? '#000000'
       }),
       border: uniqueCategories.map((category) => {
-        const foundCategory = EXPENSE_CATEGORIES.find((item) => item.value === category)
-        return foundCategory ? foundCategory.border : '#000000'
+        return getCategoryInfo('expense', category, categories).border ?? '#000000'
       }),
     }
   } else {
@@ -74,15 +74,13 @@ export const useExpensesByCategory = ({
       return totalAmount
     })
     return {
-      labels: uniqueCategories.map((category) => getSpanishCategoryLabel(category)),
+      labels: uniqueCategories.map((category) => getSpanishCategoryLabel(category, categories)),
       data: amounts,
       colors: uniqueCategories.map((category) => {
-        const foundCategory = EXPENSE_CATEGORIES.find((item) => item.value === category)
-        return foundCategory ? foundCategory.color : '#000000'
+        return getCategoryInfo('expense', category, categories).color ?? '#000000'
       }),
       border: uniqueCategories.map((category) => {
-        const foundCategory = EXPENSE_CATEGORIES.find((item) => item.value === category)
-        return foundCategory ? foundCategory.border : '#000000'
+        return getCategoryInfo('expense', category, categories).border ?? '#000000'
       }),
     }
   }

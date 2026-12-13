@@ -1,18 +1,26 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { LoaderCircle, Plus } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useMemo } from 'react'
+import { Controller, useForm } from 'react-hook-form'
 import { sileo } from 'sileo'
 import { cn } from '../../../shared/utils/cn'
-import { customCategorySchema, type CustomCategoryFormData } from '../schemas/settingsSchemas'
+import { createCustomCategorySchema, type CustomCategoryFormData } from '../schemas/settingsSchemas'
 import type { CategoryKind, CustomCategory, NewCustomCategory } from '../types/settingsTypes'
 import { pickCategoryColor } from '../utils/categoryColors'
-import { isDuplicateCategory, slugifyCategory } from '../utils/categorySlug'
+import {
+  findDuplicateCategory,
+  getActiveCategories,
+  isEmojiUsed,
+  normalizeEmoji,
+  slugifyCategory,
+} from '../utils/categorySlug'
 import { getErrorMessage } from '../utils/settingsErrors'
 import {
   settingsErrorClassName,
   settingsInputClassName,
   settingsPrimaryButtonClassName,
 } from '../utils/settingsStyles'
+import EmojiPickerField from './EmojiPickerField'
 
 interface CategoryFormProps {
   kind: CategoryKind
@@ -22,32 +30,52 @@ interface CategoryFormProps {
 }
 
 function CategoryForm({ kind, categories, isPending, onCreate }: CategoryFormProps) {
+  const schema = useMemo(() => createCustomCategorySchema(kind), [kind])
+
   const {
     register,
     handleSubmit,
     reset,
     setError,
+    control,
     formState: { errors },
   } = useForm<CustomCategoryFormData>({
-    resolver: zodResolver(customCategorySchema),
-    defaultValues: { label: '' },
+    resolver: zodResolver(schema),
+    defaultValues: { label: '', emoji: '' },
   })
 
   const onSubmit = async (data: CustomCategoryFormData) => {
     const label = data.label.trim()
     const value = slugifyCategory(label)
+    const emoji = kind === 'expense' ? normalizeEmoji(data.emoji) : ''
 
     if (!value) {
       setError('label', { message: 'El nombre debe contener letras o números' })
       return
     }
 
-    if (isDuplicateCategory(kind, label, categories)) {
-      setError('label', { message: 'Ya existe una categoría con ese nombre' })
+    const duplicate = findDuplicateCategory(kind, label, categories)
+
+    if (duplicate.type === 'builtin') {
+      setError('label', { message: 'Ya existe una categoría integrada con ese nombre' })
       return
     }
 
-    const categoryCount = categories.filter((category) => category.kind === kind).length
+    if (duplicate.type === 'custom') {
+      setError('label', {
+        message: duplicate.archived
+          ? 'Ese nombre pertenece a una categoría archivada. Los nombres archivados no se reutilizan.'
+          : 'Ya existe una categoría con ese nombre',
+      })
+      return
+    }
+
+    if (isEmojiUsed(kind, emoji, categories)) {
+      setError('emoji', { message: 'Ese emoji ya está en uso por otra categoría' })
+      return
+    }
+
+    const categoryCount = getActiveCategories(kind, categories).length
     const color = kind === 'expense' ? pickCategoryColor(categoryCount) : undefined
 
     try {
@@ -57,8 +85,9 @@ function CategoryForm({ kind, categories, isPending, onCreate }: CategoryFormPro
         label,
         color: color?.color,
         border: color?.border,
+        emoji: kind === 'expense' ? emoji : null,
       })
-      reset({ label: '' })
+      reset({ label: '', emoji: '' })
       sileo.success({
         title: 'Categoría creada',
         description: `“${label}” ya está disponible en tu lista.`,
@@ -72,7 +101,7 @@ function CategoryForm({ kind, categories, isPending, onCreate }: CategoryFormPro
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-2" noValidate>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="flex-1">
           <label htmlFor={`category-${kind}`} className="sr-only">
             Nombre de la nueva categoría de {kind === 'expense' ? 'gasto' : 'ingreso'}
@@ -89,6 +118,24 @@ function CategoryForm({ kind, categories, isPending, onCreate }: CategoryFormPro
             {...register('label')}
           />
         </div>
+
+        {kind === 'expense' && (
+          <Controller
+            control={control}
+            name="emoji"
+            render={({ field }) => (
+              <EmojiPickerField
+                id={`category-${kind}-emoji`}
+                kind={kind}
+                value={field.value ?? ''}
+                customCategories={categories}
+                error={errors.emoji?.message}
+                onChange={field.onChange}
+              />
+            )}
+          />
+        )}
+
         <button
           type="submit"
           disabled={isPending}

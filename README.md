@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-13.
 
 ## Latest updates
 
@@ -16,7 +16,8 @@ Last updated: 2026-12-10.
   - read-only login email;
   - persisted light/dark theme;
   - auto-balance preference stored in Supabase user metadata (automation not implemented; the UI shows a "coming soon" badge);
-  - custom income and expense categories with RLS;
+  - custom income and expense categories with RLS, emoji, editing, and soft archive;
+  - custom active/archived categories integrated into movements, filters, and the dashboard;
   - password change with reauthentication and active-session cleanup;
   - account deletion UI and Supabase Edge Function support.
 - Cross-platform local Supabase runner for Windows/WSL and native Linux.
@@ -26,7 +27,7 @@ Last updated: 2026-12-10.
 - Dependency audit reports 0 vulnerabilities; ESLint 10 and Prettier are configured, TypeScript strict mode is enabled, and TanStack Query lint rules are active.
 - React Compiler enabled through the Vite/Babel toolchain.
 
-> The `delete-account` Edge Function is implemented but not yet deployed. The account deletion UI reports a controlled error until the function is available.
+> The `delete-account` Edge Function is deployed and verified with a local e2e run; remote QA with a disposable account is still pending.
 
 ## Features
 
@@ -166,11 +167,10 @@ The Edge Function must have access to Supabase secrets for `SUPABASE_URL`, `SUPA
 
 ## Current limitations
 
-- No automated test runner or CI pipeline is configured.
-- The account deletion Edge Function is implemented but not deployed; Settings manual QA (responsive, keyboard, and deletion) is pending.
-- Custom categories are managed in Settings but are not yet integrated into the movement form.
+- The custom-category browser e2e runs manually against the local stack; it is not part of CI yet.
+- Remote Settings manual QA (responsive, keyboard, and deletion with a disposable account) is still pending.
 - Several auth/UX improvements remain pending.
-- Supabase pending items: leaked password protection (requires Pro), DB constraints for amount/category/payment_method, and security headers.
+- Supabase pending items: leaked password protection (requires Pro), a `category` constraint (intentionally omitted for custom categories), and security headers.
 - Accessibility and query error/loading states remain pending.
 
 ## License
@@ -197,7 +197,8 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
   - email de inicio de sesión solo lectura;
   - tema claro/oscuro persistido;
   - preferencia de arrastre automático guardada en los metadatos del usuario (sin automatización todavía; la UI muestra el badge "Próximamente");
-  - categorías personalizadas de ingresos y gastos con RLS;
+  - categorías personalizadas de ingresos y gastos con RLS, emoji, edición y archivado lógico;
+  - integración de categorías custom (activas y archivadas) en movimientos, filtros y dashboard;
   - cambio de contraseña con reautenticación y cierre de otras sesiones;
   - interfaz y Edge Function preparadas para eliminar la cuenta.
 - Lanzador local de Supabase compatible con Windows/WSL y Linux nativo.
@@ -207,7 +208,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Auditoría de dependencias sin vulnerabilidades; ESLint 10 y Prettier configurados, TypeScript estricto y reglas de lint de TanStack Query activas.
 - React Compiler habilitado mediante el toolchain de Vite/Babel.
 
-> La Edge Function `delete-account` está implementada, pero aún no está desplegada. La interfaz muestra un error controlado hasta que la función esté disponible.
+> La Edge Function `delete-account` está desplegada y verificada con un e2e local; falta la prueba remota con una cuenta desechable.
 
 ## Características
 
@@ -347,11 +348,10 @@ La Edge Function necesita acceso a los secretos `SUPABASE_URL`, `SUPABASE_ANON_K
 
 ## Limitaciones actuales
 
-- No hay runner de tests automatizados ni pipeline de CI configurado.
-- La Edge Function de eliminación de cuenta está implementada, pero no desplegada; el QA manual de Configuración (responsive, teclado y borrado) sigue pendiente.
-- Las categorías personalizadas se administran en Configuración, pero todavía no están integradas en el formulario de movimientos.
+- El e2e de navegador de categorías custom se ejecuta manualmente contra el stack local; todavía no está en CI.
+- El QA manual remoto de Configuración (responsive, teclado y borrado con cuenta desechable) sigue pendiente.
 - Varias mejoras de autenticación/UX siguen pendientes.
-- Pendientes de Supabase: leaked password protection (requiere Pro), constraints de amount/category/payment_method y cabeceras de seguridad.
+- Pendientes de Supabase: leaked password protection (requiere Pro), constraint de `category` (se omite a propósito por las categorías custom) y cabeceras de seguridad.
 - Accesibilidad y estados de error/carga de queries siguen pendientes.
 
 ## Licencia

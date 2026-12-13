@@ -3,16 +3,23 @@ import { useDeleteMovement } from '../hooks/useDeleteMovement'
 import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
 import { cn } from '../../../shared/utils/cn'
 import { AlertTriangle, X } from 'lucide-react'
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../../../shared/constants/constants'
 import { formatDateOnly } from '../../../shared/utils/formatDateOnly'
+import type { CustomCategory } from '../../settings/types/settingsTypes'
+import { getCategoryInfo } from '../../settings/utils/categorySlug'
 
 interface MovementDeleteModalPropsTypes {
   isOpen: boolean
   onClose: () => void
   movement: FinancialDataListTypes | undefined
+  categories: CustomCategory[]
 }
 
-function MovementDeleteModal({ isOpen, onClose, movement }: MovementDeleteModalPropsTypes) {
+function MovementDeleteModal({
+  isOpen,
+  onClose,
+  movement,
+  categories,
+}: MovementDeleteModalPropsTypes) {
   const { mutate: deleteMovement, isPending } = useDeleteMovement()
 
   useEffect(() => {
@@ -39,12 +46,10 @@ function MovementDeleteModal({ isOpen, onClose, movement }: MovementDeleteModalP
     )
   }
 
-  const categoryLabel =
-    movement.movement_type === 'income'
-      ? INCOME_CATEGORIES.find((item) => item.value === movement.category)?.label ||
-        movement.category
-      : EXPENSE_CATEGORIES.find((item) => item.value === movement.category)?.label ||
-        movement.category
+  const categoryInfo = getCategoryInfo(movement.movement_type, movement.category, categories)
+  const categoryLabel = categoryInfo.emoji
+    ? `${categoryInfo.emoji} ${categoryInfo.label}`
+    : categoryInfo.label
 
   // Format movement date
   const formattedDate = formatDateOnly(movement.movement_date)

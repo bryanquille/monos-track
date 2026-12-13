@@ -1,9 +1,4 @@
-import {
-  EXPENSE_CATEGORIES,
-  MONEY_METHOD_CATEGORIES,
-  INCOME_CATEGORIES,
-  MONTH_NAMES,
-} from '../../../shared/constants/constants'
+import { MONEY_METHOD_CATEGORIES, MONTH_NAMES } from '../../../shared/constants/constants'
 import {
   BanknoteArrowDown,
   BanknoteArrowUp,
@@ -17,16 +12,20 @@ import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
 import { useSignedReceiptUrl } from '../hooks/useSignedReceiptUrl'
 import { cn } from '../../../shared/utils/cn'
 import { useEffect } from 'react'
+import type { CustomCategory } from '../../settings/types/settingsTypes'
+import { getCategoryInfo } from '../../settings/utils/categorySlug'
 
 interface MovementDetailsModalPropsTypes {
   movement: FinancialDataListTypes
   isOpen: boolean
+  categories: CustomCategory[]
   handleCloseModal: () => void
 }
 
 function MovementDetailsModal({
   movement,
   isOpen,
+  categories,
   handleCloseModal,
 }: MovementDetailsModalPropsTypes) {
   const receiptPath = movement.receipt_path
@@ -49,12 +48,10 @@ function MovementDetailsModal({
   }, [isOpen])
 
   // Search the category
-  const categoryLabel =
-    movement.movement_type === 'income'
-      ? INCOME_CATEGORIES.find((item) => item.value === movement.category)?.label ||
-        movement.category
-      : EXPENSE_CATEGORIES.find((item) => item.value === movement.category)?.label ||
-        movement.category
+  const categoryInfo = getCategoryInfo(movement.movement_type, movement.category, categories)
+  const categoryLabel = categoryInfo.emoji
+    ? `${categoryInfo.emoji} ${categoryInfo.label}`
+    : categoryInfo.label
 
   const paymentMethodLabel =
     MONEY_METHOD_CATEGORIES.find((method) => method.value === movement.payment_method)?.label ||

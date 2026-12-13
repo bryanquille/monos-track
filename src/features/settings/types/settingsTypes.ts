@@ -19,6 +19,7 @@ export interface CustomCategory {
   border: string | null
   emoji: string | null
   created_at: string
+  archived_at: string | null
 }
 
 export interface NewCustomCategory {
@@ -28,6 +29,12 @@ export interface NewCustomCategory {
   color?: string | null
   border?: string | null
   emoji?: string | null
+}
+
+export interface UpdateCustomCategoryInput {
+  id: string
+  label: string
+  emoji: string | null
 }
 
 export interface PasswordChangeData {

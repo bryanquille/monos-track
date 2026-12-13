@@ -16,9 +16,11 @@ import { useHigherExpenses } from '../hooks/useHigherExpenses'
 import DashboardFilters from '../components/DashboardFilters'
 import { useDashboardFilters } from '../hooks/useDashboardFilters'
 import { financialDataKeys } from '../../../shared/lib/queryKeys'
+import { useCustomCategories } from '../../settings/hooks/useCustomCategories'
 
 function DashboardPage() {
   const userId = useAuthStore((state) => state.user?.id)
+  const { data: customCategories = [] } = useCustomCategories(userId)
 
   // Get the financial data for processing in dashboard elements
   const {
@@ -73,6 +75,7 @@ function DashboardPage() {
     financialData: financialData ?? [],
     selectedYear,
     selectedMonth,
+    categories: customCategories,
   })
 
   // Data for higher expenses by category
@@ -144,6 +147,7 @@ function DashboardPage() {
             top5Data={top5Data}
             selectedMonth={selectedMonth}
             selectedYear={selectedYear}
+            categories={customCategories}
           />
         </div>
       </main>

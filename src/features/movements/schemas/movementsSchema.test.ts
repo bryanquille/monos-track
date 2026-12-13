@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MovementsSchema } from './movementsSchema'
+import { MovementsSchema, createMovementsSchema } from './movementsSchema'
 
 const validMovement = {
   movementType: 'expense' as const,
@@ -59,5 +59,29 @@ describe('MovementsSchema', () => {
     const result = MovementsSchema.safeParse({ ...validMovement, receiptUpload: fileList })
 
     expect(result.success).toBe(false)
+  })
+
+  it('acepta las categorías personalizadas activas del usuario', () => {
+    const schema = createMovementsSchema({
+      expenseValues: ['food', 'jardineria'],
+    })
+
+    expect(schema.safeParse({ ...validMovement, category: 'jardineria' }).success).toBe(true)
+    expect(schema.safeParse({ ...validMovement, category: 'viajes' }).success).toBe(false)
+  })
+
+  it('mantiene separadas las categorías de ingreso y gasto', () => {
+    const schema = createMovementsSchema({
+      incomeValues: ['salary', 'bonos'],
+      expenseValues: ['food'],
+    })
+
+    expect(
+      schema.safeParse({ ...validMovement, movementType: 'income', category: 'bonos' }).success,
+    ).toBe(true)
+    expect(
+      schema.safeParse({ ...validMovement, movementType: 'income', category: 'jardineria' })
+        .success,
+    ).toBe(false)
   })
 })

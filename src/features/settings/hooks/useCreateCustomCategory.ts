@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { customCategoryKeys } from '../../../shared/lib/queryKeys'
 import { createCustomCategory } from '../api/settings.api'
 
 export const useCreateCustomCategory = (userId?: string) => {
@@ -8,7 +9,7 @@ export const useCreateCustomCategory = (userId?: string) => {
     mutationFn: createCustomCategory,
     onSuccess: () => {
       if (!userId) return
-      queryClient.invalidateQueries({ queryKey: ['user-categories', userId] })
+      queryClient.invalidateQueries({ queryKey: customCategoryKeys.user(userId) })
     },
   })
 }

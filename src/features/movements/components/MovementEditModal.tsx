@@ -1,31 +1,69 @@
 import { useForm, useWatch } from 'react-hook-form'
 import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
 import { useUpdateMovement } from '../hooks/useUpdateMovement'
-import { useEffect, useId } from 'react'
-import {
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-  MONEY_METHOD_CATEGORIES,
-} from '../../../shared/constants/constants'
+import { useEffect, useId, useMemo } from 'react'
+import { MONEY_METHOD_CATEGORIES } from '../../../shared/constants/constants'
 import { X } from 'lucide-react'
 import { cn } from '../../../shared/utils/cn'
 import {
-  MovementsSchema,
+  createMovementsSchema,
   type MovementInput,
   type MovementOutput,
 } from '../schemas/movementsSchema'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { sileo } from 'sileo'
+import type { CustomCategory } from '../../settings/types/settingsTypes'
+import { getAvailableCategories, type CategoryOption } from '../../settings/utils/categorySlug'
 
 interface MovementEditModalPropsTypes {
   isOpen: boolean
   onClose: () => void
   movement: FinancialDataListTypes | null
+  categories: CustomCategory[]
+  isCategoriesLoading: boolean
+  isCategoriesError: boolean
 }
 
-function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalPropsTypes) {
+const withCurrentCategory = (options: CategoryOption[], includeValue?: string) => {
+  if (!includeValue || options.some((option) => option.value === includeValue)) return options
+  return [...options, { value: includeValue, label: includeValue }]
+}
+
+function MovementEditModal({
+  isOpen,
+  onClose,
+  movement,
+  categories,
+  isCategoriesLoading,
+  isCategoriesError,
+}: MovementEditModalPropsTypes) {
   const formId = useId()
   const fieldId = (field: string) => `${formId}-${field}`
+
+  const incomeOptions = useMemo(() => {
+    const includeValue = movement?.movement_type === 'income' ? movement.category : undefined
+    return withCurrentCategory(
+      getAvailableCategories('income', categories, { includeValue }),
+      includeValue,
+    )
+  }, [categories, movement])
+
+  const expenseOptions = useMemo(() => {
+    const includeValue = movement?.movement_type === 'expense' ? movement.category : undefined
+    return withCurrentCategory(
+      getAvailableCategories('expense', categories, { includeValue }),
+      includeValue,
+    )
+  }, [categories, movement])
+
+  const schema = useMemo(
+    () =>
+      createMovementsSchema({
+        incomeValues: incomeOptions.map((category) => category.value),
+        expenseValues: expenseOptions.map((category) => category.value),
+      }),
+    [incomeOptions, expenseOptions],
+  )
 
   const {
     register,
@@ -35,7 +73,7 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
     setValue,
     formState: { errors, isDirty },
   } = useForm<MovementInput, unknown, MovementOutput>({
-    resolver: zodResolver(MovementsSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       amount: movement?.amount,
       category: movement?.category,
@@ -50,16 +88,20 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
   const { mutate: updateMovement, isPending } = useUpdateMovement()
 
   const movementType = useWatch({ control, name: 'movementType' })
-  const categories = movementType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES
+  const categoryOptions = movementType === 'income' ? incomeOptions : expenseOptions
 
   useEffect(() => {
+    if (isCategoriesLoading || isCategoriesError) return
+
     const currentCategory = getValues('category')
-    const isCurrentCategoryValid = categories.some((category) => category.value === currentCategory)
+    const isCurrentCategoryValid = categoryOptions.some(
+      (category) => category.value === currentCategory,
+    )
 
     if (currentCategory && !isCurrentCategoryValid) {
       setValue('category', '', { shouldDirty: true })
     }
-  }, [categories, getValues, setValue])
+  }, [categoryOptions, getValues, setValue, isCategoriesLoading, isCategoriesError])
 
   useEffect(() => {
     if (isOpen) {
@@ -217,13 +259,13 @@ function MovementEditModal({ isOpen, onClose, movement }: MovementEditModalProps
                 <option value="" className={cn('dark:text-primary-dark')}>
                   Escoge una categoría
                 </option>
-                {categories.map((cat) => (
+                {categoryOptions.map((category) => (
                   <option
-                    key={cat.value}
-                    value={cat.value}
+                    key={category.value}
+                    value={category.value}
                     className={cn('dark:text-primary-dark')}
                   >
-                    {cat.label}
+                    {category.emoji ? `${category.emoji} ${category.label}` : category.label}
                   </option>
                 ))}
               </select>

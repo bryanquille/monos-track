@@ -14,6 +14,7 @@ import MovementDeleteModal from '../components/MovementDeleteModal'
 import { useDeleteMovementModal } from '../hooks/useDeleteMovementModal'
 import { financialDataKeys } from '../../../shared/lib/queryKeys'
 import { useAuthStore } from '../../auth/store/authStore'
+import { useCustomCategories } from '../../settings/hooks/useCustomCategories'
 
 export interface FinancialDataListTypes {
   amount: number
@@ -31,6 +32,12 @@ export interface FinancialDataListTypes {
 function MovementsRegisterPage() {
   const [isIncome, setIsIncome] = useState(true)
   const userId = useAuthStore((state) => state.user?.id)
+
+  const {
+    data: customCategories = [],
+    isPending: isCategoriesPending,
+    isError: isCategoriesError,
+  } = useCustomCategories(userId)
 
   // Get data for movements
   const {
@@ -118,7 +125,7 @@ function MovementsRegisterPage() {
           </div>
         </header>
         <main className={cn('p-4 md:p-8')}>
-          <MovementsRegisterForm isIncome={isIncome} />
+          <MovementsRegisterForm isIncome={isIncome} categories={customCategories} />
         </main>
         <footer
           className={cn(
@@ -173,6 +180,7 @@ function MovementsRegisterPage() {
         <main className={cn('p-4 md:p-8')}>
           <MovementList
             movements={movements}
+            categories={customCategories}
             isPending={isPending}
             isError={isError}
             error={error}
@@ -187,6 +195,7 @@ function MovementsRegisterPage() {
         <MovementDetailsModal
           isOpen={isDetailsModalOpen}
           movement={selectedMovement}
+          categories={customCategories}
           handleCloseModal={handleCloseModal}
         />
       )}
@@ -196,6 +205,9 @@ function MovementsRegisterPage() {
           isOpen={isEditModalOpen}
           onClose={handleCloseEdit}
           movement={selectedMovementToEdit}
+          categories={customCategories}
+          isCategoriesLoading={isCategoriesPending}
+          isCategoriesError={isCategoriesError}
         />
       )}
       {/* Render the delete movement modal */}
@@ -204,6 +216,7 @@ function MovementsRegisterPage() {
           isOpen={isDeleteModalOpen}
           onClose={handleCloseDelete}
           movement={selectedMovementToDelete}
+          categories={customCategories}
         />
       )}
     </>

@@ -91,17 +91,15 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | S-7  | Migración `user_categories` + RLS + grants                                 | —          | Hecho     |
 | S-8  | Edge Function `delete-account`                                             | —          | Hecho     |
 | S-9  | Tests y checklist manual de Settings                                       | S-1..S-8   | Pendiente |
-| S-10 | Categorías custom: archivado, emoji editable e integración con movimientos | S-4, S-7   | Pendiente |
+| S-10 | Categorías custom: archivado, emoji editable e integración con movimientos | S-4, S-7   | Hecho     |
 
-> Implementación de código completada. Las migraciones `user_categories` y `db_hardening` están aplicadas en remoto; la Edge Function `delete-account` está desplegada y verificada con un e2e local (2026-12-12). El auto-balance solo persiste la preferencia y la UI muestra el badge “Próximamente”. El stack local se arranca con `pnpm db:local` (Windows/WSL usa storage v1.80.0 por Node 26/Alpine; Linux nativo usa la versión del repo). La cobertura de tests de componentes/hooks sigue en P1-7.
-
-La extensión de categorías personalizadas queda pendiente en S-10; ver [Feature Categorías personalizadas](#feature-categorías-personalizadas-pendiente).
+> Implementación de código completada. Las migraciones `user_categories`, `db_hardening`, `movements_constraints`, `db_defense_in_depth` y `custom_categories_archive_emoji` están aplicadas en remoto; la Edge Function `delete-account` está desplegada y verificada con un e2e local (2026-12-12). El auto-balance solo persiste la preferencia y la UI muestra el badge “Próximamente”. El stack local se arranca con `pnpm db:local` (Windows/WSL usa storage v1.80.0 por Node 26/Alpine; Linux nativo usa la versión del repo). El e2e de navegador de categorías custom pasó contra el stack local (2026-12-13); la cobertura de componentes/hooks sigue en P1-7.
 
 Ver [spec de Settings](features/settings.md).
 
-## Feature Categorías personalizadas (pendiente)
+## Feature Categorías personalizadas
 
-- Estado: `Pendiente` — documentado para implementar después; no iniciar sin nueva priorización.
+- Estado: `Hecho` — implementado y aplicado en remoto el 2026-12-13.
 - Origen: decisión de producto 2026-12-11.
 - Relacionado: S-4, S-7, [spec de Settings](features/settings.md).
 
@@ -123,16 +121,16 @@ Completar el ciclo de vida de las categorías personalizadas:
 
 ### Tareas
 
-| ID   | Tarea                                                                  | Depende de | Estado    |
-| ---- | ---------------------------------------------------------------------- | ---------- | --------- |
-| CC-1 | Migración: `archived_at`, índice activo, unique de emoji y check       | S-7        | Pendiente |
-| CC-2 | Tipos, API, hooks y query keys: editar emoji, archivar y errores       | CC-1       | Pendiente |
-| CC-3 | Utilidades: categorías activas, lookup histórico y duplicados de emoji | CC-2       | Pendiente |
-| CC-4 | Picker de emoji: dependencia, layer CSS, lazy y celdas deshabilitadas  | CC-3       | Pendiente |
-| CC-5 | Settings: alta con emoji, edición, aviso de emoji faltante y archivado | CC-4       | Pendiente |
-| CC-6 | Movimientos: schema dinámico, selects, edición y resolución histórica  | CC-3       | Pendiente |
-| CC-7 | Dashboard: usar categorías custom en gráficos y Top 5                  | CC-3       | Pendiente |
-| CC-8 | Docs y verificación: spec, lint, build, format y pruebas manuales      | CC-1..CC-7 | Pendiente |
+| ID   | Tarea                                                                  | Depende de | Estado |
+| ---- | ---------------------------------------------------------------------- | ---------- | ------ |
+| CC-1 | Migración: `archived_at`, índice activo, unique de emoji y check       | S-7        | Hecho  |
+| CC-2 | Tipos, API, hooks y query keys: editar emoji, archivar y errores       | CC-1       | Hecho  |
+| CC-3 | Utilidades: categorías activas, lookup histórico y duplicados de emoji | CC-2       | Hecho  |
+| CC-4 | Picker de emoji: dependencia, layer CSS, lazy y celdas deshabilitadas  | CC-3       | Hecho  |
+| CC-5 | Settings: alta con emoji, edición, aviso de emoji faltante y archivado | CC-4       | Hecho  |
+| CC-6 | Movimientos: schema dinámico, selects, edición y resolución histórica  | CC-3       | Hecho  |
+| CC-7 | Dashboard: usar categorías custom en gráficos y Top 5                  | CC-3       | Hecho  |
+| CC-8 | Docs y verificación: spec, lint, build, format y pruebas manuales      | CC-1..CC-7 | Hecho  |
 
 ### Detalle técnico
 
@@ -160,7 +158,7 @@ alter table public.user_categories
 
 - El índice único protege duplicados exactos; la UI normaliza `\uFE0F` para casos como `🛍️` vs `🛍`.
 - `not valid` permite que una categoría existente sin emoji siga funcionando, pero bloquea nuevos gastos activos sin emoji.
-- Aplicar la migración al proyecto remoto y verificar índices/constraint.
+- Migración aplicada en remoto el 2026-12-13; índices y constraints verificados.
 
 #### Datos y reglas
 
@@ -204,16 +202,16 @@ alter table public.user_categories
 
 ### Criterios de aceptación
 
-- [ ] Una categoría custom de gasto se crea con emoji y aparece en el select de gastos.
-- [ ] Una categoría custom de ingreso aparece en el select de ingresos sin emoji.
-- [ ] Un emoji usado por built-in u otra custom no se puede seleccionar/guardar.
-- [ ] El emoji de una categoría custom de gasto se puede editar.
-- [ ] Archivar una categoría la quita de la lista activa y de los selects nuevos.
-- [ ] Los movimientos anteriores conservan nombre y emoji de la categoría archivada.
-- [ ] El dashboard muestra label/color/emoji correctos para categorías custom y archivadas.
-- [ ] Un gasto activo sin emoji muestra aviso y acción para asignarlo; no se autoselecciona emoji.
-- [ ] La migración remota queda aplicada con índice único y constraint verificados.
-- [ ] `pnpm run lint`, `pnpm run build`, `pnpm run format:check` y `pnpm dev` funcionan.
+- [x] Una categoría custom de gasto se crea con emoji y aparece en el select de gastos.
+- [x] Una categoría custom de ingreso aparece en el select de ingresos sin emoji.
+- [x] Un emoji usado por built-in u otra custom no se puede seleccionar/guardar.
+- [x] El emoji de una categoría custom de gasto se puede editar.
+- [x] Archivar una categoría la quita de la lista activa y de los selects nuevos.
+- [x] Los movimientos anteriores conservan nombre y emoji de la categoría archivada.
+- [x] El dashboard muestra label/color/emoji correctos para categorías custom y archivadas.
+- [x] Un gasto activo sin emoji muestra aviso y acción para asignarlo; no se autoselecciona emoji.
+- [x] La migración remota queda aplicada con índice único y constraint verificados.
+- [x] `pnpm run lint`, `pnpm run build`, `pnpm run format:check`, `pnpm run test` y `pnpm dev` funcionan.
 
 ### Riesgos y notas
 
@@ -221,7 +219,7 @@ alter table public.user_categories
 - El unique de DB solo protege duplicados exactos; la normalización de variaciones vive en la UI.
 - La categoría existente sin emoji queda editable; no se le asigna un emoji automáticamente.
 - `emoji-picker-react` aumenta el bundle; debe cargarse lazy y verificar el layer de Tailwind v4.
-- No hay runner de tests; la verificación es lint/build/format + checklist manual.
+- Vitest cubre schemas, utilidades y API; el flujo UI completo se verificó con un e2e de navegador contra el stack local. El e2e aún no está en CI.
 
 ### Verificación sugerida
 
@@ -234,7 +232,7 @@ alter table public.user_categories
 
 ## Notas de Supabase
 
-- Proyecto remoto (2026-12-12): `public.movements` (~251 filas) y `public.user_categories` (1 fila); migraciones `remote_schema`, `receipts_bucket`, `receipts_owner_folder`, `user_categories`, `db_hardening`, `movements_constraints` y `db_defense_in_depth` aplicadas. Edge Function `delete-account` desplegada.
+- Proyecto remoto (2026-12-13): `public.movements` (~251 filas) y `public.user_categories` (1 fila); migraciones `remote_schema`, `receipts_bucket`, `receipts_owner_folder`, `user_categories`, `db_hardening`, `movements_constraints`, `db_defense_in_depth` y `custom_categories_archive_emoji` aplicadas. Edge Function `delete-account` desplegada.
 - RLS activo en `movements`, `user_categories` y `storage.objects`; políticas por `auth.uid()` verificadas.
 - Bucket `receipts`: privado, 5 MB, `image/jpeg|png|webp`.
 - Advisors de seguridad: solo `Leaked Password Protection` deshabilitado.
@@ -282,3 +280,15 @@ alter table public.user_categories
 - `supabase functions deploy delete-account` — OK (CLI 3.4.0, edge-runtime 1.79.5)
 - E2E local con Docker (`pnpm db:local` + `functions serve`): frase incorrecta → 400 sin borrar; frase correcta → 200 `{ok:true, storageCleanup:true}`; movimientos, categorías, recibos y usuario a 0; login posterior → 400
 - P1-19: orden auth-first aprovechando la cascada de FK; limpieza de Storage best-effort tras borrar la cuenta y flag `storageCleanup` en la respuesta
+
+## Verificación 2026-12-13
+
+- `pnpm run lint` — OK
+- `pnpm run typecheck` (`tsc -b`) — OK
+- `pnpm run test` — OK, 57 tests en 11 archivos
+- `pnpm run format:check` — OK
+- `pnpm run build` — OK (aviso conocido de chunk principal, P2-30)
+- Migración `20261213043627_custom_categories_archive_emoji` aplicada en local (Docker) y remoto; `archived_at`, índices y constraints `not valid` verificados con SQL.
+- Pruebas de API/RLS en local: duplicados de nombre/emoji (`23505`), gasto sin emoji (`23514`), ingreso sin emoji, archivado, nombre/emoji archivados reservados, aislamiento RLS y cascada al borrar usuario.
+- E2E de navegador con Chrome headless contra el stack local: login, alta de categoría con emoji, edición, movimiento con categoría custom, archivado, histórico con emoji/label, ausencia en selects nuevos, edición con categoría archivada, dashboard y consola sin errores.
+- Build de producción con `emoji-picker-react` cargado de forma lazy; layer `epr` declarado antes de Tailwind.

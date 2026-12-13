@@ -1,18 +1,21 @@
 import { AlertCircleIcon, ThumbsUp, TriangleAlert } from 'lucide-react'
 import { cn } from '../../../shared/utils/cn'
 import type { top5DataTypes } from '../hooks/useHigherExpenses'
-import { EXPENSE_CATEGORIES } from '../../../shared/constants/constants'
+import { getCategoryInfo } from '../../settings/utils/categorySlug'
+import type { CustomCategory } from '../../settings/types/settingsTypes'
 
 interface HigherExpensesPropsTypes {
   top5Data: top5DataTypes[]
   selectedMonth: string
   selectedYear: string
+  categories: CustomCategory[]
 }
 
 export const HigherExpenses = ({
   top5Data,
   selectedMonth,
   selectedYear,
+  categories,
 }: HigherExpensesPropsTypes) => {
   if (selectedYear === 'noYearSelected') {
     return (
@@ -31,9 +34,9 @@ export const HigherExpenses = ({
       <h2 className={cn('pb-0.5 font-semibold text-xl')}>Top 5 - Mayores Gastos</h2>
       <div className={cn('flex flex-col gap-4 md:gap-6')}>
         {top5Data.map((item) => {
-          const category = EXPENSE_CATEGORIES.find((emojiItem) => emojiItem.value === item.value)
-          const emoji = category?.emoji ?? '📦'
-          const label = category?.label ?? item.value
+          const info = getCategoryInfo('expense', item.value, categories)
+          const emoji = info.emoji ?? '📦'
+          const label = info.label
 
           return (
             <div

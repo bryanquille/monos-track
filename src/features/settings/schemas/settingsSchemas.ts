@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { passwordSchema } from '../../../shared/schemas/passwordSchema'
+import type { CategoryKind } from '../types/settingsTypes'
 
 const nameField = z
   .string()
@@ -27,13 +28,21 @@ export const passwordChangeSchema = z
     path: ['newPassword'],
   })
 
-export const customCategorySchema = z.object({
-  label: z
-    .string()
-    .trim()
-    .min(2, { message: 'El nombre debe tener al menos 2 caracteres' })
-    .max(40, { message: 'El nombre no puede exceder los 40 caracteres' }),
-})
+export const createCustomCategorySchema = (kind: CategoryKind) => {
+  const emojiField = z.string().trim().max(32, { message: 'El emoji es demasiado largo' })
+
+  return z.object({
+    label: z
+      .string()
+      .trim()
+      .min(2, { message: 'El nombre debe tener al menos 2 caracteres' })
+      .max(40, { message: 'El nombre no puede exceder los 40 caracteres' }),
+    emoji:
+      kind === 'expense'
+        ? emojiField.min(1, { message: 'Elige un emoji para la categoría' })
+        : emojiField,
+  })
+}
 
 export const createDeleteAccountSchema = (phrase: string) =>
   z.object({
@@ -47,5 +56,8 @@ export const createDeleteAccountSchema = (phrase: string) =>
 
 export type ProfileSchemaData = z.infer<typeof profileSchema>
 export type PasswordChangeSchemaData = z.infer<typeof passwordChangeSchema>
-export type CustomCategoryFormData = z.infer<typeof customCategorySchema>
+export interface CustomCategoryFormData {
+  label: string
+  emoji: string
+}
 export type DeleteAccountSchemaData = z.infer<ReturnType<typeof createDeleteAccountSchema>>

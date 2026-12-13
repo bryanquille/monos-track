@@ -1,23 +1,23 @@
 # Settings Feature
 
-- Estado: Implementado en main y desplegado; QA manual pendiente
+- Estado: Implementado en main, desplegado y con e2e local; QA manual remoto pendiente
 - Fecha: 2026-11-29
 - Alcance: página de Settings + persistencia mínima necesaria
 - Relacionado: [Auditoría 2026-11-29](../audits/2026-11-29-app-review.md), [Backlog](../backlog.md)
 
 ## 0. Estado de implementación
 
-- Fecha: 2026-12-07
+- Fecha: 2026-12-13
 - Código: las cuatro secciones están implementadas (`ProfileSection`, `PreferencesSection`, `SecuritySection`, `DangerZoneSection`).
-- Extensión pendiente: integración de categorías custom en movimientos, emoji editable y archivado; ver [backlog S-10](../backlog.md#feature-categorías-personalizadas-pendiente).
+- Categorías custom: alta con emoji, edición, archivado, aviso de emoji faltante e integración con movimientos y dashboard (S-10, 2026-12-13).
 - Refactors compartidos: `passwordSchema`, `PasswordStrength` y `useShowPassword` movidos a `src/shared/`; `queryClient` singleton con limpieza al cerrar sesión.
-- Migración: `supabase/migrations/20261130041857_user_categories.sql`, aplicada en remoto el 2026-11-30; RLS/grants verificados.
+- Migraciones: `supabase/migrations/20261130041857_user_categories.sql` (2026-11-30) y `supabase/migrations/20261213043627_custom_categories_archive_emoji.sql` (2026-12-13), aplicadas en remoto; RLS/grants, índices y constraints verificados.
 - Edge Function: `supabase/functions/delete-account/index.ts`, desplegada en remoto el 2026-12-12 y verificada con un e2e local (frase incorrecta, borrado completo y limpieza de Storage).
 - Entorno local: `pnpm db:local` (workaround storage v1.80.0 en Windows/WSL por Node 26/Alpine); `.env` apunta al proyecto remoto.
 - Borrado de cuenta: sin feature flag. La función borra primero la cuenta (cascada DB), limpia Storage después y devuelve `storageCleanup`; si la función no está disponible, el cliente muestra un error controlado.
 - Auto-balance: solo persiste la preferencia; la UI muestra el badge “Próximamente” y no automatiza movimientos.
-- Tests: Vitest + React Testing Library configurados (setup global, CI y tests de schemas/utils/API); la cobertura de componentes/hooks sigue pendiente.
-- Verificación manual: pendiente (responsive 375/768/1280, teclado y flujo de borrado).
+- Tests: Vitest + React Testing Library (57 tests en 11 archivos) y e2e de navegador local para categorías custom; la cobertura de componentes/hooks sigue pendiente.
+- Verificación manual: el flujo de categorías custom pasó en Chrome headless contra el stack local; quedan responsive 375/768/1280, teclado y prueba remota con usuario desechable.
 
 ### Pendiente para probar
 
@@ -56,8 +56,6 @@ La página debe ser funcional, accesible y segura. Las funcionalidades que depen
 - Cambiar el email de autenticación.
 - Subir o cambiar avatar.
 - Crear movimientos automáticos de arrastre de balance.
-- Usar categorías personalizadas dentro del formulario de movimientos (pendiente en backlog S-10).
-- Editar, archivar o eliminar categorías personalizadas en esta iteración; queda documentado como soft delete en backlog S-10.
 - MFA, gestión de dispositivos o sesiones más allá de cerrar otras sesiones al cambiar contraseña.
 - Internacionalización, moneda o notificaciones.
 
@@ -228,19 +226,22 @@ La página debe ser funcional, accesible y segura. Las funcionalidades que depen
 
 Dos subsecciones: Gastos e Ingresos.
 
-- Listar categorías personalizadas del usuario.
-- Formulario para añadir: nombre + tipo.
-- Generar `value` como slug a partir del nombre.
+- Listar categorías activas y, en un bloque desplegable, las archivadas.
+- Formulario para añadir: nombre + emoji (solo gastos) + tipo.
+- Generar `value` como slug a partir del nombre; no cambia al editar.
 - Validar:
-  - 2–40 caracteres.
-  - Trim.
+  - 2–40 caracteres y trim.
   - No vacío.
   - No duplicado contra categorías integradas.
-  - No duplicado contra categorías del mismo usuario y tipo.
+  - No duplicado contra categorías del mismo usuario y tipo, incluidas las archivadas.
+  - Emoji obligatorio y único en gastos; se normaliza `\uFE0F` antes de comparar.
 - Para gastos, asignar color/borde automáticamente desde una paleta para que los gráficos no queden en negro.
-- No permitir editar/eliminar en esta iteración.
-- Persistir en `public.user_categories`.
-- Exponer hook/helper para que Movimientos lo use después.
+- Editar nombre y emoji en un modal; el `value` interno se conserva.
+- Archivar con confirmación: sale de los selects nuevos, pero los movimientos históricos conservan label y emoji.
+- Mostrar aviso “Falta emoji” en una categoría de gasto activa sin emoji (caso `novia`); la acción de editar obliga a asignarlo.
+- El picker `emoji-picker-react` carga de forma lazy y deshabilita los emojis ya usados por built-in o custom.
+- Persistir en `public.user_categories`; invalidar `customCategoryKeys.user(userId)` tras cada mutación.
+- Exponer helpers compartidos para movimientos y dashboard.
 
 ### Tecnologías
 
@@ -263,25 +264,29 @@ Dos subsecciones: Gastos e Ingresos.
 #### Categorías personalizadas
 
 - TanStack Query:
-  - `useQuery` con key `['user-categories', userId]`.
-  - `useMutation` para crear.
-  - invalidar `['user-categories', userId]` en success.
+  - `useCustomCategories(userId)` con key `customCategoryKeys.user(userId)`.
+  - Mutaciones para crear, actualizar y archivar.
+  - Invalidar `customCategoryKeys.user(userId)` en success.
 - Supabase `.from('user_categories')`.
-- React Hook Form + Zod (`customCategorySchema`).
-- `useState` para el tab Gastos/Ingresos.
+- React Hook Form + Zod (`createCustomCategorySchema(kind)`).
+- Utilidades en `src/features/settings/utils/categorySlug.ts`: `getAvailableCategories`, `getCategoryInfo`, `findDuplicateCategory`, `normalizeEmoji`, `isEmojiUsed`.
+- `emoji-picker-react` v5 con `cssLayer="epr"`, `colorScheme` según el tema y componente `Emoji` propio para deshabilitar usados.
+- `src/index.css`: `@layer epr, theme, base, components, utilities;` antes de Tailwind.
+- `useState` para el tab Gastos/Ingresos y modales de edición/archivado.
 - Tailwind + `cn` para listas y formularios.
-- `lucide-react` para `Plus`, `Tag`, `Loader`.
+- `lucide-react` para `Plus`, `PencilLine`, `Archive`, `TriangleAlert` y `LoaderCircle`.
 - `sileo` para éxito/error.
 - Colores dinámicos con `style={{ backgroundColor, borderColor }}`; no construir clases Tailwind dinámicas.
 
 ### Criterios de aceptación
 
-- [ ] El tema cambia y persiste.
-- [ ] La preferencia de auto-balance se guarda y se recupera.
-- [ ] Se pueden añadir categorías de gasto e ingreso.
-- [ ] No se permiten duplicados ni nombres inválidos.
-- [ ] Las categorías aparecen listadas tras recargar.
-- [ ] Movimientos no se modifica todavía, pero el hook queda listo.
+- [x] El tema cambia y persiste.
+- [x] La preferencia de auto-balance se guarda y se recupera.
+- [x] Se pueden añadir categorías de gasto e ingreso.
+- [x] No se permiten duplicados de nombre/emoji ni nombres inválidos.
+- [x] Las categorías aparecen listadas tras recargar.
+- [x] Las categorías activas aparecen en movimientos; las archivadas solo en históricos.
+- [x] Editar y archivar categorías funciona sin romper movimientos anteriores.
 
 ## 8. Sección 3 — Seguridad
 
@@ -559,8 +564,9 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 ### Unitarios
 
 - Schemas de perfil, contraseña, categoría y frase.
-- Generación de slug.
-- Merge de categorías integradas + personalizadas.
+- Generación de slug y normalización de emoji.
+- Categorías activas, lookup histórico y detección de duplicados.
+- Mapeo de errores `23505`/`23514`.
 - Generador de frase de eliminación.
 
 ### Integración / manual
@@ -570,10 +576,12 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 - Tema persiste tras recargar.
 - Auto-balance persiste.
 - Crear categoría de gasto e ingreso; recargar y verificar.
-- Duplicados rechazados.
+- Duplicados de nombre y emoji rechazados.
+- Editar emoji, archivar y comprobar el histórico.
+- Categoría archivada ausente en selects nuevos pero visible al editar el movimiento.
 - Cambio de contraseña: incorrecta, débil, mismatch, éxito.
 - Eliminar cuenta: frase incorrecta, cancelar, error de Edge Function, éxito con usuario de prueba.
-- RLS: usuario A no ve categorías de usuario B.
+- RLS: usuario A no ve categorías de usuario B (verificado en local).
 - Teclado: tabs, Enter, Escape en modal, foco.
 - No hay GET nativo ni datos en URL.
 
@@ -598,7 +606,7 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 
 ## 17. Decisiones resueltas
 
-- Las categorías personalizadas se crean; edición de emoji, archivado e integración con movimientos quedan para después con soft delete (ver backlog S-10).
+- Las categorías personalizadas usan borrado lógico: se archivan, siguen resolviendo label/emoji en históricos y no se pueden reutilizar nombre ni emoji.
 - El auto-balance es interactivo, muestra el badge “Próximamente”, persiste la preferencia y no tiene efecto.
 - La frase de eliminación incluye el email, por ser único.
 - El cambio de contraseña cierra otras sesiones.
@@ -606,7 +614,7 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 
 ## 18. Dependencias
 
-- No se requieren nuevas dependencias para la UI.
+- Se añadió `emoji-picker-react` v5 para el picker lazy; el resto de la UI usa las dependencias existentes.
 - Reutilizar:
   - `react-hook-form`
   - `@hookform/resolvers`
@@ -632,7 +640,8 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 - [ ] Las cuatro secciones son responsive (verificación manual pendiente).
 - [x] Perfil guarda nombre/apellido y el email es de solo lectura.
 - [x] El tema y el auto-balance persisten.
-- [x] Se pueden añadir categorías personalizadas de gasto e ingreso.
+- [x] Se pueden añadir, editar y archivar categorías personalizadas de gasto e ingreso.
+- [x] Los movimientos y el dashboard usan categorías custom activas y archivadas.
 - [x] El cambio de contraseña reautentica y cierra otras sesiones.
 - [x] La eliminación de cuenta exige la frase correcta y borra datos (e2e local 2026-12-12).
 - [x] No hay GET nativo ni datos personales en la URL.
@@ -641,8 +650,9 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 - [x] La UI usa Tailwind + `cn` y sigue el diseño actual.
 - [x] Los errores se muestran con `sileo`.
 - [x] RLS probado con dos usuarios.
+- [x] E2E local de categorías custom (alta, edición, movimiento, archivado, histórico, dashboard y consola).
 - [ ] Edge Function probada con dos usuarios (e2e local con un usuario; falta el caso de dos cuentas).
 - [x] `pnpm run lint` y `tsc -b` pasan.
 - [x] `docs/backlog.md` actualizado.
 
-> Checklist actualizado el 2026-12-12. La Edge Function está desplegada y probada en local; quedan la prueba remota con usuario de prueba, el caso de dos cuentas (S-9) y la verificación manual de responsive.
+> Checklist actualizado el 2026-12-13. La Edge Function y las categorías custom están desplegadas y probadas en local; quedan la prueba remota con usuario de prueba, el caso de dos cuentas (S-9) y la verificación manual de responsive/teclado.

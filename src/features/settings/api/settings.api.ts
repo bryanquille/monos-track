@@ -4,8 +4,11 @@ import type {
   CustomCategory,
   NewCustomCategory,
   ProfileFormData,
+  UpdateCustomCategoryInput,
   UserPreferences,
 } from '../types/settingsTypes'
+import { normalizeEmoji } from '../utils/categorySlug'
+import { getCategoryMutationError } from '../utils/settingsErrors'
 
 export class CurrentPasswordError extends Error {
   constructor() {
@@ -69,13 +72,50 @@ export const listCustomCategories = async (userId: string): Promise<CustomCatego
 }
 
 export const createCustomCategory = async (input: NewCustomCategory): Promise<CustomCategory> => {
-  const { data, error } = await supabase.from('user_categories').insert(input).select().single()
+  const emoji = input.kind === 'expense' && input.emoji ? normalizeEmoji(input.emoji) : null
+  const payload = { ...input, emoji }
+
+  const { data, error } = await supabase.from('user_categories').insert(payload).select().single()
 
   if (error) {
-    if (error.code === '23505') {
-      throw new Error('Ya existe una categoría con ese nombre.')
-    }
-    throw new Error('No se pudo crear la categoría.')
+    throw getCategoryMutationError(error, 'No se pudo crear la categoría.')
+  }
+
+  return data as CustomCategory
+}
+
+export const updateCustomCategory = async ({
+  id,
+  label,
+  emoji,
+}: UpdateCustomCategoryInput): Promise<CustomCategory> => {
+  const { data, error } = await supabase
+    .from('user_categories')
+    .update({
+      label,
+      emoji: emoji ? normalizeEmoji(emoji) : null,
+    })
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (error) {
+    throw getCategoryMutationError(error, 'No se pudo actualizar la categoría.')
+  }
+
+  return data as CustomCategory
+}
+
+export const archiveCustomCategory = async (id: string): Promise<CustomCategory> => {
+  const { data, error } = await supabase
+    .from('user_categories')
+    .update({ archived_at: new Date().toISOString() })
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (error) {
+    throw getCategoryMutationError(error, 'No se pudo archivar la categoría.')
   }
 
   return data as CustomCategory
