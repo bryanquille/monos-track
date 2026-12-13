@@ -28,7 +28,7 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P1-4  | db        | Políticas RLS reevalúan `auth.uid()` por fila                     | Advisor de performance de Supabase                                                                                                   | Hecho     | Políticas actualizadas a `(select auth.uid())`; advisor sin `auth_rls_initplan`                                                                                                                                                        |
 | P1-5  | auth      | Leaked Password Protection deshabilitado                          | Advisor de seguridad de Supabase                                                                                                     | Pendiente | Confirmado en remoto (2026-12-08); requiere plan Pro                                                                                                                                                                                   |
 | P1-6  | auth      | La app puede quedarse cargando si falla `getSession`              | `src/app/RootComponent.tsx`                                                                                                          | Hecho     | Recuperación con `catch/finally`; ya no bloquea la carga                                                                                                                                                                               |
-| P1-7  | testing   | Sin tests ni CI                                                   | repo                                                                                                                                 | En curso  | CI con install/format/lint/typecheck/test/build y Vitest + RTL (jsdom) con 23 tests iniciales (2026-12-12). Falta ampliar cobertura a componentes/hooks                                                                                |
+| P1-7  | testing   | Sin tests ni CI                                                   | repo                                                                                                                                 | En curso  | CI con install/format/lint/typecheck/test/build y Vitest + RTL (jsdom); 39 tests (2026-12-12). Falta ampliar cobertura a componentes/hooks                                                                                             |
 | P1-8  | dashboard | `HigherExpenses` puede romper con una categoría desconocida       | `src/features/dashboard/components/HigherExpenses.tsx:40`                                                                            | Hecho     | `find` + fallback `📦`/valor original; ya no lanza con categorías desconocidas (2026-12-06)                                                                                                                                            |
 | P1-9  | movements | Consistencia Storage/DB en update y delete                        | `src/features/movements/api/movements.api.ts:98-136`, `:146-165`                                                                     | Hecho     | Update: DB primero y limpieza después; delete: fila primero y Storage después. Verificado en local con 18 comprobaciones (2026-12-06). Se corrigió `uploadedReceiptPath` (2026-12-07); revisar `?? null` en `newReceiptPath` (latente) |
 | P1-10 | settings  | El email de `updateUserProfile` se guarda en metadata, no en Auth | `src/features/settings/api/settings.api.ts`                                                                                          | Hecho     | `updateProfile` ya no envía email                                                                                                                                                                                                      |
@@ -40,7 +40,7 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P1-16 | auth      | Política de Auth remota incompleta                                | `supabase/config.jsonc:207`, `:216`, `:248-252`, `:262`                                                                              | Hecho     | Requisitos letters+digits y mínimo 8 activos en remoto (2026-12-12); el cliente exige mayúscula, número y símbolo. Email confirmations, CAPTCHA, MFA (Pro) y timeouts quedan fuera de alcance por decisión                             |
 | P1-17 | privacy   | Transcripts privados trackeados en repo público                   | `docs/opencode-sessions.md`                                                                                                          | Hecho     | 3 transcripts fuera del árbol y de la historia con `git-filter-repo` (2026-12-10); reescritura `7cb6d84`; docs `620e9d9`; verificado 2026-12-10: `05c4418` ya no existe en GitHub (API 422, raw 404)                                   |
 | P1-18 | tooling   | `strict` no está activo en los tsconfig referenciados             | `tsconfig.app.json`, `tsconfig.node.json`                                                                                            | Hecho     | `strict: true` en ambos tsconfig; `tsc -b` y lint OK (2026-12-10)                                                                                                                                                                      |
-| P1-19 | settings  | Borrado de cuenta no atómico y flujo cliente frágil               | `supabase/functions/delete-account/index.ts:76-132`, `src/features/settings/hooks/useDeleteAccount.ts:15-24`                         | Pendiente | Orden DB-first/compensación; `try/finally` en `signOut`; reauth/rate limit                                                                                                                                                             |
+| P1-19 | settings  | Borrado de cuenta no atómico y flujo cliente frágil               | `supabase/functions/delete-account/index.ts:76-132`, `src/features/settings/hooks/useDeleteAccount.ts:15-24`                         | Hecho     | Auth-first con cascada DB; Storage best-effort y flag `storageCleanup`; hook con `try/finally`. E2E local 2026-12-12: frase incorrecta 400, correcta 200 y filas/recibos a 0. Reauth/rate limit fuera de alcance                       |
 | P1-20 | dashboard | “Mes anterior” incorrecto en enero y centinela mal escrito        | `src/features/dashboard/hooks/useHigherExpenses.ts:47-90`                                                                            | Hecho     | `noYearSelected`; enero usa diciembre del año anterior; cálculo memoizado. Lint/build OK (2026-12-09)                                                                                                                                  |
 
 ## P2 — Calidad / UX
@@ -87,13 +87,13 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | S-3  | Preferencias: switch de auto-balance (solo persistencia)                   | —          | Hecho     |
 | S-4  | Preferencias: categorías personalizadas de gastos e ingresos               | S-7        | Hecho     |
 | S-5  | Seguridad: cambio de contraseña con reautenticación                        | —          | Hecho     |
-| S-6  | Peligro: eliminación de cuenta con frase de confirmación                   | S-8        | En curso  |
+| S-6  | Peligro: eliminación de cuenta con frase de confirmación                   | S-8        | Hecho     |
 | S-7  | Migración `user_categories` + RLS + grants                                 | —          | Hecho     |
-| S-8  | Edge Function `delete-account`                                             | —          | En curso  |
+| S-8  | Edge Function `delete-account`                                             | —          | Hecho     |
 | S-9  | Tests y checklist manual de Settings                                       | S-1..S-8   | Pendiente |
 | S-10 | Categorías custom: archivado, emoji editable e integración con movimientos | S-4, S-7   | Pendiente |
 
-> Implementación de código completada. Las migraciones `user_categories` y `db_hardening` están aplicadas en remoto; la Edge Function está creada pero no desplegada. El auto-balance solo persiste la preferencia y la UI muestra el badge “Próximamente”. El stack local se arranca con `pnpm db:local` (Windows/WSL usa storage v1.80.0 por Node 26/Alpine; Linux nativo usa la versión del repo). Vitest + RTL quedan en backlog por decisión del usuario.
+> Implementación de código completada. Las migraciones `user_categories` y `db_hardening` están aplicadas en remoto; la Edge Function `delete-account` está desplegada y verificada con un e2e local (2026-12-12). El auto-balance solo persiste la preferencia y la UI muestra el badge “Próximamente”. El stack local se arranca con `pnpm db:local` (Windows/WSL usa storage v1.80.0 por Node 26/Alpine; Linux nativo usa la versión del repo). La cobertura de tests de componentes/hooks sigue en P1-7.
 
 La extensión de categorías personalizadas queda pendiente en S-10; ver [Feature Categorías personalizadas](#feature-categorías-personalizadas-pendiente).
 
@@ -234,12 +234,12 @@ alter table public.user_categories
 
 ## Notas de Supabase
 
-- Proyecto remoto (2026-12-08): `public.movements` (251 filas) y `public.user_categories` (0 filas); migraciones `remote_schema`, `receipts_bucket`, `receipts_owner_folder`, `user_categories` y `db_hardening` aplicadas.
+- Proyecto remoto (2026-12-12): `public.movements` (~251 filas) y `public.user_categories` (1 fila); migraciones `remote_schema`, `receipts_bucket`, `receipts_owner_folder`, `user_categories`, `db_hardening`, `movements_constraints` y `db_defense_in_depth` aplicadas. Edge Function `delete-account` desplegada.
 - RLS activo en `movements`, `user_categories` y `storage.objects`; políticas por `auth.uid()` verificadas.
 - Bucket `receipts`: privado, 5 MB, `image/jpeg|png|webp`.
 - Advisors de seguridad: solo `Leaked Password Protection` deshabilitado.
 - Advisors de performance: solo `unused_index_public_movements_movements_user_id_idx` informativo; sin FK sin índice ni RLS initplan.
-- Constraints remotos: falta `amount > 0`, categoría y método de pago; `movements.user_id` sin `ON DELETE CASCADE`.
+- Constraints remotos: `amount > 0` y `payment_method` válido aplicados; `category` se omite a propósito para no romper categorías custom; `movements.user_id` y `user_categories.user_id` con `ON DELETE CASCADE`.
 - La configuración local (`supabase/config.jsonc`) usa `site_url` 5173, seed desactivado y `seed.sql` inexistente; `db:local` usa un workdir temporal.
 
 ## Verificación 2026-12-08
@@ -271,3 +271,14 @@ alter table public.user_categories
 - `pnpm run build` — OK (mismo aviso de chunk principal, P2-30)
 - `pnpm run format:check` — OK en el repo principal con LF
 - `pnpm` standalone en Windows falla con rutas que contienen espacios; el proyecto debe ubicarse en una ruta sin espacios (ej. `C:\dev\monos-track`)
+
+## Verificación 2026-12-12
+
+- `pnpm install` — OK; entorno reproduccido tras clonar
+- `pnpm run lint` — OK
+- `pnpm run build` — OK (aviso conocido de chunk principal, P2-30)
+- `pnpm run test` — OK, 39 tests en 8 archivos
+- `pnpm run format:check` — OK
+- `supabase functions deploy delete-account` — OK (CLI 3.4.0, edge-runtime 1.79.5)
+- E2E local con Docker (`pnpm db:local` + `functions serve`): frase incorrecta → 400 sin borrar; frase correcta → 200 `{ok:true, storageCleanup:true}`; movimientos, categorías, recibos y usuario a 0; login posterior → 400
+- P1-19: orden auth-first aprovechando la cascada de FK; limpieza de Storage best-effort tras borrar la cuenta y flag `storageCleanup` en la respuesta

@@ -1,6 +1,6 @@
 # Settings Feature
 
-- Estado: Implementado en main; despliegue/QA pendientes
+- Estado: Implementado en main y desplegado; QA manual pendiente
 - Fecha: 2026-11-29
 - Alcance: página de Settings + persistencia mínima necesaria
 - Relacionado: [Auditoría 2026-11-29](../audits/2026-11-29-app-review.md), [Backlog](../backlog.md)
@@ -12,22 +12,24 @@
 - Extensión pendiente: integración de categorías custom en movimientos, emoji editable y archivado; ver [backlog S-10](../backlog.md#feature-categorías-personalizadas-pendiente).
 - Refactors compartidos: `passwordSchema`, `PasswordStrength` y `useShowPassword` movidos a `src/shared/`; `queryClient` singleton con limpieza al cerrar sesión.
 - Migración: `supabase/migrations/20261130041857_user_categories.sql`, aplicada en remoto el 2026-11-30; RLS/grants verificados.
-- Edge Function: creada en `supabase/functions/delete-account/index.ts`, pendiente de desplegar.
+- Edge Function: `supabase/functions/delete-account/index.ts`, desplegada en remoto el 2026-12-12 y verificada con un e2e local (frase incorrecta, borrado completo y limpieza de Storage).
 - Entorno local: `pnpm db:local` (workaround storage v1.80.0 en Windows/WSL por Node 26/Alpine); `.env` apunta al proyecto remoto.
-- Borrado de cuenta: sin feature flag; si la función no está desplegada, el cliente muestra un error controlado.
+- Borrado de cuenta: sin feature flag. La función borra primero la cuenta (cascada DB), limpia Storage después y devuelve `storageCleanup`; si la función no está disponible, el cliente muestra un error controlado.
 - Auto-balance: solo persiste la preferencia; la UI muestra el badge “Próximamente” y no automatiza movimientos.
 - Tests: Vitest + React Testing Library configurados (setup global, CI y tests de schemas/utils/API); la cobertura de componentes/hooks sigue pendiente.
 - Verificación manual: pendiente (responsive 375/768/1280, teclado y flujo de borrado).
 
 ### Pendiente para probar
 
-1. Desplegar la Edge Function:
-   ```bash
-   pnpm exec supabase login
-   pnpm exec supabase functions deploy delete-account
-   ```
-2. Probar con un usuario de prueba: perfil, tema, auto-balance, categorías, contraseña y borrado.
-3. Verificar responsive en 375/768/1280 y navegación por teclado (tabs, Enter, Escape y foco en modales).
+1. Probar el flujo completo en remoto con un usuario de prueba: perfil, tema, auto-balance, categorías, contraseña y borrado.
+2. Verificar responsive en 375/768/1280 y navegación por teclado (tabs, Enter, Escape y foco en modales).
+3. Repetir el borrado con dos cuentas para confirmar el aislamiento entre usuarios.
+
+La función ya está desplegada:
+
+```bash
+pnpm exec supabase functions deploy delete-account --yes
+```
 
 ### Entorno local
 
@@ -632,15 +634,15 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 - [x] El tema y el auto-balance persisten.
 - [x] Se pueden añadir categorías personalizadas de gasto e ingreso.
 - [x] El cambio de contraseña reautentica y cierra otras sesiones.
-- [ ] La eliminación de cuenta exige la frase correcta y borra datos.
+- [x] La eliminación de cuenta exige la frase correcta y borra datos (e2e local 2026-12-12).
 - [x] No hay GET nativo ni datos personales en la URL.
 - [x] Los formularios usan RHF + Zod.
 - [x] Los datos remotos usan TanStack Query.
 - [x] La UI usa Tailwind + `cn` y sigue el diseño actual.
 - [x] Los errores se muestran con `sileo`.
 - [x] RLS probado con dos usuarios.
-- [ ] Edge Function probada con dos usuarios (pendiente de despliegue).
+- [ ] Edge Function probada con dos usuarios (e2e local con un usuario; falta el caso de dos cuentas).
 - [x] `pnpm run lint` y `tsc -b` pasan.
 - [x] `docs/backlog.md` actualizado.
 
-> Checklist actualizado el 2026-12-07. Quedan pendientes el despliegue/prueba de la Edge Function, el flujo de borrado de cuenta (S-9) y la verificación manual de responsive.
+> Checklist actualizado el 2026-12-12. La Edge Function está desplegada y probada en local; quedan la prueba remota con usuario de prueba, el caso de dos cuentas (S-9) y la verificación manual de responsive.

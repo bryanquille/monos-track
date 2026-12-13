@@ -123,12 +123,21 @@ export const changePassword = async ({
   return { otherSessionsClosed: !signOutError }
 }
 
-export const deleteAccount = async (confirmation: string): Promise<void> => {
-  const { error } = await supabase.functions.invoke('delete-account', {
+export interface DeleteAccountResult {
+  storageCleanup: boolean
+}
+
+export const deleteAccount = async (confirmation: string): Promise<DeleteAccountResult> => {
+  const { data, error } = await supabase.functions.invoke<{
+    ok: boolean
+    storageCleanup?: boolean
+  }>('delete-account', {
     body: { confirmation },
   })
 
-  if (!error) return
+  if (!error) {
+    return { storageCleanup: data?.storageCleanup !== false }
+  }
 
   if (isFunctionsHttpError(error)) {
     if (error.context.status === 404) {

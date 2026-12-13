@@ -7,13 +7,18 @@ const authMock = vi.hoisted(() => ({
   signOut: vi.fn(),
 }))
 
+const functionsMock = vi.hoisted(() => ({
+  invoke: vi.fn(),
+}))
+
 vi.mock('../../../shared/lib/supabase', () => ({
   supabase: {
     auth: authMock,
+    functions: functionsMock,
   },
 }))
 
-import { CurrentPasswordError, changePassword } from './settings.api'
+import { CurrentPasswordError, changePassword, deleteAccount } from './settings.api'
 
 describe('changePassword', () => {
   beforeEach(() => {
@@ -69,5 +74,76 @@ describe('changePassword', () => {
     })
 
     expect(result).toEqual({ otherSessionsClosed: false })
+  })
+})
+
+describe('deleteAccount', () => {
+  beforeEach(() => {
+    functionsMock.invoke.mockReset()
+  })
+
+  it('devuelve storageCleanup=true cuando la función responde correctamente', async () => {
+    functionsMock.invoke.mockResolvedValue({
+      data: { ok: true, storageCleanup: true },
+      error: null,
+    })
+
+    await expect(deleteAccount('ELIMINAR MI CUENTA user@example.com')).resolves.toEqual({
+      storageCleanup: true,
+    })
+    expect(functionsMock.invoke).toHaveBeenCalledWith('delete-account', {
+      body: { confirmation: 'ELIMINAR MI CUENTA user@example.com' },
+    })
+  })
+
+  it('mantiene storageCleanup=false si la limpieza de recibos falló', async () => {
+    functionsMock.invoke.mockResolvedValue({
+      data: { ok: true, storageCleanup: false },
+      error: null,
+    })
+
+    await expect(deleteAccount('frase')).resolves.toEqual({ storageCleanup: false })
+  })
+
+  it('traduce el 404 a un error de función no desplegada', async () => {
+    functionsMock.invoke.mockResolvedValue({
+      data: null,
+      error: { context: new Response(null, { status: 404 }) },
+    })
+
+    await expect(deleteAccount('frase')).rejects.toThrow(
+      'La eliminación de cuenta aún no está disponible. Inténtalo más tarde.',
+    )
+  })
+
+  it('traduce el 400 a frase de confirmación inválida', async () => {
+    functionsMock.invoke.mockResolvedValue({
+      data: null,
+      error: { context: new Response(null, { status: 400 }) },
+    })
+
+    await expect(deleteAccount('frase')).rejects.toThrow('La frase de confirmación no es válida.')
+  })
+
+  it('traduce el 401 a sesión expirada', async () => {
+    functionsMock.invoke.mockResolvedValue({
+      data: null,
+      error: { context: new Response(null, { status: 401 }) },
+    })
+
+    await expect(deleteAccount('frase')).rejects.toThrow(
+      'Tu sesión expiró. Inicia sesión de nuevo.',
+    )
+  })
+
+  it('usa un mensaje genérico ante errores inesperados', async () => {
+    functionsMock.invoke.mockResolvedValue({
+      data: null,
+      error: new Error('network down'),
+    })
+
+    await expect(deleteAccount('frase')).rejects.toThrow(
+      'No se pudo eliminar la cuenta. Inténtalo de nuevo.',
+    )
   })
 })

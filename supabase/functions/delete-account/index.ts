@@ -6,6 +6,9 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 
+const RECEIPTS_BUCKET = 'receipts'
+const REMOVE_BATCH_SIZE = 100
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -14,6 +17,45 @@ const json = (body: unknown, status = 200) =>
       'Content-Type': 'application/json',
     },
   })
+
+const removeUserReceipts = async (
+  admin: ReturnType<typeof createClient>,
+  userId: string,
+): Promise<boolean> => {
+  const paths: string[] = []
+  const limit = 100
+  let offset = 0
+
+  while (true) {
+    const { data: objects, error: listError } = await admin.storage
+      .from(RECEIPTS_BUCKET)
+      .list(userId, { limit, offset })
+
+    if (listError) {
+      console.error('No se pudieron listar los recibos del usuario:', listError.message)
+      return false
+    }
+
+    if (!objects || objects.length === 0) break
+
+    paths.push(...objects.map((object) => `${userId}/${object.name}`))
+
+    if (objects.length < limit) break
+    offset += limit
+  }
+
+  for (let index = 0; index < paths.length; index += REMOVE_BATCH_SIZE) {
+    const batch = paths.slice(index, index + REMOVE_BATCH_SIZE)
+    const { error: removeError } = await admin.storage.from(RECEIPTS_BUCKET).remove(batch)
+
+    if (removeError) {
+      console.error('No se pudieron borrar los recibos del usuario:', removeError.message)
+      return false
+    }
+  }
+
+  return true
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -73,60 +115,20 @@ Deno.serve(async (req) => {
     },
   })
 
-  // 1. Borrar los recibos del usuario en Storage.
-  const bucket = 'receipts'
-  const paths: string[] = []
-  const limit = 100
-  let offset = 0
-
-  while (true) {
-    const { data: objects, error: listError } = await admin.storage
-      .from(bucket)
-      .list(user.id, { limit, offset })
-
-    if (listError) {
-      return json({ error: 'No se pudieron borrar los recibos' }, 500)
-    }
-
-    if (!objects || objects.length === 0) break
-
-    paths.push(...objects.map((object) => `${user.id}/${object.name}`))
-
-    if (objects.length < limit) break
-    offset += limit
-  }
-
-  if (paths.length > 0) {
-    const { error: removeError } = await admin.storage.from(bucket).remove(paths)
-
-    if (removeError) {
-      return json({ error: 'No se pudieron borrar los recibos' }, 500)
-    }
-  }
-
-  // 2. Borrar movimientos.
-  const { error: movementsError } = await admin.from('movements').delete().eq('user_id', user.id)
-
-  if (movementsError) {
-    return json({ error: 'No se pudieron borrar los movimientos' }, 500)
-  }
-
-  // 3. Borrar categorías personalizadas.
-  const { error: categoriesError } = await admin
-    .from('user_categories')
-    .delete()
-    .eq('user_id', user.id)
-
-  if (categoriesError) {
-    return json({ error: 'No se pudieron borrar las categorías' }, 500)
-  }
-
-  // 4. Borrar la cuenta de autenticación.
+  // 1. Borrar la cuenta de autenticación. Las filas de movements y
+  // user_categories se eliminan en cascada, así que este paso es el punto
+  // de no retorno: si falla, no se borró nada y el cliente puede reintentar.
   const { error: deleteUserError } = await admin.auth.admin.deleteUser(user.id)
 
   if (deleteUserError) {
+    console.error('No se pudo eliminar la cuenta:', deleteUserError.message)
     return json({ error: 'No se pudo eliminar la cuenta' }, 500)
   }
 
-  return json({ ok: true })
+  // 2. Limpiar los recibos después de borrar la cuenta. Es best-effort:
+  // la cuenta ya no existe y los archivos son privados e inaccesibles, así
+  // que un fallo aquí no debe convertir una eliminación exitosa en un error.
+  const storageCleanup = await removeUserReceipts(admin, user.id)
+
+  return json({ ok: true, storageCleanup })
 })

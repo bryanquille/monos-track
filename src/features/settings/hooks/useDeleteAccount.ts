@@ -12,14 +12,29 @@ export const useDeleteAccount = () => {
 
   return useMutation({
     mutationFn: deleteAccount,
-    onSuccess: async () => {
+    onSuccess: async ({ storageCleanup }) => {
       queryClient.clear()
-      await supabase.auth.signOut()
-      setSession(null)
-      sileo.success({
-        title: 'Cuenta eliminada',
-        description: 'Tus datos se borraron correctamente.',
-      })
+
+      try {
+        await supabase.auth.signOut()
+      } catch {
+        // La cuenta ya no existe: la sesión local se limpia de todos modos.
+      } finally {
+        setSession(null)
+      }
+
+      if (storageCleanup) {
+        sileo.success({
+          title: 'Cuenta eliminada',
+          description: 'Tus datos se borraron correctamente.',
+        })
+      } else {
+        sileo.warning({
+          title: 'Cuenta eliminada',
+          description: 'Algunos recibos se limpiarán en segundo plano.',
+        })
+      }
+
       navigate({ to: '/' })
     },
   })
