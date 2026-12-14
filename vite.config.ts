@@ -15,4 +15,41 @@ export default defineConfig({
     tailwindcss(),
     babel({ presets: [reactCompilerPreset()] }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Separa las dependencias estables del código de la app para mejorar
+        // el cacheado y evitar chunks por encima del límite de 500 kB.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'supabase-vendor',
+              test: /node_modules[\\/](@supabase|iceberg-js)[\\/]/,
+              priority: 25,
+            },
+            {
+              name: 'tanstack-vendor',
+              test: /node_modules[\\/]@tanstack[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'motion-vendor',
+              test: /node_modules[\\/](sileo|motion|framer-motion|motion-dom|motion-utils)[\\/]/,
+              priority: 15,
+            },
+            {
+              name: 'ui-vendor',
+              test: /node_modules[\\/](tailwind-merge|clsx|zustand|lucide-react)[\\/]/,
+              priority: 10,
+            },
+          ],
+        },
+      },
+    },
+  },
 })
