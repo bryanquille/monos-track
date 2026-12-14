@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { LoaderCircle, Trash2, X } from 'lucide-react'
-import { useEffect, useRef, type MouseEvent, type SyntheticEvent } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { sileo } from 'sileo'
+import Modal from '../../../shared/components/Modal'
 import { cn } from '../../../shared/utils/cn'
 import { useDeleteAccount } from '../hooks/useDeleteAccount'
 import { createDeleteAccountSchema } from '../schemas/settingsSchemas'
@@ -21,7 +21,6 @@ interface DeleteAccountModalProps {
 }
 
 function DeleteAccountModal({ email, onClose }: DeleteAccountModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const phrase = `ELIMINAR MI CUENTA ${email}`
   const deleteAccount = useDeleteAccount()
 
@@ -39,30 +38,6 @@ function DeleteAccountModal({ email, onClose }: DeleteAccountModalProps) {
   const confirmation = typeof watchedConfirmation === 'string' ? watchedConfirmation : ''
   const matchesPhrase = confirmation.trim() === phrase
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-
-    dialog.showModal()
-
-    return () => {
-      if (dialog.open) dialog.close()
-    }
-  }, [])
-
-  const handleClose = () => {
-    dialogRef.current?.close()
-  }
-
-  const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
-    event.preventDefault()
-    handleClose()
-  }
-
-  const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
-    if (event.target === dialogRef.current) handleClose()
-  }
-
   const onSubmit = async (data: DeleteAccountData) => {
     try {
       await deleteAccount.mutateAsync(data.confirmation)
@@ -75,17 +50,14 @@ function DeleteAccountModal({ email, onClose }: DeleteAccountModalProps) {
   }
 
   return (
-    <dialog
-      ref={dialogRef}
+    <Modal
+      isOpen
       onClose={onClose}
-      onCancel={handleCancel}
-      onClick={handleBackdropClick}
-      aria-labelledby="delete-account-title"
-      aria-describedby="delete-account-description"
+      labelledBy="delete-account-title"
+      describedBy="delete-account-description"
       className={cn(
-        'm-auto w-[95%] max-w-lg rounded-xl border p-0',
+        'w-[95%] max-w-lg rounded-xl border',
         'border-red-500/40 bg-white text-secondary-light',
-        'backdrop:bg-black/60',
         'dark:border-red-500/30 dark:bg-tertiary-dark dark:text-neutral-dark',
       )}
     >
@@ -101,7 +73,7 @@ function DeleteAccountModal({ email, onClose }: DeleteAccountModalProps) {
           </div>
           <button
             type="button"
-            onClick={handleClose}
+            onClick={onClose}
             aria-label="Cerrar"
             className="rounded-md p-1 opacity-60 hover:opacity-100"
           >
@@ -146,7 +118,7 @@ function DeleteAccountModal({ email, onClose }: DeleteAccountModalProps) {
         <footer className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
-            onClick={handleClose}
+            onClick={onClose}
             disabled={deleteAccount.isPending}
             className={settingsSecondaryButtonClassName}
           >
@@ -170,7 +142,7 @@ function DeleteAccountModal({ email, onClose }: DeleteAccountModalProps) {
           </button>
         </footer>
       </form>
-    </dialog>
+    </Modal>
   )
 }
 

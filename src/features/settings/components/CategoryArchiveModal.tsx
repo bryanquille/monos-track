@@ -1,5 +1,5 @@
 import { Archive, LoaderCircle, X } from 'lucide-react'
-import { useEffect, useRef, type MouseEvent, type SyntheticEvent } from 'react'
+import Modal from '../../../shared/components/Modal'
 import { cn } from '../../../shared/utils/cn'
 import type { CustomCategory } from '../types/settingsTypes'
 import { settingsSecondaryButtonClassName } from '../utils/settingsStyles'
@@ -17,40 +17,15 @@ function CategoryArchiveModal({
   onClose,
   onConfirm,
 }: CategoryArchiveModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-
-    dialog.showModal()
-
-    return () => {
-      if (dialog.open) dialog.close()
-    }
-  }, [])
-
-  const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
-    event.preventDefault()
-    dialogRef.current?.close()
-  }
-
-  const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
-    if (event.target === dialogRef.current) dialogRef.current?.close()
-  }
-
   return (
-    <dialog
-      ref={dialogRef}
+    <Modal
+      isOpen
       onClose={onClose}
-      onCancel={handleCancel}
-      onClick={handleBackdropClick}
-      aria-labelledby="archive-category-title"
-      aria-describedby="archive-category-description"
+      labelledBy="archive-category-title"
+      describedBy="archive-category-description"
       className={cn(
-        'm-auto w-[95%] max-w-md rounded-xl border p-0',
+        'w-[95%] max-w-md rounded-xl border',
         'border-amber-500/40 bg-white text-secondary-light',
-        'backdrop:bg-black/60',
         'dark:border-amber-500/30 dark:bg-tertiary-dark dark:text-neutral-dark',
       )}
     >
@@ -66,7 +41,7 @@ function CategoryArchiveModal({
           </div>
           <button
             type="button"
-            onClick={() => dialogRef.current?.close()}
+            onClick={onClose}
             aria-label="Cerrar"
             disabled={isPending}
             className="rounded-md p-1 opacity-60 hover:opacity-100"
@@ -90,7 +65,7 @@ function CategoryArchiveModal({
         <footer className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
-            onClick={() => dialogRef.current?.close()}
+            onClick={onClose}
             disabled={isPending}
             className={settingsSecondaryButtonClassName}
           >
@@ -102,7 +77,7 @@ function CategoryArchiveModal({
             onClick={async () => {
               try {
                 await onConfirm()
-                dialogRef.current?.close()
+                onClose()
               } catch {
                 // El error se muestra con sileo desde la mutación.
               }
@@ -122,7 +97,7 @@ function CategoryArchiveModal({
           </button>
         </footer>
       </div>
-    </dialog>
+    </Modal>
   )
 }
 

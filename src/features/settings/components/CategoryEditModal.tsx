@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { LoaderCircle, PencilLine, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, type MouseEvent, type SyntheticEvent } from 'react'
+import { useMemo } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import Modal from '../../../shared/components/Modal'
 import { cn } from '../../../shared/utils/cn'
 import { createCustomCategorySchema, type CustomCategoryFormData } from '../schemas/settingsSchemas'
 import type { CustomCategory, UpdateCustomCategoryInput } from '../types/settingsTypes'
@@ -31,7 +32,6 @@ function CategoryEditModal({
   onClose,
   onSave,
 }: CategoryEditModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const schema = useMemo(() => createCustomCategorySchema(category.kind), [category.kind])
 
   const {
@@ -47,26 +47,6 @@ function CategoryEditModal({
       emoji: category.emoji ?? '',
     },
   })
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-
-    dialog.showModal()
-
-    return () => {
-      if (dialog.open) dialog.close()
-    }
-  }, [])
-
-  const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
-    event.preventDefault()
-    dialogRef.current?.close()
-  }
-
-  const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
-    if (event.target === dialogRef.current) dialogRef.current?.close()
-  }
 
   const onSubmit = async (data: CustomCategoryFormData) => {
     const label = data.label.trim()
@@ -102,16 +82,13 @@ function CategoryEditModal({
   }
 
   return (
-    <dialog
-      ref={dialogRef}
+    <Modal
+      isOpen
       onClose={onClose}
-      onCancel={handleCancel}
-      onClick={handleBackdropClick}
-      aria-labelledby="edit-category-title"
+      labelledBy="edit-category-title"
       className={cn(
-        'm-auto w-[95%] max-w-md rounded-xl border p-0',
+        'w-[95%] max-w-md rounded-xl border',
         'border-secondary-light/30 bg-white text-secondary-light',
-        'backdrop:bg-black/60',
         'dark:border-neutral-light/20 dark:bg-tertiary-dark dark:text-neutral-dark',
       )}
     >
@@ -130,7 +107,7 @@ function CategoryEditModal({
           </div>
           <button
             type="button"
-            onClick={() => dialogRef.current?.close()}
+            onClick={onClose}
             aria-label="Cerrar"
             disabled={isPending}
             className="rounded-md p-1 opacity-60 hover:opacity-100"
@@ -185,7 +162,7 @@ function CategoryEditModal({
         <footer className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
-            onClick={() => dialogRef.current?.close()}
+            onClick={onClose}
             disabled={isPending}
             className={settingsSecondaryButtonClassName}
           >
@@ -199,7 +176,7 @@ function CategoryEditModal({
           </button>
         </footer>
       </form>
-    </dialog>
+    </Modal>
   )
 }
 
