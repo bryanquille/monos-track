@@ -102,7 +102,9 @@ function MovementsRegisterPage() {
             </div>
             <button
               type="button"
-              aria-label={isIncome ? 'Cambiar el formulario a gasto' : 'Cambiar el formulario a ingreso'}
+              aria-label={
+                isIncome ? 'Cambiar el formulario a gasto' : 'Cambiar el formulario a ingreso'
+              }
               className={cn(
                 'relative cursor-pointer py-2 px-4 overflow-hidden grid grid-cols-2 gap-2 rounded-xl bg-neutral-light dark:bg-primary-dark dark:border dark:border-neutral-dark',
               )}

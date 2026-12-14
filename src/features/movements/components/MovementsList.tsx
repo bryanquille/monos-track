@@ -113,7 +113,7 @@ export const MovementList = ({
               </p>
 
               <div className="flex justify-between items-center text-xs text-secondary-light/60 dark:text-neutral-dark/60 mt-2 pt-2 border-t border-t-secondary-light/20 dark:border-t-neutral-dark/20">
-                <span>Fecha: {item.movement_date}</span>
+                <span>Fecha: {formatDateOnly(item.movement_date)}</span>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -168,7 +168,7 @@ export const MovementList = ({
                   className="hover:bg-neutral-light/50 dark:hover:bg-primary-dark/50 transition-colors"
                 >
                   <td className="p-3.5 text-secondary-light/70 dark:text-neutral-dark/70">
-                    {item.movement_date}
+                    {formatDateOnly(item.movement_date)}
                   </td>
                   <td className="p-3.5 font-medium capitalize">
                     {(() => {

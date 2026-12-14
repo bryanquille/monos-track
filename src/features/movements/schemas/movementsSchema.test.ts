@@ -43,6 +43,17 @@ describe('MovementsSchema', () => {
     expect(MovementsSchema.safeParse({ ...validMovement, amount: -5 }).success).toBe(false)
   })
 
+  it('usa un mensaje claro cuando la cantidad no es un número', () => {
+    const result = MovementsSchema.safeParse({ ...validMovement, amount: 'no-es-un-numero' })
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues.find((issue) => issue.path.includes('amount'))?.message).toBe(
+        'La cantidad es requerida.',
+      )
+    }
+  })
+
   it('rechaza un recibo que supera los 5 MB', () => {
     const tooBigFile = { size: 5 * 1024 * 1024 + 1, type: 'image/png' } as File
     const fileList = { 0: tooBigFile, length: 1 } as unknown as FileList
