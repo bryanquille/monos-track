@@ -88,7 +88,7 @@ function RegisterPage() {
               <ShieldCheck size={30} className={cn('dark:text-neutral-light')} />
             </div>
             <p className={cn('dark:text-neutral-dark/75')}>
-              Tus datos están encriptados con los más altos estándares.
+              Tus datos se cifran en tránsito y en reposo.
             </p>
           </article>
           <article
@@ -103,7 +103,7 @@ function RegisterPage() {
               <ChartNoAxesCombined size={30} className={cn('dark:text-neutral-light')} />
             </div>
             <p className={cn('dark:text-neutral-dark/75')}>
-              Información en tiempo real sobre tus hábitos de gasto.
+              Análisis claro y actualizado de tus hábitos de gasto.
             </p>
           </article>
         </div>

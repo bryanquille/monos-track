@@ -52,15 +52,15 @@ function HomePage() {
             <div className="flex flex-col justify-center items-start gap-3">
               <div className="flex flex-col-reverse justify-center items-start gap-3">
                 <h3 className="font-semibold text-2xl dark:text-neutral-dark">
-                  Análisis en Tiempo Real
+                  Análisis al Instante
                 </h3>
                 <span className="p-2.5 rounded-lg bg-primary/30">
                   <ChartNoAxesCombined size={28} color="#0088ff" />
                 </span>
               </div>
               <p className="text-gray-text dark:text-neutral-light/85">
-                La app registra tus ingresos y gastos al instante, brindando información actualizada
-                sobre su salud financiera.
+                La app registra tus ingresos y gastos al instante y actualiza tus gráficos sin
+                recargar la página, para que veas tu salud financiera sin esperas.
               </p>
             </div>
             <div className="w-full bg-surface-container-low rounded-xl p-4 h-48 border border-slate-100 bg-primary/10 hidden md:flex md:items-end md:gap-2">
@@ -82,8 +82,8 @@ function HomePage() {
               </span>
             </div>
             <p className="text-gray-text dark:text-neutral-light/85">
-              Cifrado de grado militar para cada dato. Su ADN financiero, desde ingresos hasta
-              gastos mínimos, se mantiene estrictamente privado.
+              Cifrado en tránsito y en reposo para cada dato. Su ADN financiero, desde ingresos
+              hasta gastos mínimos, se mantiene estrictamente privado.
             </p>
           </article>
           <article className="p-8 flex flex-col justify-center items-start gap-3 rounded-3xl shadow-sm shadow-neutral-light/20 bg-white dark:bg-tertiary-dark">
@@ -110,7 +110,7 @@ function HomePage() {
               </div>
               <p className="text-neutral-light/85 dark:text-neutral-light/85">
                 Controla tus activos y cuentas desde cualquier parte y en cualquier dispositivo, con
-                precisión y en tiempo real.
+                la misma precisión.
               </p>
             </div>
             <div className="hidden md:w-full md:flex md:justify-center md:items-center gap-1 lg:grid lg:grid-cols-2 lg:justify-items-center">

@@ -159,7 +159,7 @@ function MovementsRegisterPage() {
             <div>
               <h3 className={cn('font-semibold')}>Seguridad</h3>
               <p className={cn('text-gray-text dark:text-neutral-dark/70')}>
-                Transacción encriptada de extremo a extremo
+                Cifrado en tránsito y en reposo
               </p>
             </div>
             <div className={cn('p-2 rounded-full bg-neutral-light dark:bg-primary/25')}>
@@ -174,7 +174,7 @@ function MovementsRegisterPage() {
             <div>
               <h3 className={cn('font-semibold')}>Sincronización</h3>
               <p className={cn('text-gray-text dark:text-neutral-dark/70')}>
-                Actualización en tiempo real
+                Tus movimientos se guardan en tu cuenta
               </p>
             </div>
             <div className={cn('p-2 rounded-full bg-neutral-light dark:bg-primary/25')}>
