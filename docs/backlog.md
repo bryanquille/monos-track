@@ -28,7 +28,7 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 | P1-4  | db        | Políticas RLS reevalúan `auth.uid()` por fila                     | Advisor de performance de Supabase                                                                                                   | Hecho     | Políticas actualizadas a `(select auth.uid())`; advisor sin `auth_rls_initplan`                                                                                                                                                        |
 | P1-5  | auth      | Leaked Password Protection deshabilitado                          | Advisor de seguridad de Supabase                                                                                                     | Pendiente | Confirmado en remoto (2026-12-08); requiere plan Pro                                                                                                                                                                                   |
 | P1-6  | auth      | La app puede quedarse cargando si falla `getSession`              | `src/app/RootComponent.tsx`                                                                                                          | Hecho     | Recuperación con `catch/finally`; ya no bloquea la carga                                                                                                                                                                               |
-| P1-7  | testing   | Sin tests ni CI                                                   | repo                                                                                                                                 | En curso  | CI con install/format/lint/typecheck/test/build y Vitest + RTL (jsdom); 104 tests en 25 archivos (2026-12-14). Falta ampliar cobertura a componentes/hooks                                                                             |
+| P1-7  | testing   | Sin tests ni CI                                                   | repo                                                                                                                                 | En curso  | CI con install/format/lint/typecheck/test/build y Vitest + RTL (jsdom); 159 tests en 36 archivos (2026-12-14), incluida la cobertura de componentes/hooks de Settings. Falta ampliar cobertura al resto de features                    |
 | P1-8  | dashboard | `HigherExpenses` puede romper con una categoría desconocida       | `src/features/dashboard/components/HigherExpenses.tsx:40`                                                                            | Hecho     | `find` + fallback `📦`/valor original; ya no lanza con categorías desconocidas (2026-12-06)                                                                                                                                            |
 | P1-9  | movements | Consistencia Storage/DB en update y delete                        | `src/features/movements/api/movements.api.ts:98-136`, `:146-165`                                                                     | Hecho     | Update: DB primero y limpieza después; delete: fila primero y Storage después. Verificado en local con 18 comprobaciones (2026-12-06). Se corrigió `uploadedReceiptPath` (2026-12-07); revisar `?? null` en `newReceiptPath` (latente) |
 | P1-10 | settings  | El email de `updateUserProfile` se guarda en metadata, no en Auth | `src/features/settings/api/settings.api.ts`                                                                                          | Hecho     | `updateProfile` ya no envía email                                                                                                                                                                                                      |
@@ -80,18 +80,18 @@ Este archivo es la fuente de verdad del trabajo pendiente mientras no se use Git
 
 ## Feature Settings
 
-| ID   | Tarea                                                                      | Depende de | Estado    |
-| ---- | -------------------------------------------------------------------------- | ---------- | --------- |
-| S-1  | Perfil: nombre, apellido y email de solo lectura                           | P0-2       | Hecho     |
-| S-2  | Preferencias: tema claro/oscuro                                            | —          | Hecho     |
-| S-3  | Preferencias: switch de auto-balance (solo persistencia)                   | —          | Hecho     |
-| S-4  | Preferencias: categorías personalizadas de gastos e ingresos               | S-7        | Hecho     |
-| S-5  | Seguridad: cambio de contraseña con reautenticación                        | —          | Hecho     |
-| S-6  | Peligro: eliminación de cuenta con frase de confirmación                   | S-8        | Hecho     |
-| S-7  | Migración `user_categories` + RLS + grants                                 | —          | Hecho     |
-| S-8  | Edge Function `delete-account`                                             | —          | Hecho     |
-| S-9  | Tests y checklist manual de Settings                                       | S-1..S-8   | Pendiente |
-| S-10 | Categorías custom: archivado, emoji editable e integración con movimientos | S-4, S-7   | Hecho     |
+| ID   | Tarea                                                                      | Depende de | Estado |
+| ---- | -------------------------------------------------------------------------- | ---------- | ------ |
+| S-1  | Perfil: nombre, apellido y email de solo lectura                           | P0-2       | Hecho  |
+| S-2  | Preferencias: tema claro/oscuro                                            | —          | Hecho  |
+| S-3  | Preferencias: switch de auto-balance (solo persistencia)                   | —          | Hecho  |
+| S-4  | Preferencias: categorías personalizadas de gastos e ingresos               | S-7        | Hecho  |
+| S-5  | Seguridad: cambio de contraseña con reautenticación                        | —          | Hecho  |
+| S-6  | Peligro: eliminación de cuenta con frase de confirmación                   | S-8        | Hecho  |
+| S-7  | Migración `user_categories` + RLS + grants                                 | —          | Hecho  |
+| S-8  | Edge Function `delete-account`                                             | —          | Hecho  |
+| S-9  | Tests y checklist manual de Settings                                       | S-1..S-8   | Hecho  |
+| S-10 | Categorías custom: archivado, emoji editable e integración con movimientos | S-4, S-7   | Hecho  |
 
 > Implementación de código completada. Las migraciones `user_categories`, `db_hardening`, `movements_constraints`, `db_defense_in_depth` y `custom_categories_archive_emoji` están aplicadas en remoto; la Edge Function `delete-account` está desplegada y verificada con un e2e local (2026-12-12). El auto-balance solo persiste la preferencia y la UI muestra el badge “Próximamente”. El stack local se arranca con `pnpm db:local` (Windows/WSL usa storage v1.80.0 por Node 26/Alpine; Linux nativo usa la versión del repo). El e2e de navegador de categorías custom pasó contra el stack local (2026-12-13); la cobertura de componentes/hooks sigue en P1-7.
 
@@ -296,8 +296,12 @@ alter table public.user_categories
 ## Verificación 2026-12-14
 
 - `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck` — OK.
-- `pnpm run test` — OK, 104 tests en 25 archivos.
+- `pnpm run test` — OK, 159 tests en 36 archivos.
 - `pnpm run build` — OK sin aviso de chunks >500 kB; entrada `index` de 10,9 kB y mayores chunks: `esm` (emoji, lazy) 330 kB, `dashboard` 201 kB, `supabase-vendor` 196 kB y `react-vendor` 189 kB.
 - Fuentes self-hosted con Fontsource; verificado en preview de producción: solo se descargan woff2 `latin`/`symbols2` locales, cero peticiones a Google Fonts y `Geist Variable` activa.
 - E2E de accesibilidad y movimientos contra el preview de producción: TODO OK, sin errores de consola.
 - E2E de guards, recarga autenticada y cierre de sesión externo contra dev: TODO OK.
+- S-9: 11 archivos de test nuevos para componentes/página de Settings (perfil, seguridad, tema, auto-balance, categorías, modales y zona de peligro).
+- S-9: e2e remoto con dos cuentas desechables A/B. Responsive 375/768/1280 sin desbordamiento, pestañas con ratón/flechas, foco dentro de los tres modales, Escape con restauración de foco, tema persistido, perfil guardado en Supabase, categorías alta/edición/archivado y consola sin errores.
+- S-9: `delete-account` en remoto: frase incorrecta → 400 sin borrar; borrado desde la UI con redirección, cascada de movimientos/categorías, Storage vacío y datos de B intactos.
+- S-9: los tres modales de Settings usan el `Modal` compartido (bloqueo de scroll, Escape y restauración de foco).

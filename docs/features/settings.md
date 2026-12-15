@@ -1,6 +1,6 @@
 # Settings Feature
 
-- Estado: Implementado en main, desplegado y con e2e local; QA manual remoto pendiente
+- Estado: Implementado en main, desplegado y con QA remoto completado (2026-12-14)
 - Fecha: 2026-11-29
 - Alcance: página de Settings + persistencia mínima necesaria
 - Relacionado: [Auditoría 2026-11-29](../audits/2026-11-29-app-review.md), [Backlog](../backlog.md)
@@ -16,14 +16,14 @@
 - Entorno local: `pnpm db:local` (workaround storage v1.80.0 en Windows/WSL por Node 26/Alpine); `.env` apunta al proyecto remoto.
 - Borrado de cuenta: sin feature flag. La función borra primero la cuenta (cascada DB), limpia Storage después y devuelve `storageCleanup`; si la función no está disponible, el cliente muestra un error controlado.
 - Auto-balance: solo persiste la preferencia; la UI muestra el badge “Próximamente” y no automatiza movimientos.
-- Tests: Vitest + React Testing Library (57 tests en 11 archivos) y e2e de navegador local para categorías custom; la cobertura de componentes/hooks sigue pendiente.
-- Verificación manual: el flujo de categorías custom pasó en Chrome headless contra el stack local; quedan responsive 375/768/1280, teclado y prueba remota con usuario desechable.
+- Tests: Vitest + React Testing Library (159 tests en 36 archivos en todo el repo; 11 archivos nuevos cubren componentes/página de Settings) y e2e de navegador contra el stack remoto.
+- Verificación manual (2026-12-14): flujo completo pasado en Chrome headless contra el proyecto remoto con dos usuarios desechables; responsive 375/768/1280, teclado, foco en modales y borrado con dos cuentas.
 
-### Pendiente para probar
+### Verificación remota (2026-12-14)
 
-1. Probar el flujo completo en remoto con un usuario de prueba: perfil, tema, auto-balance, categorías, contraseña y borrado.
-2. Verificar responsive en 375/768/1280 y navegación por teclado (tabs, Enter, Escape y foco en modales).
-3. Repetir el borrado con dos cuentas para confirmar el aislamiento entre usuarios.
+1. Flujo completo con un usuario desechable: perfil (metadatos en Supabase), tema persistido, auto-balance, categorías (alta, edición y archivado) y borrado.
+2. Responsive a 375/768/1280 sin desbordamiento horizontal; pestañas con ratón y flechas; foco dentro de los tres modales y restauración al cerrar con Escape.
+3. Borrado con dos cuentas: la frase incorrecta devuelve 400 sin borrar; el borrado elimina la cuenta A, sus movimientos/categorías/recibos y deja intactos la cuenta B y sus datos.
 
 La función ya está desplegada:
 
@@ -637,7 +637,7 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 ## 19. Definition of Done
 
 - [x] Las cuatro secciones están implementadas.
-- [ ] Las cuatro secciones son responsive (verificación manual pendiente).
+- [x] Las cuatro secciones son responsive (375/768/1280, verificado 2026-12-14).
 - [x] Perfil guarda nombre/apellido y el email es de solo lectura.
 - [x] El tema y el auto-balance persisten.
 - [x] Se pueden añadir, editar y archivar categorías personalizadas de gasto e ingreso.
@@ -651,8 +651,8 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 - [x] Los errores se muestran con `sileo`.
 - [x] RLS probado con dos usuarios.
 - [x] E2E local de categorías custom (alta, edición, movimiento, archivado, histórico, dashboard y consola).
-- [ ] Edge Function probada con dos usuarios (e2e local con un usuario; falta el caso de dos cuentas).
+- [x] Edge Function probada en remoto con dos usuarios y aislamiento entre cuentas (2026-12-14).
 - [x] `pnpm run lint` y `tsc -b` pasan.
 - [x] `docs/backlog.md` actualizado.
 
-> Checklist actualizado el 2026-12-13. La Edge Function y las categorías custom están desplegadas y probadas en local; quedan la prueba remota con usuario de prueba, el caso de dos cuentas (S-9) y la verificación manual de responsive/teclado.
+> Checklist actualizado el 2026-12-14. La Edge Function, las categorías custom y el flujo completo de Settings están probados en remoto con usuarios desechables; responsive y teclado verificados. S-9 queda cerrado.
