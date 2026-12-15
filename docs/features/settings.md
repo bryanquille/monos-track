@@ -16,7 +16,7 @@
 - Entorno local: `pnpm db:local` (workaround storage v1.80.0 en Windows/WSL por Node 26/Alpine); `.env` apunta al proyecto remoto.
 - Borrado de cuenta: sin feature flag. La función borra primero la cuenta (cascada DB), limpia Storage después y devuelve `storageCleanup`; si la función no está disponible, el cliente muestra un error controlado.
 - Auto-balance: solo persiste la preferencia; la UI muestra el badge “Próximamente” y no automatiza movimientos.
-- Tests: Vitest + React Testing Library (159 tests en 36 archivos en todo el repo; 11 archivos nuevos cubren componentes/página de Settings) y e2e de navegador contra el stack remoto.
+- Tests: Vitest + React Testing Library cubre página, componentes, hooks, API, esquemas y utilidades de Settings; la suite completa y sus umbrales se documentan en [P1-7](../backlog.md) y en el README. Además hay e2e de navegador contra el stack remoto.
 - Verificación manual (2026-12-14): flujo completo pasado en Chrome headless contra el proyecto remoto con dos usuarios desechables; responsive 375/768/1280, teclado, foco en modales y borrado con dos cuentas.
 
 ### Verificación remota (2026-12-14)

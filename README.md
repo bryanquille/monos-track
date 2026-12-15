@@ -148,7 +148,9 @@ The local helper uses a temporary work directory and requires Docker.
 
 Vitest and React Testing Library run in jsdom and mock Supabase at the boundary, so the suite never hits the network. Tests live next to the code as `*.test.ts(x)`.
 
-CI runs `pnpm run test:coverage`; the thresholds in `vitest.config.ts` make the build fail if coverage drops. Coverage is measured over `src/features/**` and `src/shared/{hooks,lib,stores,schemas,utils}/**`. `src/app/**`, `src/routes/**`, type-only files, and generated files are excluded because they are thin wiring already covered by the guard/session tests.
+CI runs `pnpm run test:coverage`; the thresholds in `vitest.config.ts` make CI fail if coverage drops. Coverage is measured over `src/features/**` and `src/shared/{hooks,lib,stores,schemas,utils}/**`. `src/app/**`, `src/routes/**`, type-only files, and generated files are excluded because they are thin wiring already covered by the guard/session tests.
+
+The thresholds were set on 2026-12-15 from the measured baseline: 90% statements, lines, and functions and 75% branches globally, with higher per-domain values. They only move up; lowering one requires an explicit decision recorded in the backlog.
 
 ## Supabase setup
 
@@ -336,7 +338,9 @@ El ayudante usa un directorio temporal y requiere Docker.
 
 Vitest y React Testing Library se ejecutan en jsdom y mockean Supabase en el borde, así que la suite nunca hace peticiones de red. Los tests viven junto al código como `*.test.ts(x)`.
 
-CI ejecuta `pnpm run test:coverage`; los umbrales de `vitest.config.ts` hacen fallar el build si la cobertura baja. La cobertura se mide sobre `src/features/**` y `src/shared/{hooks,lib,stores,schemas,utils}/**`. Quedan fuera `src/app/**`, `src/routes/**`, los tipos y los archivos generados porque son wiring fino ya cubierto por los tests de guardas y sesión.
+CI ejecuta `pnpm run test:coverage`; los umbrales de `vitest.config.ts` hacen fallar CI si la cobertura baja. La cobertura se mide sobre `src/features/**` y `src/shared/{hooks,lib,stores,schemas,utils}/**`. Quedan fuera `src/app/**`, `src/routes/**`, los tipos y los archivos generados porque son wiring fino ya cubierto por los tests de guardas y sesión.
+
+Los umbrales se fijaron el 2026-12-15 sobre la cobertura medida: 90 % de sentencias, líneas y funciones y 75 % de ramas a nivel global, con valores más altos por dominio. Solo se suben; bajarlos exige una decisión explícita registrada en el backlog.
 
 ## Configuración de Supabase
 
