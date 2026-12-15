@@ -138,4 +138,98 @@ describe('movements api defense in depth', () => {
 
     expect(bucket.upload).not.toHaveBeenCalled()
   })
+
+  it('borra el recibo anterior solo después de confirmar el update (P1-9)', async () => {
+    const file = new File(['contenido'], 'nuevo.png', { type: 'image/png' })
+    bucket.upload.mockResolvedValue({ data: { path: 'user-1/nuevo.png' }, error: null })
+    bucket.remove.mockResolvedValue({ error: null })
+    query.maybeSingle.mockResolvedValue({ data: { id: 'movement-1' }, error: null })
+
+    await updateMovementInSupabase({
+      id: 'movement-1',
+      data: { ...movementData, receiptUpload: asFileList(file) },
+      oldReceiptPath: 'user-1/anterior.jpg',
+    })
+
+    expect(bucket.remove).toHaveBeenCalledWith(['user-1/anterior.jpg'])
+    expect(query.update).toHaveBeenCalledWith(
+      expect.objectContaining({ receipt_path: 'user-1/nuevo.png' }),
+    )
+  })
+
+  it('si falla la DB tras subir, limpia el recibo nuevo y conserva el anterior (P1-9)', async () => {
+    const file = new File(['contenido'], 'nuevo.png', { type: 'image/png' })
+    bucket.upload.mockResolvedValue({ data: { path: 'user-1/nuevo.png' }, error: null })
+    bucket.remove.mockResolvedValue({ error: null })
+    query.maybeSingle.mockResolvedValue({ data: null, error: null })
+
+    await expect(
+      updateMovementInSupabase({
+        id: 'movement-1',
+        data: { ...movementData, receiptUpload: asFileList(file) },
+        oldReceiptPath: 'user-1/anterior.jpg',
+      }),
+    ).rejects.toThrow('No se pudo actualizar el movimiento.')
+
+    expect(bucket.remove).toHaveBeenCalledTimes(1)
+    expect(bucket.remove).toHaveBeenCalledWith(['user-1/nuevo.png'])
+    expect(bucket.remove).not.toHaveBeenCalledWith(['user-1/anterior.jpg'])
+  })
+
+  it('conserva el recibo actual cuando no se sube uno nuevo', async () => {
+    query.maybeSingle.mockResolvedValue({ data: { id: 'movement-1' }, error: null })
+
+    await updateMovementInSupabase({
+      id: 'movement-1',
+      data: movementData,
+      oldReceiptPath: 'user-1/anterior.jpg',
+    })
+
+    expect(bucket.upload).not.toHaveBeenCalled()
+    expect(bucket.remove).not.toHaveBeenCalled()
+    expect(query.update).toHaveBeenCalledWith(
+      expect.objectContaining({ receipt_path: 'user-1/anterior.jpg' }),
+    )
+  })
+
+  it('si falla la subida, no toca la DB ni el recibo anterior', async () => {
+    const file = new File(['contenido'], 'nuevo.png', { type: 'image/png' })
+    bucket.upload.mockResolvedValue({ data: null, error: { message: 'fallo' } })
+
+    await expect(
+      updateMovementInSupabase({
+        id: 'movement-1',
+        data: { ...movementData, receiptUpload: asFileList(file) },
+        oldReceiptPath: 'user-1/anterior.jpg',
+      }),
+    ).rejects.toThrow('No se pudo subir el nuevo comprobante.')
+
+    expect(query.update).not.toHaveBeenCalled()
+    expect(bucket.remove).not.toHaveBeenCalled()
+  })
+
+  it('elimina la fila sin tocar Storage si el movimiento no tiene recibo', async () => {
+    query.maybeSingle.mockResolvedValue({ data: { id: 'movement-1' }, error: null })
+
+    await deleteMovementFromSupabase({ id: 'movement-1', receiptPath: null })
+
+    expect(bucket.remove).not.toHaveBeenCalled()
+  })
+
+  it('rechaza la operación sin sesión antes de tocar la DB', async () => {
+    vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({
+      data: { user: null },
+      error: { message: 'sin sesión' },
+    } as never)
+
+    await expect(
+      updateMovementInSupabase({
+        id: 'movement-1',
+        data: movementData,
+        oldReceiptPath: null,
+      }),
+    ).rejects.toThrow('No se puede verificar tu sesión.')
+
+    expect(supabase.from).not.toHaveBeenCalled()
+  })
 })

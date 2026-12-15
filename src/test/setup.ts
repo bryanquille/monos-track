@@ -6,6 +6,24 @@ afterEach(() => {
   cleanup()
 })
 
+// jsdom no implementa object URLs; los usa la previsualización del comprobante.
+if (!URL.createObjectURL) {
+  URL.createObjectURL = vi.fn(() => 'blob:receipt-preview')
+}
+
+if (!URL.revokeObjectURL) {
+  URL.revokeObjectURL = vi.fn()
+}
+
+// Algunos componentes miden elementos; jsdom no trae ResizeObserver.
+if (!window.ResizeObserver) {
+  window.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}
+
 // jsdom no implementa matchMedia; varios stores y componentes lo consultan al importarse.
 if (!window.matchMedia) {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({

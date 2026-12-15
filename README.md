@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-13.
+Last updated: 2026-12-15.
 
 ## Latest updates
 
@@ -25,9 +25,10 @@ Last updated: 2026-12-13.
 - Session recovery, dashboard fallback, and receipt/DB consistency fixes.
 - Database hardening: least-privilege grants, an index for `movements.user_id`, and RLS policies using `(select auth.uid())`.
 - Dependency audit reports 0 vulnerabilities; ESLint 10 and Prettier are configured, TypeScript strict mode is enabled, and TanStack Query lint rules are active.
+- Automated test suite for domain logic (movements, dashboard, auth, settings, and shared stores/hooks) with enforced coverage thresholds in CI.
 - React Compiler enabled through the Vite/Babel toolchain.
 
-> The `delete-account` Edge Function is deployed and verified with a local e2e run; remote QA with a disposable account is still pending.
+> The `delete-account` Edge Function is deployed and verified with a local e2e run and a remote disposable account (2026-12-14).
 
 ## Features
 
@@ -118,6 +119,9 @@ The Vite development server runs at `http://localhost:5173` by default.
 | `pnpm run dev`              | Start the Vite development server                       |
 | `pnpm run build`            | Run the TypeScript build and create a production bundle |
 | `pnpm run lint`             | Run ESLint across the repository                        |
+| `pnpm run test`             | Run the Vitest suite once                               |
+| `pnpm run test:watch`       | Run the Vitest suite in watch mode                      |
+| `pnpm run test:coverage`    | Run the suite with coverage and enforce thresholds      |
 | `pnpm run format`           | Format the repository with Prettier                     |
 | `pnpm run format:check`     | Check formatting without writing files                  |
 | `pnpm run preview`          | Preview the production build                            |
@@ -139,6 +143,12 @@ pnpm run db:local -- --help
 ```
 
 The local helper uses a temporary work directory and requires Docker.
+
+## Testing
+
+Vitest and React Testing Library run in jsdom and mock Supabase at the boundary, so the suite never hits the network. Tests live next to the code as `*.test.ts(x)`.
+
+CI runs `pnpm run test:coverage`; the thresholds in `vitest.config.ts` make the build fail if coverage drops. Coverage is measured over `src/features/**` and `src/shared/{hooks,lib,stores,schemas,utils}/**`. `src/app/**`, `src/routes/**`, type-only files, and generated files are excluded because they are thin wiring already covered by the guard/session tests.
 
 ## Supabase setup
 
@@ -167,11 +177,8 @@ The Edge Function must have access to Supabase secrets for `SUPABASE_URL`, `SUPA
 
 ## Current limitations
 
-- The custom-category browser e2e runs manually against the local stack; it is not part of CI yet.
-- Remote Settings manual QA (responsive, keyboard, and deletion with a disposable account) is still pending.
-- Several auth/UX improvements remain pending.
+- Browser e2e coverage is still manual; automating it in CI is tracked as P1-21.
 - Supabase pending items: leaked password protection (requires Pro), a `category` constraint (intentionally omitted for custom categories), and security headers.
-- Accessibility and query error/loading states remain pending.
 
 ## License
 
@@ -183,7 +190,7 @@ Released under the [MIT License](LICENSE).
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-10.
+Última actualización: 2026-12-15.
 
 ## Últimos cambios
 
@@ -206,9 +213,10 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Recuperación de sesión, fallback del dashboard y consistencia recibos/DB.
 - Hardening de base de datos: grants mínimos, índice para `movements.user_id` y políticas RLS con `(select auth.uid())`.
 - Auditoría de dependencias sin vulnerabilidades; ESLint 10 y Prettier configurados, TypeScript estricto y reglas de lint de TanStack Query activas.
+- Suite de tests del dominio (movimientos, dashboard, auth, configuración y stores/hooks compartidos) con umbrales de cobertura que bloquean CI.
 - React Compiler habilitado mediante el toolchain de Vite/Babel.
 
-> La Edge Function `delete-account` está desplegada y verificada con un e2e local; falta la prueba remota con una cuenta desechable.
+> La Edge Function `delete-account` está desplegada y verificada con e2e local y con una cuenta desechable en remoto (2026-12-14).
 
 ## Características
 
@@ -299,6 +307,9 @@ El servidor de desarrollo de Vite estará disponible en `http://localhost:5173` 
 | `pnpm run dev`              | Inicia el servidor de desarrollo de Vite                        |
 | `pnpm run build`            | Ejecuta el build de TypeScript y genera el bundle de producción |
 | `pnpm run lint`             | Ejecuta ESLint en todo el repositorio                           |
+| `pnpm run test`             | Ejecuta la suite de Vitest una vez                              |
+| `pnpm run test:watch`       | Ejecuta la suite de Vitest en modo watch                        |
+| `pnpm run test:coverage`    | Ejecuta la suite con cobertura y valida los umbrales            |
 | `pnpm run format`           | Formatea el repositorio con Prettier                            |
 | `pnpm run format:check`     | Comprueba el formato sin escribir archivos                      |
 | `pnpm run preview`          | Previsualiza el build de producción                             |
@@ -320,6 +331,12 @@ pnpm run db:local -- --help
 ```
 
 El ayudante usa un directorio temporal y requiere Docker.
+
+## Testing
+
+Vitest y React Testing Library se ejecutan en jsdom y mockean Supabase en el borde, así que la suite nunca hace peticiones de red. Los tests viven junto al código como `*.test.ts(x)`.
+
+CI ejecuta `pnpm run test:coverage`; los umbrales de `vitest.config.ts` hacen fallar el build si la cobertura baja. La cobertura se mide sobre `src/features/**` y `src/shared/{hooks,lib,stores,schemas,utils}/**`. Quedan fuera `src/app/**`, `src/routes/**`, los tipos y los archivos generados porque son wiring fino ya cubierto por los tests de guardas y sesión.
 
 ## Configuración de Supabase
 
@@ -348,11 +365,8 @@ La Edge Function necesita acceso a los secretos `SUPABASE_URL`, `SUPABASE_ANON_K
 
 ## Limitaciones actuales
 
-- El e2e de navegador de categorías custom se ejecuta manualmente contra el stack local; todavía no está en CI.
-- El QA manual remoto de Configuración (responsive, teclado y borrado con cuenta desechable) sigue pendiente.
-- Varias mejoras de autenticación/UX siguen pendientes.
+- La cobertura e2e de navegador sigue siendo manual; automatizarla en CI está registrada como P1-21.
 - Pendientes de Supabase: leaked password protection (requiere Pro), constraint de `category` (se omite a propósito por las categorías custom) y cabeceras de seguridad.
-- Accesibilidad y estados de error/carga de queries siguen pendientes.
 
 ## Licencia
 

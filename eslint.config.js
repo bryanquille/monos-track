@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'supabase/.temp', 'src/routeTree.gen.ts']),
+  globalIgnores(['dist', 'coverage', 'supabase/.temp', 'src/routeTree.gen.ts']),
   ...pluginQuery.configs['flat/recommended'],
   {
     files: ['**/*.{ts,tsx}'],
