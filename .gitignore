@@ -33,3 +33,10 @@ session-*.json
 *.njsproj
 *.sln
 *.sw?
+
+# MCP OAuth / local auth state (never commit)
+mcp-auth.json
+auth.json
+.opencode/auth.json
+.opencode/mcp-auth.json
+*.tokens.json
