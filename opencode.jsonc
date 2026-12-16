@@ -4,8 +4,8 @@
     "servers": {
       "supabase-monos": {
         "type": "remote",
-        "url": "https://mcp.supabase.com/mcp?project_ref=kzogcyfhlypjnuwbcuyv&read_only=true&features=docs,database,debugging"
-      }
-    }
-  }
+        "url": "https://mcp.supabase.com/mcp?project_ref=kzogcyfhlypjnuwbcuyv&read_only=true&features=docs,database,debugging",
+      },
+    },
+  },
 }
