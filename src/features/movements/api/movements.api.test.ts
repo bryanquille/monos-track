@@ -3,6 +3,7 @@ import { supabase } from '../../../shared/lib/supabase'
 import type { MovementsData } from '../schemas/movementsSchema'
 import {
   deleteMovementFromSupabase,
+  fetchMovementsPage,
   submitMovementToSupabase,
   updateMovementInSupabase,
 } from './movements.api'
@@ -13,6 +14,8 @@ interface QueryMock {
   insert: ReturnType<typeof vi.fn>
   eq: ReturnType<typeof vi.fn>
   select: ReturnType<typeof vi.fn>
+  order: ReturnType<typeof vi.fn>
+  range: ReturnType<typeof vi.fn>
   maybeSingle: ReturnType<typeof vi.fn>
 }
 
@@ -28,6 +31,8 @@ const createQueryMock = (): QueryMock => {
   query.insert = vi.fn()
   query.eq = vi.fn(() => query)
   query.select = vi.fn(() => query)
+  query.order = vi.fn(() => query)
+  query.range = vi.fn()
   query.maybeSingle = vi.fn()
   return query
 }
@@ -231,5 +236,55 @@ describe('movements api defense in depth', () => {
     ).rejects.toThrow('No se puede verificar tu sesión.')
 
     expect(supabase.from).not.toHaveBeenCalled()
+  })
+})
+
+describe('fetchMovementsPage', () => {
+  let query: QueryMock
+
+  beforeEach(() => {
+    query = createQueryMock()
+    vi.spyOn(supabase, 'from').mockReturnValue(query as never)
+  })
+
+  it('pide una página ordenada de forma estable y calcula la siguiente', async () => {
+    const rows = [{ id: 'movement-1' }, { id: 'movement-2' }]
+    query.range.mockResolvedValue({ data: rows, error: null, count: 25 })
+
+    const result = await fetchMovementsPage({ userId: 'user-1', page: 0, pageSize: 10 })
+
+    expect(query.select).toHaveBeenCalledWith('*', { count: 'exact' })
+    expect(query.eq).toHaveBeenCalledWith('user_id', 'user-1')
+    expect(query.order).toHaveBeenNthCalledWith(1, 'movement_date', { ascending: false })
+    expect(query.order).toHaveBeenNthCalledWith(2, 'created_at', { ascending: false })
+    expect(query.order).toHaveBeenNthCalledWith(3, 'id', { ascending: false })
+    expect(query.range).toHaveBeenCalledWith(0, 9)
+    expect(result).toEqual({ items: rows, totalCount: 25, nextPage: 1 })
+  })
+
+  it('devuelve nextPage null cuando ya no hay más filas', async () => {
+    const rows = [{ id: 'movement-21' }]
+    query.range.mockResolvedValue({ data: rows, error: null, count: 21 })
+
+    const result = await fetchMovementsPage({ userId: 'user-1', page: 2, pageSize: 10 })
+
+    expect(query.range).toHaveBeenCalledWith(20, 29)
+    expect(result).toEqual({ items: rows, totalCount: 21, nextPage: null })
+  })
+
+  it('tolera una respuesta sin filas ni total', async () => {
+    query.range.mockResolvedValue({ data: null, error: null, count: null })
+
+    const result = await fetchMovementsPage({ userId: 'user-1', page: 0, pageSize: 10 })
+
+    expect(result).toEqual({ items: [], totalCount: 0, nextPage: null })
+  })
+
+  it('propaga el error al cargar una página', async () => {
+    query.range.mockResolvedValue({ data: null, error: { message: 'Fallo DB' }, count: null })
+
+    await expect(fetchMovementsPage({ userId: 'user-1', page: 0, pageSize: 10 })).rejects.toThrow(
+      'Fallo DB',
+    )
   })
 })

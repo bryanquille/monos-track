@@ -1,4 +1,4 @@
-import type { FinancialDataListTypes } from '../../features/movements/pages/MovementsRegisterPage'
+import type { FinancialDataListTypes } from '../../features/movements/types/movementsTypes'
 import type { CustomCategory } from '../../features/settings/types/settingsTypes'
 
 export const makeMovement = (

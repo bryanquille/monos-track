@@ -1,5 +1,5 @@
 import { useDeleteMovement } from '../hooks/useDeleteMovement'
-import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
+import type { FinancialDataListTypes } from '../types/movementsTypes'
 import { cn } from '../../../shared/utils/cn'
 import { AlertTriangle, X } from 'lucide-react'
 import { formatDateOnly } from '../../../shared/utils/formatDateOnly'

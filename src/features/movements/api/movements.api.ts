@@ -1,5 +1,6 @@
 import { supabase } from '../../../shared/lib/supabase'
 import type { MovementOutput, MovementsData } from '../schemas/movementsSchema'
+import type { FinancialDataListTypes, MovementsPage } from '../types/movementsTypes'
 
 const RECEIPT_EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -26,6 +27,40 @@ export interface updateMovementInSupabasePropsTypes {
 export interface deleteMovementFromSupabasePropsTypes {
   id: string | undefined
   receiptPath?: string | null
+}
+
+export interface fetchMovementsPagePropsTypes {
+  userId: string
+  page: number
+  pageSize: number
+}
+
+export const fetchMovementsPage = async ({
+  userId,
+  page,
+  pageSize,
+}: fetchMovementsPagePropsTypes): Promise<MovementsPage> => {
+  const from = page * pageSize
+  const to = from + pageSize - 1
+
+  const { data, error, count } = await supabase
+    .from('movements')
+    .select('*', { count: 'exact' })
+    .eq('user_id', userId)
+    .order('movement_date', { ascending: false })
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .range(from, to)
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  const items = (data as FinancialDataListTypes[] | null) ?? []
+  const totalCount = count ?? 0
+  const nextPage = from + items.length < totalCount ? page + 1 : null
+
+  return { items, totalCount, nextPage }
 }
 
 export const submitMovementToSupabase = async (data: MovementsData) => {

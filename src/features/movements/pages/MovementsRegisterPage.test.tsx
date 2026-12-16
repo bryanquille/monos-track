@@ -1,20 +1,24 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { User } from '@supabase/supabase-js'
 import MovementsRegisterPage from './MovementsRegisterPage'
-import { supabase } from '../../../shared/lib/supabase'
 import { useAuthStore } from '../../auth/store/authStore'
 import { renderWithQueryClient } from '../../../test/utils/queryClient'
-import { createSupabaseQueryMock } from '../../../test/mocks/supabase'
 import { makeMovement } from '../../../test/factories/movements'
 
 const mocks = vi.hoisted(() => ({
   useCustomCategories: vi.fn(),
   refetchCategories: vi.fn(),
+  useMovements: vi.fn(),
+  fetchNextPage: vi.fn(),
 }))
 
 vi.mock('../../settings/hooks/useCustomCategories', () => ({
   useCustomCategories: mocks.useCustomCategories,
+}))
+
+vi.mock('../hooks/useMovements', () => ({
+  useMovements: mocks.useMovements,
 }))
 
 vi.mock('../components/MovementDetailsModal', () => ({
@@ -29,12 +33,20 @@ vi.mock('../components/MovementDeleteModal', () => ({
   default: () => <div>delete-modal</div>,
 }))
 
-describe('MovementsRegisterPage', () => {
-  let query: ReturnType<typeof createSupabaseQueryMock>
+const makeMovementsQuery = (overrides: Record<string, unknown> = {}) => ({
+  data: undefined,
+  isPending: true,
+  isError: false,
+  error: null,
+  hasNextPage: false,
+  isFetchingNextPage: false,
+  isFetchNextPageError: false,
+  fetchNextPage: mocks.fetchNextPage,
+  ...overrides,
+})
 
+describe('MovementsRegisterPage', () => {
   beforeEach(() => {
-    query = createSupabaseQueryMock()
-    vi.spyOn(supabase, 'from').mockReturnValue(query as never)
     mocks.useCustomCategories.mockReturnValue({
       data: [],
       isPending: false,
@@ -42,6 +54,8 @@ describe('MovementsRegisterPage', () => {
       refetch: mocks.refetchCategories,
     })
     mocks.refetchCategories.mockReset()
+    mocks.fetchNextPage.mockReset()
+    mocks.useMovements.mockReturnValue(makeMovementsQuery())
     useAuthStore.setState({ user: { id: 'user-1' } as User, isLoading: false })
   })
 
@@ -52,7 +66,6 @@ describe('MovementsRegisterPage', () => {
       isError: true,
       refetch: mocks.refetchCategories,
     })
-    query.order.mockResolvedValue({ data: [], error: null })
 
     renderWithQueryClient(<MovementsRegisterPage />)
 
@@ -65,42 +78,57 @@ describe('MovementsRegisterPage', () => {
     expect(mocks.refetchCategories).toHaveBeenCalled()
   })
 
-  it('muestra el estado de carga de los movimientos', async () => {
-    query.order.mockReturnValue(new Promise(() => {}))
-
+  it('muestra el estado de carga de los movimientos', () => {
     renderWithQueryClient(<MovementsRegisterPage />)
 
-    expect(await screen.findByText('Cargando movimientos...')).toBeInTheDocument()
+    expect(screen.getByText('Cargando movimientos...')).toBeInTheDocument()
   })
 
-  it('muestra el error de carga de movimientos', async () => {
-    query.order.mockResolvedValue({ data: null, error: { message: 'Fallo DB' } })
+  it('muestra el error inicial de carga de movimientos', () => {
+    mocks.useMovements.mockReturnValue(
+      makeMovementsQuery({
+        isPending: false,
+        isError: true,
+        error: new Error('Fallo DB'),
+      }),
+    )
 
     renderWithQueryClient(<MovementsRegisterPage />)
 
-    await waitFor(() =>
-      expect(screen.getByText('No se pudieron cargar los movimientos.')).toBeInTheDocument(),
-    )
+    expect(screen.getByText('No se pudieron cargar los movimientos.')).toBeInTheDocument()
     expect(screen.getByText('Fallo DB')).toBeInTheDocument()
   })
 
-  it('muestra el estado vacío', async () => {
-    query.order.mockResolvedValue({ data: [], error: null })
+  it('muestra el estado vacío', () => {
+    mocks.useMovements.mockReturnValue(
+      makeMovementsQuery({
+        data: { pages: [{ items: [], totalCount: 0, nextPage: null }], pageParams: [0] },
+        isPending: false,
+      }),
+    )
 
     renderWithQueryClient(<MovementsRegisterPage />)
 
-    expect(await screen.findByText('No hay movimientos registrados todavía.')).toBeInTheDocument()
+    expect(screen.getByText('No hay movimientos registrados todavía.')).toBeInTheDocument()
   })
 
-  it('cablea detalles, edición y borrado desde la lista', async () => {
-    query.order.mockResolvedValue({ data: [makeMovement()], error: null })
+  it('cablea detalles, edición y borrado desde la lista', () => {
+    mocks.useMovements.mockReturnValue(
+      makeMovementsQuery({
+        data: {
+          pages: [{ items: [makeMovement()], totalCount: 1, nextPage: null }],
+          pageParams: [0],
+        },
+        isPending: false,
+      }),
+    )
 
     renderWithQueryClient(<MovementsRegisterPage />)
 
-    const detailButton = await screen.findAllByRole('button', {
+    const detailButtons = screen.getAllByRole('button', {
       name: 'Ver detalles de Alimentación del 12-Dic-2026',
     })
-    fireEvent.click(detailButton[0])
+    fireEvent.click(detailButtons[0])
     expect(screen.getByText('details-modal')).toBeInTheDocument()
 
     const editButtons = screen.getAllByRole('button', {
@@ -114,5 +142,57 @@ describe('MovementsRegisterPage', () => {
     })
     fireEvent.click(deleteButtons[0])
     expect(screen.getByText('delete-modal')).toBeInTheDocument()
+  })
+
+  it('pide la siguiente página al pulsar cargar más', () => {
+    const firstPageItems = Array.from({ length: 10 }, (_, index) =>
+      makeMovement({
+        id: `movement-${index}`,
+        description: `Movimiento ${index}`,
+        movement_date: `2026-12-${String(12 - index).padStart(2, '0')}`,
+      }),
+    )
+    mocks.useMovements.mockReturnValue(
+      makeMovementsQuery({
+        data: {
+          pages: [{ items: firstPageItems, totalCount: 12, nextPage: 1 }],
+          pageParams: [0],
+        },
+        isPending: false,
+        hasNextPage: true,
+      }),
+    )
+
+    renderWithQueryClient(<MovementsRegisterPage />)
+
+    expect(screen.getByText('Mostrando 10 de 12')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cargar más movimientos (10 de 12)' }))
+
+    expect(mocks.fetchNextPage).toHaveBeenCalledTimes(1)
+  })
+
+  it('muestra el error de una página adicional sin ocultar la lista', () => {
+    mocks.useMovements.mockReturnValue(
+      makeMovementsQuery({
+        data: {
+          pages: [{ items: [makeMovement()], totalCount: 2, nextPage: 1 }],
+          pageParams: [0],
+        },
+        isPending: false,
+        isError: true,
+        isFetchNextPageError: true,
+        error: new Error('Sin red'),
+        hasNextPage: true,
+      }),
+    )
+
+    renderWithQueryClient(<MovementsRegisterPage />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'No se pudieron cargar más movimientos. Sin red',
+    )
+    expect(
+      screen.getAllByRole('button', { name: 'Editar Alimentación del 12-Dic-2026' }),
+    ).toHaveLength(2)
   })
 })

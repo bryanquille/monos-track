@@ -2,13 +2,13 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-15.
+Last updated: 2026-12-16.
 
 ## Latest updates
 
 - Protected application area for dashboard, movements, and settings.
 - Financial dashboard with monthly/year filters, summary cards, income vs. expense charts, and expense breakdowns.
-- Movement management with create, list, detail, edit, and delete flows, plus repeated-submission protection and safe date-only formatting.
+- Movement management with create, server-side paginated list, detail, edit, and delete flows, plus repeated-submission protection and safe date-only formatting.
 - Financial query cache scoped by authenticated user and application view, with cache cleanup on logout/account deletion.
 - Receipt image uploads and signed/private receipt access through Supabase Storage.
 - Complete Settings page:
@@ -192,13 +192,13 @@ Released under the [MIT License](LICENSE).
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-15.
+Última actualización: 2026-12-16.
 
 ## Últimos cambios
 
 - Zona protegida de la aplicación para dashboard, movimientos y configuración.
 - Dashboard financiero con filtros por mes/año, tarjetas de resumen, gráficos de ingresos vs. gastos y desglose de categorías.
-- Gestión de movimientos con crear, listar, ver detalle, editar y eliminar, protección frente a envíos repetidos y formato seguro de fechas.
+- Gestión de movimientos con crear, listado con paginación server-side, ver detalle, editar y eliminar, protección frente a envíos repetidos y formato seguro de fechas.
 - Caché financiera aislada por usuario y vista de la aplicación, con limpieza al cerrar sesión o eliminar la cuenta.
 - Subida de comprobantes y acceso privado/firmado desde Supabase Storage.
 - Página de Configuración completa:

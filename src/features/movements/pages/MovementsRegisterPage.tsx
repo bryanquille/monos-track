@@ -4,30 +4,15 @@ import { useState } from 'react'
 import MovementsRegisterForm from '../components/MovementsRegisterForm'
 import UserName from '../../../shared/components/UserName'
 import { MovementList } from '../components/MovementsList'
-import { useQuery } from '@tanstack/react-query'
-import { supabase } from '../../../shared/lib/supabase'
 import MovementDetailsModal from '../components/MovementDetailsModal'
 import { useReadMovement } from '../hooks/useReadMovement'
 import { useEditMovement } from '../hooks/useEditMovement'
 import MovementEditModal from '../components/MovementEditModal'
 import MovementDeleteModal from '../components/MovementDeleteModal'
 import { useDeleteMovementModal } from '../hooks/useDeleteMovementModal'
-import { financialDataKeys } from '../../../shared/lib/queryKeys'
 import { useAuthStore } from '../../auth/store/authStore'
 import { useCustomCategories } from '../../settings/hooks/useCustomCategories'
-
-export interface FinancialDataListTypes {
-  amount: number
-  category: string
-  created_at: string
-  description: string
-  id: string
-  movement_date: string
-  movement_type: 'income' | 'expense'
-  payment_method: string
-  receipt_path: string | null
-  user_id: string
-}
+import { useMovements } from '../hooks/useMovements'
 
 function MovementsRegisterPage() {
   const [isIncome, setIsIncome] = useState(true)
@@ -42,26 +27,18 @@ function MovementsRegisterPage() {
 
   // Get data for movements
   const {
-    data: movements,
+    data: movementsData,
     isPending,
     isError,
     error,
-  } = useQuery<FinancialDataListTypes[]>({
-    queryKey: financialDataKeys.movements(userId ?? ''),
-    enabled: Boolean(userId),
-    queryFn: async () => {
-      if (!userId) return []
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useMovements(userId)
 
-      const { data, error } = await supabase
-        .from('movements')
-        .select('*')
-        .eq('user_id', userId)
-        .order('movement_date', { ascending: false })
-
-      if (error) throw new Error(error.message)
-      return (data as FinancialDataListTypes[]) ?? []
-    },
-  })
+  const movements = movementsData?.pages.flatMap((page) => page.items) ?? []
+  const totalCount = movementsData?.pages[0]?.totalCount ?? 0
 
   // Read movement
   const { isDetailsModalOpen, selectedMovement, handleViewDetails, handleCloseModal } =
@@ -199,10 +176,17 @@ function MovementsRegisterPage() {
         <main className={cn('p-4 md:p-8')}>
           <MovementList
             movements={movements}
+            totalCount={totalCount}
             categories={customCategories}
             isPending={isPending}
-            isError={isError}
+            isError={isError && !movementsData}
             error={error}
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            loadMoreError={isFetchNextPageError ? error : null}
+            onLoadMore={() => {
+              void fetchNextPage()
+            }}
             onViewDetails={handleViewDetails}
             onEdit={handleOpenEdit}
             onDelete={handleOpenDelete}

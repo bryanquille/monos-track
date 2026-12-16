@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
+import type { FinancialDataListTypes } from '../types/movementsTypes'
 
 export const useEditMovement = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)

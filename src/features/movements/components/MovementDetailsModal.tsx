@@ -8,7 +8,7 @@ import {
   MessageSquareText,
   X,
 } from 'lucide-react'
-import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
+import type { FinancialDataListTypes } from '../types/movementsTypes'
 import { useSignedReceiptUrl } from '../hooks/useSignedReceiptUrl'
 import { cn } from '../../../shared/utils/cn'
 import type { CustomCategory } from '../../settings/types/settingsTypes'

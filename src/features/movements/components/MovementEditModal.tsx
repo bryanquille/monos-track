@@ -1,5 +1,5 @@
 import { useForm, useWatch } from 'react-hook-form'
-import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
+import type { FinancialDataListTypes } from '../types/movementsTypes'
 import { useUpdateMovement } from '../hooks/useUpdateMovement'
 import { useEffect, useId, useMemo } from 'react'
 import { MONEY_METHOD_CATEGORIES } from '../../../shared/constants/constants'

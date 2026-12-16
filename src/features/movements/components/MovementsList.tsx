@@ -1,8 +1,7 @@
 import { cn } from '../../../shared/utils/cn'
 import { Eye, Edit, Trash2, TriangleAlert } from 'lucide-react'
-import type { FinancialDataListTypes } from '../pages/MovementsRegisterPage'
+import type { FinancialDataListTypes } from '../types/movementsTypes'
 import { MONEY_METHOD_CATEGORIES } from '../../../shared/constants/constants'
-import { useState } from 'react'
 import Loader from '../../../shared/components/Loader'
 import type { CustomCategory } from '../../settings/types/settingsTypes'
 import { getCategoryInfo } from '../../settings/utils/categorySlug'
@@ -11,9 +10,14 @@ import { formatDateOnly } from '../../../shared/utils/formatDateOnly'
 interface MovementListProps {
   movements: FinancialDataListTypes[] | undefined
   categories: CustomCategory[]
+  totalCount?: number
   isPending?: boolean
   isError?: boolean
   error?: Error | null
+  hasNextPage?: boolean
+  isFetchingNextPage?: boolean
+  loadMoreError?: Error | null
+  onLoadMore?: () => void
   onViewDetails: (movement: FinancialDataListTypes) => void
   onEdit: (movement: FinancialDataListTypes) => void
   onDelete: (movement: FinancialDataListTypes) => void
@@ -22,15 +26,18 @@ interface MovementListProps {
 export const MovementList = ({
   movements,
   categories,
+  totalCount,
   isPending,
   isError,
   error,
+  hasNextPage = false,
+  isFetchingNextPage = false,
+  loadMoreError,
+  onLoadMore,
   onViewDetails,
   onEdit,
   onDelete,
 }: MovementListProps) => {
-  const [visibleCount, setVisibleCount] = useState<number>(10)
-
   if (isPending) {
     return (
       <div className="w-full p-8 flex justify-center">
@@ -60,27 +67,27 @@ export const MovementList = ({
     )
   }
 
-  const visibleMovements = movements.slice(0, visibleCount)
-  const hasMoreItems = visibleCount < movements.length
-
   const getActionLabel = (action: string, item: FinancialDataListTypes) => {
     const { label } = getCategoryInfo(item.movement_type, item.category, categories)
     return `${action} ${label} del ${formatDateOnly(item.movement_date)}`
-  }
-
-  const handleLoadMore = () => {
-    setVisibleCount((prev) => prev + 10)
   }
 
   return (
     <>
       {}
       <div className="w-full space-y-4">
-        <h3 className="text-lg font-semibold px-2">Historial de Movimientos</h3>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 px-2">
+          <h3 className="text-lg font-semibold">Historial de Movimientos</h3>
+          {typeof totalCount === 'number' && totalCount > 0 && (
+            <p className="text-xs text-secondary-light/70 dark:text-neutral-dark/70">
+              Mostrando {movements.length} de {totalCount}
+            </p>
+          )}
+        </div>
 
         {/* MOBILE VIEW: VERTICALLY STACKED CARDS */}
         <div className="block md:hidden space-y-3">
-          {visibleMovements.map((item) => (
+          {movements.map((item) => (
             <div
               key={item.id}
               className={cn(
@@ -162,7 +169,7 @@ export const MovementList = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-secondary-light/30 dark:divide-neutral-dark/30 text-sm">
-              {visibleMovements.map((item) => (
+              {movements.map((item) => (
                 <tr
                   key={item.id}
                   className="hover:bg-neutral-light/50 dark:hover:bg-primary-dark/50 transition-colors"
@@ -232,20 +239,32 @@ export const MovementList = ({
         </div>
 
         {/* Button to load more elements */}
-        {hasMoreItems && (
-          <div className="flex justify-center pt-4">
-            <button
-              onClick={handleLoadMore}
-              className={cn(
-                'px-6 py-2.5 rounded-lg font-medium text-sm transition-colors cursor-pointer',
-                'bg-primary text-white',
-                'border border-blue-600',
-                'hover:opacity-60',
-              )}
-            >
-              Cargar más movimientos ({Math.min(visibleCount, movements.length)} de{' '}
-              {movements.length})
-            </button>
+        {(loadMoreError || hasNextPage) && (
+          <div className="flex flex-col items-center gap-2 pt-4">
+            {loadMoreError && (
+              <p role="alert" className="text-center text-sm text-red-600 dark:text-red-400">
+                No se pudieron cargar más movimientos. {loadMoreError.message}
+              </p>
+            )}
+            {hasNextPage && (
+              <button
+                type="button"
+                onClick={onLoadMore}
+                disabled={isFetchingNextPage}
+                className={cn(
+                  'px-6 py-2.5 rounded-lg font-medium text-sm transition-colors cursor-pointer',
+                  'bg-primary text-white',
+                  'border border-blue-600',
+                  'hover:opacity-60 disabled:opacity-60 disabled:cursor-not-allowed',
+                )}
+              >
+                {isFetchingNextPage
+                  ? 'Cargando más movimientos...'
+                  : typeof totalCount === 'number'
+                    ? `Cargar más movimientos (${movements.length} de ${totalCount})`
+                    : 'Cargar más movimientos'}
+              </button>
+            )}
           </div>
         )}
       </div>
