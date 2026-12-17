@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-16.
+Last updated: 2026-12-17.
 
 ## Latest updates
 
@@ -23,7 +23,7 @@ Last updated: 2026-12-16.
 - Cross-platform local Supabase runner for Windows/WSL and native Linux.
 - Dashboard chart filters and movement data loading corrected, including year/month boundaries.
 - Session recovery, dashboard fallback, and receipt/DB consistency fixes.
-- Database hardening: least-privilege grants, an index for `movements.user_id`, and RLS policies using `(select auth.uid())`.
+- Database hardening: least-privilege grants, explicit grants for new objects in `public`, an index for `movements.user_id`, and RLS policies using `(select auth.uid())`; Storage is limited globally and per bucket to 5 MB.
 - Dependency audit reports 0 vulnerabilities; ESLint 10 and Prettier are configured, TypeScript strict mode is enabled, and TanStack Query lint rules are active.
 - Automated test suite for domain logic (movements, dashboard, auth, settings, and shared stores/hooks) with enforced coverage thresholds in CI.
 - React Compiler enabled through the Vite/Babel toolchain.
@@ -154,7 +154,7 @@ The thresholds were set on 2026-12-15 from the measured baseline: 90% statements
 
 ## Supabase setup
 
-The database migrations include movement receipts, private bucket configuration, owner-based storage paths, and per-user custom categories with RLS.
+The database migrations include movement receipts, private bucket configuration, owner-based storage paths, per-user custom categories with RLS, and default privileges that do not auto-expose new objects in `public`; grant access explicitly in each migration. The local config disables `auto_expose_new_tables` and uses a 5 MB global Storage limit.
 
 To deploy the account deletion function:
 
@@ -192,7 +192,7 @@ Released under the [MIT License](LICENSE).
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-16.
+Última actualización: 2026-12-17.
 
 ## Últimos cambios
 
@@ -213,7 +213,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Lanzador local de Supabase compatible con Windows/WSL y Linux nativo.
 - Correcciones en los filtros de dashboard, carga de movimientos y límites entre años/meses.
 - Recuperación de sesión, fallback del dashboard y consistencia recibos/DB.
-- Hardening de base de datos: grants mínimos, índice para `movements.user_id` y políticas RLS con `(select auth.uid())`.
+- Hardening de base de datos: grants mínimos, grants explícitos para objetos nuevos en `public`, índice para `movements.user_id` y políticas RLS con `(select auth.uid())`; Storage limitado globalmente y por bucket a 5 MB.
 - Auditoría de dependencias sin vulnerabilidades; ESLint 10 y Prettier configurados, TypeScript estricto y reglas de lint de TanStack Query activas.
 - Suite de tests del dominio (movimientos, dashboard, auth, configuración y stores/hooks compartidos) con umbrales de cobertura que bloquean CI.
 - React Compiler habilitado mediante el toolchain de Vite/Babel.
@@ -344,7 +344,7 @@ Los umbrales se fijaron el 2026-12-15 sobre la cobertura medida: 90 % de sentenc
 
 ## Configuración de Supabase
 
-Las migraciones incluyen recibos de movimientos, configuración del bucket privado, rutas de Storage asociadas al propietario y categorías personalizadas por usuario con RLS.
+Las migraciones incluyen recibos de movimientos, configuración del bucket privado, rutas de Storage asociadas al propietario, categorías personalizadas por usuario con RLS y privilegios por defecto que no auto-exponen objetos nuevos en `public`; concede acceso explícitamente en cada migración. La configuración local desactiva `auto_expose_new_tables` y usa un límite global de Storage de 5 MB.
 
 Para desplegar la función de eliminación de cuenta:
 
