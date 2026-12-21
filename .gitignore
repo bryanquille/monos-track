@@ -19,6 +19,11 @@ coverage
 # Supabase CLI
 supabase/.temp/
 
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+
 # OpenCode session exports (private, never commit)
 session-*.md
 session-*.json

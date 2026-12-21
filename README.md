@@ -165,6 +165,23 @@ pnpm exec supabase functions deploy delete-account
 
 The Edge Function reads the auto-injected `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS`, and `SUPABASE_SECRET_KEYS` secrets (using the `default` key). During the API key migration it falls back to the legacy `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` variables.
 
+## Deployment (Cloudflare Workers)
+
+The repository is configured as a Cloudflare Worker with static assets (`wrangler.jsonc`), serving `dist/` with SPA fallback. In Cloudflare Workers Builds use:
+
+- Build command: `pnpm run build`
+- Deploy command: `npx wrangler deploy`
+- Build variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (publishable browser key only; never configure the Supabase secret key)
+
+To verify the production build locally:
+
+```bash
+pnpm run build
+pnpm exec wrangler dev
+```
+
+Configure the Supabase Auth Site URL and Redirect URLs with the deployed `workers.dev` URL. After verifying authentication and account deletion in production, deactivate the legacy Supabase API keys.
+
 ## Implementation notes
 
 - `src/main.tsx` creates the React Query client and renders the application.
@@ -354,6 +371,23 @@ pnpm exec supabase functions deploy delete-account
 ```
 
 La Edge Function lee los secretos inyectados `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS` y `SUPABASE_SECRET_KEYS` (usando la key `default`). Durante la migración de API keys usa como fallback las variables legacy `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`.
+
+## Despliegue (Cloudflare Workers)
+
+El repositorio está configurado como un Worker de Cloudflare con assets estáticos (`wrangler.jsonc`), que sirve `dist/` con fallback SPA. En Cloudflare Workers Builds usa:
+
+- Comando de build: `pnpm run build`
+- Comando de deploy: `npx wrangler deploy`
+- Variables de build: `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (solo la publishable key del navegador; nunca configures la secret key de Supabase)
+
+Para verificar el build de producción en local:
+
+```bash
+pnpm run build
+pnpm exec wrangler dev
+```
+
+Configura Site URL y Redirect URLs en Supabase Auth con la URL `workers.dev` desplegada. Después de verificar autenticación y eliminación de cuenta en producción, desactiva las API keys legacy de Supabase.
 
 ## Notas clave de implementación
 
