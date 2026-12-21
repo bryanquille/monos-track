@@ -173,6 +173,8 @@ The repository is configured as a Cloudflare Worker with static assets (`wrangle
 - Deploy command: `npx wrangler deploy`
 - Build variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (publishable browser key only; never configure the Supabase secret key)
 
+Security headers are defined in `public/_headers` and applied by Workers Static Assets.
+
 To verify the production build locally:
 
 ```bash
@@ -197,7 +199,7 @@ Configure the Supabase Auth Site URL and Redirect URLs with the deployed `worker
 ## Current limitations
 
 - Browser e2e coverage is still manual; automating it in CI is tracked as P1-21.
-- Supabase pending items: leaked password protection (requires Pro), a `category` constraint (intentionally omitted for custom categories), and security headers.
+- Supabase pending items: leaked password protection (requires Pro) and a `category` constraint (intentionally omitted for custom categories).
 
 ## License
 
@@ -380,6 +382,8 @@ El repositorio está configurado como un Worker de Cloudflare con assets estáti
 - Comando de deploy: `npx wrangler deploy`
 - Variables de build: `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (solo la publishable key del navegador; nunca configures la secret key de Supabase)
 
+Las cabeceras de seguridad se definen en `public/_headers` y las aplica Workers Static Assets.
+
 Para verificar el build de producción en local:
 
 ```bash
@@ -404,7 +408,7 @@ Configura Site URL y Redirect URLs en Supabase Auth con la URL `workers.dev` des
 ## Limitaciones actuales
 
 - La cobertura e2e de navegador sigue siendo manual; automatizarla en CI está registrada como P1-21.
-- Pendientes de Supabase: leaked password protection (requiere Pro), constraint de `category` (se omite a propósito por las categorías custom) y cabeceras de seguridad.
+- Pendientes de Supabase: leaked password protection (requiere Pro) y constraint de `category` (se omite a propósito por las categorías custom).
 
 ## Licencia
 
