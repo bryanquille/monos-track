@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-17.
+Last updated: 2026-12-20.
 
 ## Latest updates
 
@@ -27,6 +27,8 @@ Last updated: 2026-12-17.
 - Dependency audit reports 0 vulnerabilities; ESLint 10 and Prettier are configured, TypeScript strict mode is enabled, and TanStack Query lint rules are active.
 - Automated test suite for domain logic (movements, dashboard, auth, settings, and shared stores/hooks) with enforced coverage thresholds in CI.
 - React Compiler enabled through the Vite/Babel toolchain.
+- Cloudflare Workers Static Assets deployment (`wrangler.jsonc`) with `public/_headers` security headers (CSP, HSTS, frame, referrer, permissions, nosniff); the pre-paint theme script is served from `/theme-init.js` and `font-src` allows the inline Vite font subset.
+- Browser client and `delete-account` Edge Function migrated to Supabase's new publishable/secret API keys; production verified and legacy JWT-based API keys disabled.
 
 > The `delete-account` Edge Function is deployed and verified with a local e2e run and a remote disposable account (2026-12-14).
 
@@ -163,7 +165,7 @@ pnpm exec supabase login
 pnpm exec supabase functions deploy delete-account
 ```
 
-The Edge Function reads the auto-injected `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS`, and `SUPABASE_SECRET_KEYS` secrets (using the `default` key). During the API key migration it falls back to the legacy `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` variables.
+The Edge Function reads the auto-injected `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS`, and `SUPABASE_SECRET_KEYS` secrets (using the `default` key). The legacy `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` variables remain only as a compatibility fallback; production uses the new keys and legacy JWT-based API keys are disabled.
 
 ## Deployment (Cloudflare Workers)
 
@@ -182,7 +184,7 @@ pnpm run build
 pnpm exec wrangler dev
 ```
 
-Configure the Supabase Auth Site URL and Redirect URLs with the deployed `workers.dev` URL. After verifying authentication and account deletion in production, deactivate the legacy Supabase API keys.
+Configure the Supabase Auth Site URL and Redirect URLs with the deployed `workers.dev` URL. The deployed app was verified in production and the legacy Supabase API keys were deactivated.
 
 ## Implementation notes
 
@@ -211,7 +213,7 @@ Released under the [MIT License](LICENSE).
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-17.
+Última actualización: 2026-12-20.
 
 ## Últimos cambios
 
@@ -236,6 +238,8 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Auditoría de dependencias sin vulnerabilidades; ESLint 10 y Prettier configurados, TypeScript estricto y reglas de lint de TanStack Query activas.
 - Suite de tests del dominio (movimientos, dashboard, auth, configuración y stores/hooks compartidos) con umbrales de cobertura que bloquean CI.
 - React Compiler habilitado mediante el toolchain de Vite/Babel.
+- Despliegue en Cloudflare Workers Static Assets (`wrangler.jsonc`) con cabeceras de seguridad en `public/_headers` (CSP, HSTS, frame, referrer, permissions, nosniff); el script de tema previo al primer paint se sirve desde `/theme-init.js` y `font-src` permite el subset de fuente inline de Vite.
+- Cliente de navegador y Edge Function `delete-account` migrados a las nuevas API keys publishable/secret de Supabase; producción verificada y API keys JWT legacy desactivadas.
 
 > La Edge Function `delete-account` está desplegada y verificada con e2e local y con una cuenta desechable en remoto (2026-12-14).
 
@@ -372,7 +376,7 @@ pnpm exec supabase login
 pnpm exec supabase functions deploy delete-account
 ```
 
-La Edge Function lee los secretos inyectados `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS` y `SUPABASE_SECRET_KEYS` (usando la key `default`). Durante la migración de API keys usa como fallback las variables legacy `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`.
+La Edge Function lee los secretos inyectados `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS` y `SUPABASE_SECRET_KEYS` (usando la key `default`). Las variables legacy `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` quedan solo como fallback de compatibilidad; producción usa las nuevas keys y las API keys JWT legacy están desactivadas.
 
 ## Despliegue (Cloudflare Workers)
 
@@ -391,7 +395,7 @@ pnpm run build
 pnpm exec wrangler dev
 ```
 
-Configura Site URL y Redirect URLs en Supabase Auth con la URL `workers.dev` desplegada. Después de verificar autenticación y eliminación de cuenta en producción, desactiva las API keys legacy de Supabase.
+Configura Site URL y Redirect URLs en Supabase Auth con la URL `workers.dev` desplegada. La app desplegada se verificó en producción y las API keys legacy de Supabase quedaron desactivadas.
 
 ## Notas clave de implementación
 
