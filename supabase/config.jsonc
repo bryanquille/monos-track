@@ -36,6 +36,12 @@
     },
   },
 
+  "functions": {
+    "delete-account": {
+      "verify_jwt": true,
+    },
+  },
+
   "db": {
     // Port to use for the local database URL.
     "port": 54322,

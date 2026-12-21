@@ -8,6 +8,7 @@ const corsHeaders = {
 
 const RECEIPTS_BUCKET = 'receipts'
 const REMOVE_BATCH_SIZE = 100
+const DEFAULT_API_KEY_NAME = 'default'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -17,6 +18,37 @@ const json = (body: unknown, status = 200) =>
       'Content-Type': 'application/json',
     },
   })
+
+// Supabase inyecta las nuevas API keys como un objeto JSON por nombre:
+// { "default": "..." }. Se prioriza la key nueva y se usa la legacy como
+// fallback temporal mientras se desactivan las claves antiguas.
+const parseApiKeys = (raw: string | undefined): Record<string, unknown> => {
+  if (!raw) return {}
+
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    return parsed as Record<string, unknown>
+  } catch {
+    return {}
+  }
+}
+
+const readApiKey = (
+  jsonVar: 'SUPABASE_PUBLISHABLE_KEYS' | 'SUPABASE_SECRET_KEYS',
+  legacyVar: 'SUPABASE_ANON_KEY' | 'SUPABASE_SERVICE_ROLE_KEY',
+): string | undefined => {
+  const key = parseApiKeys(Deno.env.get(jsonVar))[DEFAULT_API_KEY_NAME]
+
+  if (typeof key === 'string' && key.length > 0) return key
+
+  const legacyKey = Deno.env.get(legacyVar)
+  if (legacyKey) {
+    console.warn(`Usando ${legacyVar} legacy: falta ${jsonVar}.${DEFAULT_API_KEY_NAME}`)
+  }
+
+  return legacyKey
+}
 
 const removeUserReceipts = async (
   admin: ReturnType<typeof createClient>,
@@ -67,10 +99,10 @@ Deno.serve(async (req) => {
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
-  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  const publishableKey = readApiKey('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY')
+  const secretKey = readApiKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY')
 
-  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+  if (!supabaseUrl || !publishableKey || !secretKey) {
     return json({ error: 'Configuración incompleta' }, 500)
   }
 
@@ -80,7 +112,7 @@ Deno.serve(async (req) => {
     return json({ error: 'No autorizado' }, 401)
   }
 
-  const userClient = createClient(supabaseUrl, anonKey, {
+  const userClient = createClient(supabaseUrl, publishableKey, {
     global: { headers: { Authorization: authHeader } },
   })
 
@@ -108,7 +140,7 @@ Deno.serve(async (req) => {
     return json({ error: 'Frase de confirmación inválida' }, 400)
   }
 
-  const admin = createClient(supabaseUrl, serviceRoleKey, {
+  const admin = createClient(supabaseUrl, secretKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,

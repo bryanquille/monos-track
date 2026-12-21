@@ -163,7 +163,7 @@ pnpm exec supabase login
 pnpm exec supabase functions deploy delete-account
 ```
 
-The Edge Function must have access to Supabase secrets for `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
+The Edge Function reads the auto-injected `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS`, and `SUPABASE_SECRET_KEYS` secrets (using the `default` key). During the API key migration it falls back to the legacy `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` variables.
 
 ## Implementation notes
 
@@ -353,7 +353,7 @@ pnpm exec supabase login
 pnpm exec supabase functions deploy delete-account
 ```
 
-La Edge Function necesita acceso a los secretos `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`.
+La Edge Function lee los secretos inyectados `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS` y `SUPABASE_SECRET_KEYS` (usando la key `default`). Durante la migración de API keys usa como fallback las variables legacy `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## Notas clave de implementación
 
