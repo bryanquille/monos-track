@@ -118,6 +118,14 @@ describe('Toaster', () => {
     expect(screen.queryByText('Temporal')).not.toBeInTheDocument()
   })
 
+  it('usa una capa superior al header y al menú móvil', () => {
+    render(<Toaster />)
+
+    const container = document.body.querySelector('.pointer-events-none.fixed.inset-x-0')
+    expect(container).toHaveClass('z-[60]')
+    expect(container).not.toHaveClass('z-50')
+  })
+
   it('limita la pila visible a cuatro toasts', () => {
     render(<Toaster />)
 

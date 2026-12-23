@@ -141,7 +141,7 @@ function EmojiPickerField({
           role="dialog"
           aria-label="Selector de emoji"
           className={cn(
-            'absolute top-full left-0 right-0 z-50 mt-2 overflow-hidden rounded-xl border shadow-xl sm:left-auto sm:right-0 sm:w-[min(22rem,calc(100vw-2rem))]',
+            'absolute top-full left-0 right-0 z-30 mt-2 overflow-hidden rounded-xl border shadow-xl sm:left-auto sm:right-0 sm:w-[min(22rem,calc(100vw-2rem))]',
             'border-secondary-light/20 bg-white dark:border-neutral-light/20 dark:bg-tertiary-dark',
             panelClassName,
           )}

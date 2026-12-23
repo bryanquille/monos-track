@@ -34,6 +34,7 @@ Last updated: 2026-12-22.
 - All native selects now use a shared themed `Select` component with explicit light/dark control and option colors (WCAG AA), plus an animated `ChevronDown` indicator driven by the native `select:open` state (with a JS fallback) that rotates smoothly on open/close and respects reduced motion.
 - Settings category form: the "Añadir" button now aligns at the bottom with the name input and emoji picker on desktop instead of sticking to the top of the row.
 - Responsive pass for 320–1280px and landscape: dynamic viewport heights (`dvh`) with scrollable auth screens, `ResizeObserver`-driven header offsets, mobile menu that closes at `md` and releases scroll lock, modals with internal scroll and stacked mobile buttons, inline password strength panel, and touch-friendly movement actions and charts without horizontal overflow.
+- Mobile menu layering fixed with an explicit z-index scale (emoji picker 30, backdrop 40, header/menu 50, toasts 60), so positioned page controls (`Select` wrappers, Ingreso/Gasto toggle) no longer paint above the dimmed backdrop.
 
 > The `delete-account` Edge Function is deployed and verified with a local e2e run and a remote disposable account (2026-12-14).
 
@@ -253,6 +254,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Todos los selects nativos usan un componente compartido `Select` con colores explícitos de control y opciones en claro/oscuro (WCAG AA) y una flecha `ChevronDown` animada que sigue el estado nativo `select:open` (con fallback JS), rota suavemente al abrir/cerrar y respeta `prefers-reduced-motion`.
 - Formulario de categorías en Configuración: el botón «Añadir» ahora se alinea por abajo con el input de nombre y el selector de emoji en escritorio en lugar de quedar arriba de la fila.
 - Revisión responsive de 320 a 1280 px y landscape: alturas dinámicas (`dvh`) con pantallas de acceso desplazables, cabecera medida con `ResizeObserver`, menú móvil que se cierra en `md` y libera el bloqueo de scroll, modales con scroll interno y botones apilados en móvil, panel de fortaleza de contraseña en línea, acciones táctiles en movimientos y gráficos sin desbordamiento horizontal.
+- Capas del menú móvil corregidas con una escala explícita de z-index (selector de emoji 30, backdrop 40, header/menú 50, toasts 60), de modo que los controles posicionados de la página (selects y toggle Ingreso/Gasto) ya no se pintan por encima del fondo atenuado.
 
 > La Edge Function `delete-account` está desplegada y verificada con e2e local y con una cuenta desechable en remoto (2026-12-14).
 

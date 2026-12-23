@@ -114,9 +114,11 @@ describe('EmojiPickerField', () => {
       'sm:left-auto',
       'sm:right-0',
       'sm:w-[min(22rem,calc(100vw-2rem))]',
+      'z-30',
       'bg-white',
       'dark:bg-tertiary-dark',
     )
+    expect(panel).not.toHaveClass('z-50')
 
     await screen.findByTestId('emoji-picker-mock')
 
