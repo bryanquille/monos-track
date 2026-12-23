@@ -7,7 +7,7 @@ interface FullScreenLoaderProps {
 
 function FullScreenLoader({ text }: FullScreenLoaderProps) {
   return (
-    <div className={cn('w-full h-full min-h-screen grid place-items-center')}>
+    <div className={cn('w-full h-full min-h-dvh grid place-items-center')}>
       <Loader text={text} />
     </div>
   )

@@ -113,7 +113,7 @@ describe('EmojiPickerField', () => {
       'right-0',
       'sm:left-auto',
       'sm:right-0',
-      'sm:w-[22rem]',
+      'sm:w-[min(22rem,calc(100vw-2rem))]',
       'bg-white',
       'dark:bg-tertiary-dark',
     )
@@ -139,6 +139,16 @@ describe('EmojiPickerField', () => {
 
     fireEvent.click(trigger)
     expect(screen.queryByRole('dialog', { name: 'Selector de emoji' })).not.toBeInTheDocument()
+  })
+
+  it('permite alinear el panel a la izquierda dentro de un modal', async () => {
+    renderField({ panelClassName: 'sm:left-0 sm:right-auto' })
+
+    await openPicker()
+    const panel = screen.getByRole('dialog', { name: 'Selector de emoji' })
+
+    expect(panel).toHaveClass('sm:left-0', 'sm:right-auto')
+    expect(panel).not.toHaveClass('sm:left-auto', 'sm:right-0')
   })
 
   it('adapta colorScheme al tema oscuro', async () => {

@@ -57,9 +57,9 @@ function MovementDetailsModal({
       onClose={handleCloseModal}
       labelledBy="movement-details-title"
       className={cn(
-        'w-full h-full max-w-140 overflow-y-auto bg-white p-4',
+        'w-full h-dvh max-w-140 overflow-y-auto bg-white p-4 sm:p-6',
         'shadow-lg shadow-tertiary-light/40 dark:bg-primary-dark dark:shadow-secondary-dark/40',
-        'md:h-[unset] md:max-h-11/12 md:rounded-2xl',
+        'md:h-auto md:max-h-[calc(100dvh-2rem)] md:rounded-2xl',
       )}
     >
       <header className={cn('pb-4 mb-8 flex flex-col gap-6 border-b border-neutral-light')}>
@@ -83,8 +83,12 @@ function MovementDetailsModal({
             />
           </button>
         </div>
-        <div className={cn('flex justify-between')}>
-          <div className="flex items-start gap-2.5">
+        <div
+          className={cn(
+            'flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4',
+          )}
+        >
+          <div className="flex min-w-0 items-start gap-2.5">
             {movement?.movement_type === 'income' ? (
               <div className={cn('p-2 rounded-full shrink-0 grid place-items-center bg-green-100')}>
                 <BanknoteArrowUp size={36} className={cn('text-green-600')} />
@@ -94,7 +98,7 @@ function MovementDetailsModal({
                 <BanknoteArrowDown size={36} className={cn('text-red-500')} />
               </div>
             )}
-            <div>
+            <div className="min-w-0">
               <p
                 className={cn(
                   'w-fit mb-1 px-3 py-1.5 rounded-xl font-semibold',
@@ -105,24 +109,26 @@ function MovementDetailsModal({
               >
                 {movement?.movement_type === 'income' ? 'Ingreso' : 'Gasto'}
               </p>
-              <p className={cn('font-semibold text-nowrap')}>{categoryLabel}</p>
+              <p className={cn('font-semibold break-words')}>{categoryLabel}</p>
             </div>
           </div>
-          <p className={cn('font-Geist-Mono font-bold text-3xl')}>${movement.amount.toFixed(2)}</p>
+          <p className={cn('shrink-0 font-Geist-Mono font-bold text-2xl sm:text-3xl')}>
+            ${movement.amount.toFixed(2)}
+          </p>
         </div>
       </header>
       <main className={cn('flex flex-col gap-4', 'md:flex-row md:justify-between')}>
-        <div>
-          <div className={cn('mb-4 flex justify-between items-start gap-4 md:flex-col')}>
+        <div className="min-w-0">
+          <div className={cn('mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-1')}>
             <div className={cn('flex items-start gap-2')}>
-              <div className={cn('p-2 rounded-lg bg-secondary-dark/30')}>
-                <Calendar className={cn('text-primary')} />
+              <div className={cn('shrink-0 rounded-lg bg-secondary-dark/30 p-2')}>
+                <Calendar className={cn('text-primary')} aria-hidden="true" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h4
                   className={cn(
-                    'uppercase font-semibold text-xs text-secondary-light/60',
-                    'dark:text-neutral-dark/60',
+                    'uppercase font-semibold text-xs text-gray-text',
+                    'dark:text-neutral-light',
                   )}
                 >
                   Fecha del movimiento:
@@ -131,36 +137,36 @@ function MovementDetailsModal({
               </div>
             </div>
             <div className={cn('flex items-start gap-2')}>
-              <div className={cn('p-2 rounded-lg bg-secondary-dark/30')}>
-                <CreditCard className={cn('text-primary')} />
+              <div className={cn('shrink-0 rounded-lg bg-secondary-dark/30 p-2')}>
+                <CreditCard className={cn('text-primary')} aria-hidden="true" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h4
                   className={cn(
-                    'uppercase font-semibold text-xs text-secondary-light/60',
-                    'dark:text-neutral-dark/60',
+                    'uppercase font-semibold text-xs text-gray-text',
+                    'dark:text-neutral-light',
                   )}
                 >
                   Método de pago:
                 </h4>
-                <p className={cn('font-medium')}>{paymentMethodLabel}</p>
+                <p className={cn('font-medium break-words')}>{paymentMethodLabel}</p>
               </div>
             </div>
           </div>
           <div className={cn('flex items-start gap-2')}>
-            <div className={cn('p-2 rounded-lg bg-secondary-dark/30')}>
-              <MessageSquareText className={cn('text-primary')} />
+            <div className={cn('shrink-0 rounded-lg bg-secondary-dark/30 p-2')}>
+              <MessageSquareText className={cn('text-primary')} aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h4
                 className={cn(
-                  'uppercase font-semibold text-xs text-secondary-light/60',
-                  'dark:text-neutral-dark/60',
+                  'uppercase font-semibold text-xs text-gray-text',
+                  'dark:text-neutral-light',
                 )}
               >
                 Descripción:
               </h4>
-              <p className={cn('font-medium')}>
+              <p className={cn('font-medium break-words')}>
                 {movement.description?.trim() || 'Sin descripción'}
               </p>
             </div>
@@ -175,8 +181,8 @@ function MovementDetailsModal({
             {isLoadingImage ? (
               <p
                 className={cn(
-                  'text-sm text-neutral-light animate-pulse',
-                  'dark:text-neutral-dark/50',
+                  'p-4 text-sm text-gray-text animate-pulse',
+                  'dark:text-neutral-light',
                 )}
               >
                 Cargando archivo...
@@ -207,7 +213,7 @@ function MovementDetailsModal({
       </main>
       <footer className={cn('p-2 mt-4 border-t border-neutral-light')}>
         <div className={cn('flex items-center gap-2')}>
-          <Clock />
+          <Clock className="shrink-0" aria-hidden="true" />
           <p>
             Registrado el <span>{formattedDay}</span> de <span>{formattedMonth}</span> del{' '}
             <span>{formattedYear}</span>

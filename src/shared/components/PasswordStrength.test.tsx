@@ -46,6 +46,7 @@ describe('PasswordStrength', () => {
       'dark:bg-primary-dark',
     )
     expect(article).not.toHaveClass('bg-neutral-dark')
+    expect(article).not.toHaveClass('absolute')
 
     expect(
       screen.getByRole('heading', { name: 'Requisitos y seguridad de la contraseña:' }),

@@ -87,7 +87,7 @@ function CategoryEditModal({
       onClose={onClose}
       labelledBy="edit-category-title"
       className={cn(
-        'w-[95%] max-w-md rounded-xl border',
+        'w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border',
         'border-secondary-light/30 bg-white text-secondary-light',
         'dark:border-neutral-light/20 dark:bg-tertiary-dark dark:text-neutral-dark',
       )}
@@ -148,6 +148,7 @@ function CategoryEditModal({
                 excludeId={category.id}
                 error={errors.emoji?.message}
                 onChange={field.onChange}
+                panelClassName="sm:left-0 sm:right-auto"
               />
             )}
           />

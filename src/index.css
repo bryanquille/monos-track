@@ -37,11 +37,11 @@
 }
 
 body {
-  @apply h-full min-h-screen overflow-x-hidden flex justify-center items-center font-Geist bg-blue-50 dark:bg-primary-dark;
+  @apply h-full min-h-dvh overflow-x-hidden flex justify-center items-center font-Geist bg-blue-50 dark:bg-primary-dark;
 }
 
 #root {
-  @apply w-full h-full min-h-screen overflow-x-hidden relative flex flex-col justify-between items-center gap-4;
+  @apply w-full h-full min-h-dvh overflow-x-hidden relative flex flex-col justify-between items-center gap-4;
 }
 
 /* p {
@@ -62,7 +62,7 @@ body {
 
 .no-scroll {
   overflow: hidden;
-  height: 100vh;
+  height: 100dvh;
 }
 
 @layer components {

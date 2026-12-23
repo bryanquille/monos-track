@@ -28,7 +28,7 @@ class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorBoundary
   render() {
     if (this.state.hasError) {
       return (
-        <div className="grid min-h-screen place-items-center p-6">
+        <div className="grid min-h-dvh place-items-center p-6">
           <div
             role="alert"
             className={cn(

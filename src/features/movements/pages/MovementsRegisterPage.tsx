@@ -168,10 +168,10 @@ function MovementsRegisterPage() {
       >
         <header
           className={cn(
-            'pt-6 px- flex justify-center items-center bg-neutral-light/50 dark:bg-secondary-light md:p-8',
+            'p-4 flex justify-center items-center bg-neutral-light/50 dark:bg-secondary-light md:p-8',
           )}
         >
-          <h2 className={cn('text-4xl')}>Lista de registros</h2>
+          <h2 className={cn('text-center text-2xl sm:text-3xl md:text-4xl')}>Lista de registros</h2>
         </header>
         <main className={cn('p-4 md:p-8')}>
           <MovementList

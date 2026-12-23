@@ -20,7 +20,9 @@ export const HigherExpenses = ({
   if (selectedYear === 'noYearSelected') {
     return (
       <article
-        className={cn('p-4 flex flex-col items-center gap-4 rounded-2xl bg-neutral-light/20')}
+        className={cn(
+          'w-full min-w-0 p-4 flex flex-col items-center gap-4 rounded-2xl bg-neutral-light/20',
+        )}
       >
         <h2 className={cn('pb-0.5 font-semibold text-xl')}>Top 5 - Mayores Gastos</h2>
         <AlertCircleIcon size={40} aria-hidden="true" />
@@ -32,7 +34,9 @@ export const HigherExpenses = ({
   if (top5Data.length === 0) {
     return (
       <article
-        className={cn('p-4 flex flex-col items-center gap-4 rounded-2xl bg-neutral-light/20')}
+        className={cn(
+          'w-full min-w-0 p-4 flex flex-col items-center gap-4 rounded-2xl bg-neutral-light/20',
+        )}
       >
         <h2 className={cn('pb-0.5 font-semibold text-xl')}>Top 5 - Mayores Gastos</h2>
         <ChartPie size={40} aria-hidden="true" />
@@ -44,9 +48,13 @@ export const HigherExpenses = ({
   }
 
   return (
-    <article className={cn('p-4 flex flex-col items-center gap-4 rounded-2xl bg-neutral-light/20')}>
+    <article
+      className={cn(
+        'w-full min-w-0 p-4 flex flex-col items-center gap-4 rounded-2xl bg-neutral-light/20',
+      )}
+    >
       <h2 className={cn('pb-0.5 font-semibold text-xl')}>Top 5 - Mayores Gastos</h2>
-      <div className={cn('flex flex-col gap-4 md:gap-6')}>
+      <div className={cn('flex w-full min-w-0 flex-col gap-4 md:gap-6')}>
         {top5Data.map((item) => {
           const info = getCategoryInfo('expense', item.value, categories)
           const emoji = info.emoji ?? '📦'
@@ -56,33 +64,42 @@ export const HigherExpenses = ({
             <div
               key={item.value}
               className={cn(
-                'p-4 flex flex-col gap-2.5 rounded-lg',
+                'w-full min-w-0 p-4 flex flex-col gap-2.5 rounded-lg',
                 ' shadow-md shadow-neutral-light dark:shadow-neutral-dark/40',
               )}
             >
-              <div className={cn('flex justify-between items-center gap-4 md:gap-6 lg:gap-8')}>
-                <div className={cn('flex justify-center items-center gap-1')}>
-                  <span className={cn('text-4xl')}>{emoji}</span>
-                  <p className={cn('font-medium')}>{label}</p>
+              <div
+                className={cn(
+                  'flex flex-wrap justify-between items-center gap-x-4 gap-y-2 md:gap-x-6 lg:gap-x-8',
+                )}
+              >
+                <div className={cn('flex min-w-0 items-center gap-1.5')}>
+                  <span className={cn('shrink-0 text-4xl')}>{emoji}</span>
+                  <p className={cn('min-w-0 break-words font-medium')}>{label}</p>
                 </div>
-                <p className={cn('text-lg font-semibold')}>
+                <p className={cn('shrink-0 text-lg font-semibold')}>
                   $<span className={cn('font-Geist-Mono')}>{item.currentAmount.toFixed(2)}</span>
                 </p>
               </div>
-              <div className={cn('flex justify-end gap-3 text-sm')}>
-                <span>
+              <div className={cn('flex min-w-0 items-start justify-end gap-3 text-sm')}>
+                <span className={cn('shrink-0')}>
                   {100 - (item.previousAmount * 100) / item.currentAmount > 0 ? (
                     <TriangleAlert
                       size={30}
                       className={cn('text-yellow-600 dark:text-yellow-400')}
+                      aria-hidden="true"
                     />
                   ) : (
-                    <ThumbsUp size={30} className={cn('text-green-600 dark:text-green-400')} />
+                    <ThumbsUp
+                      size={30}
+                      className={cn('text-green-600 dark:text-green-400')}
+                      aria-hidden="true"
+                    />
                   )}
                 </span>
                 <div
                   className={cn(
-                    'text-right',
+                    'min-w-0 text-right break-words',
                     `${
                       100 - (item.previousAmount * 100) / item.currentAmount >= 0
                         ? 'text-red-600 dark:text-red-400'

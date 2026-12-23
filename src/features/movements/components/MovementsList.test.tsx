@@ -50,6 +50,17 @@ describe('MovementList', () => {
     expect(onEdit).toHaveBeenCalledWith(movement)
   })
 
+  it('usa áreas táctiles suficientes en los botones de acción', () => {
+    renderList()
+
+    const editButtons = screen.getAllByRole('button', {
+      name: 'Editar Alimentación del 12-Dic-2026',
+    })
+
+    expect(editButtons[0]).toHaveClass('h-10', 'w-10')
+    expect(editButtons[1]).toHaveClass('h-9', 'w-9')
+  })
+
   it('muestra el estado de carga', () => {
     renderList({ movements: undefined, isPending: true })
 

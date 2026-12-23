@@ -30,6 +30,25 @@ function HamburguerMenuButton() {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [isHambMenuOpen, closeHambMenu])
 
+  // En escritorio el botón y el panel móvil dejan de mostrarse; cerramos el
+  // menú para no dejar el scroll del documento bloqueado con `.no-scroll`.
+  useEffect(() => {
+    if (!isHambMenuOpen) return
+
+    const desktopQuery = window.matchMedia('(min-width: 768px)')
+    if (desktopQuery.matches) {
+      closeHambMenu()
+      return
+    }
+
+    const handleDesktopChange = (event: MediaQueryListEvent) => {
+      if (event.matches) closeHambMenu()
+    }
+
+    desktopQuery.addEventListener('change', handleDesktopChange)
+    return () => desktopQuery.removeEventListener('change', handleDesktopChange)
+  }, [isHambMenuOpen, closeHambMenu])
+
   return (
     <button
       type="button"

@@ -137,9 +137,9 @@ function MovementEditModal({
       onClose={onClose}
       labelledBy="movement-edit-title"
       className={cn(
-        'w-full h-full max-w-140 overflow-y-auto bg-white p-6',
+        'w-full h-dvh max-w-140 overflow-y-auto bg-white p-4 sm:p-6',
         'shadow-lg shadow-tertiary-light/40 dark:bg-primary-dark dark:shadow-secondary-dark/40',
-        'md:h-[unset] md:max-h-11/12 md:rounded-2xl',
+        'md:h-auto md:max-h-[calc(100dvh-2rem)] md:rounded-2xl',
       )}
     >
       <header className={cn('relative p-4')}>
@@ -178,7 +178,7 @@ function MovementEditModal({
                 step="0.01"
                 autoFocus
                 className={cn(
-                  'px-4 py-2 appearance-none',
+                  'w-full px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
                   'dark:border-neutral-dark/80',
                 )}
@@ -278,7 +278,7 @@ function MovementEditModal({
                 type="date"
                 id={fieldId('movementDate')}
                 className={cn(
-                  'px-4 py-2 appearance-none',
+                  'w-full px-4 py-2 appearance-none',
                   'border border-secondary-light rounded-lg',
                   'dark:scheme-dark dark:border-neutral-dark/80',
                 )}
@@ -342,7 +342,7 @@ function MovementEditModal({
             <textarea
               id={fieldId('description')}
               className={cn(
-                'h-30 px-4 py-2 appearance-none resize-none',
+                'h-30 w-full px-4 py-2 appearance-none resize-none',
                 'border border-secondary-light rounded-lg',
                 'dark:border-neutral-dark/80',
               )}
@@ -367,9 +367,9 @@ function MovementEditModal({
                   accept="image/png,image/jpeg,image/webp"
                   id={fieldId('receiptUpload')}
                   className={cn(
-                    'px-4 py-2 appearance-none',
+                    'w-full max-w-full px-4 py-2 text-sm appearance-none',
                     'border border-secondary-light rounded-lg',
-                    'dark:border-neutral-dark/80',
+                    'dark:border-neutral-dark/80 dark:text-neutral-dark',
                   )}
                   aria-invalid={!!errors.receiptUpload}
                   aria-describedby={
@@ -391,13 +391,17 @@ function MovementEditModal({
           </div>
 
           {/* Action buttons */}
-          <div className={cn('py-2 flex justify-evenly items-center gap-2')}>
+          <div
+            className={cn(
+              'py-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-evenly sm:items-center',
+            )}
+          >
             <button
               type="button"
               onClick={onClose}
               className={cn(
-                'cursor-pointer p-2',
-                'font-semibold text-lg',
+                'w-full cursor-pointer p-2 sm:w-auto',
+                'font-semibold text-base sm:text-lg',
                 'border-2 border-tertiary-light rounded-xl',
               )}
             >
@@ -407,8 +411,8 @@ function MovementEditModal({
               type="submit"
               disabled={isPending}
               className={cn(
-                'cursor-pointer p-2',
-                'font-semibold text-lg text-neutral-dark',
+                'w-full cursor-pointer p-2 sm:w-auto',
+                'font-semibold text-base text-neutral-dark sm:text-lg',
                 'border-2 border-primary rounded-xl',
                 'bg-primary/70',
               )}

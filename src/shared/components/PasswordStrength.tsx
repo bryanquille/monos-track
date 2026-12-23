@@ -59,7 +59,7 @@ function PasswordStrength<T extends FieldValues>({
   return (
     <article
       className={cn(
-        'absolute bottom-full w-full rounded-xl border p-3 shadow-sm',
+        'w-full rounded-xl border p-3 shadow-sm',
         'border-secondary-light/15 bg-white dark:border-neutral-light/20 dark:bg-primary-dark dark:shadow-none',
         className,
       )}

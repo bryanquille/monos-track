@@ -7,20 +7,25 @@ export const useElementHeight = () => {
   const elementRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    const gettingElementHeight = () => {
-      const elementHeight = elementRef.current?.clientHeight
-      const elementLeftPosition = elementRef.current?.offsetLeft
-      if (elementHeight) setElementHeight(elementHeight)
-      if (elementLeftPosition) setElementLeftPosition(elementLeftPosition)
+    const element = elementRef.current
+    if (!element) return
+
+    const updateMeasurements = () => {
+      setElementHeight(element.clientHeight)
+      setElementWidth(element.clientWidth)
+      setElementLeftPosition(element.offsetLeft)
     }
 
-    const gettingElementWidth = () => {
-      const elementWidth = elementRef.current?.clientWidth
-      if (elementWidth) setElementWidth(elementWidth)
-    }
+    updateMeasurements()
 
-    gettingElementWidth()
-    gettingElementHeight()
+    const resizeObserver = new ResizeObserver(updateMeasurements)
+    resizeObserver.observe(element)
+    window.addEventListener('resize', updateMeasurements)
+
+    return () => {
+      resizeObserver.disconnect()
+      window.removeEventListener('resize', updateMeasurements)
+    }
   }, [])
 
   return {

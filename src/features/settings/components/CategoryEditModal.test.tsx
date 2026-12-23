@@ -8,12 +8,14 @@ vi.mock('./EmojiPickerField', () => ({
     value,
     onChange,
     error,
+    panelClassName,
   }: {
     value: string
     onChange: (emoji: string) => void
     error?: string
+    panelClassName?: string
   }) => (
-    <div>
+    <div data-testid="emoji-field" data-panel-class={panelClassName}>
       <button type="button" onClick={() => onChange('🐾')}>
         Elegir emoji de prueba
       </button>
@@ -61,6 +63,10 @@ describe('CategoryEditModal', () => {
 
     expect(screen.getByLabelText('Nombre')).toHaveValue('Perros')
     expect(screen.getByTestId('emoji-value')).toHaveTextContent('🦴')
+    expect(screen.getByTestId('emoji-field')).toHaveAttribute(
+      'data-panel-class',
+      'sm:left-0 sm:right-auto',
+    )
 
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Perros y gatos' } })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))

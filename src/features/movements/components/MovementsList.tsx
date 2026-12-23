@@ -96,8 +96,8 @@ export const MovementList = ({
                 'shadow-sm flex flex-col gap-2',
               )}
             >
-              <div className="flex justify-between items-center">
-                <span className="font-semibold capitalize text-sm text-secondary-light dark:text-neutral-dark">
+              <div className="flex items-start justify-between gap-2">
+                <span className="min-w-0 break-words font-semibold capitalize text-sm text-secondary-light dark:text-neutral-dark">
                   {(() => {
                     const info = getCategoryInfo(item.movement_type, item.category, categories)
                     return info.emoji ? `${info.emoji} ${info.label}` : info.label
@@ -105,7 +105,7 @@ export const MovementList = ({
                 </span>
                 <span
                   className={cn(
-                    'font-bold text-base font-Geist-Mono',
+                    'shrink-0 font-bold text-base font-Geist-Mono',
                     item.movement_type === 'income'
                       ? 'text-green-600 dark:text-green-400'
                       : 'text-red-600 dark:text-red-400',
@@ -115,39 +115,39 @@ export const MovementList = ({
                 </span>
               </div>
 
-              <p className="text-xs text-secondary-light/80 dark:text-neutral-dark/80 line-clamp-2">
+              <p className="line-clamp-2 break-words text-xs text-secondary-light/80 dark:text-neutral-dark/80">
                 {item.description || 'Sin descripción'}
               </p>
 
-              <div className="flex justify-between items-center text-xs text-secondary-light/60 dark:text-neutral-dark/60 mt-2 pt-2 border-t border-t-secondary-light/20 dark:border-t-neutral-dark/20">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-t-secondary-light/20 pt-2 text-xs text-secondary-light/60 dark:border-t-neutral-dark/20 dark:text-neutral-dark/60">
                 <span>Fecha: {formatDateOnly(item.movement_date)}</span>
-                <div className="flex items-center gap-1">
+                <div className="ml-auto flex shrink-0 items-center gap-1">
                   <button
                     type="button"
                     onClick={() => onViewDetails(item)}
                     aria-label={getActionLabel('Ver detalles de', item)}
                     title="Ver detalles"
-                    className="cursor-pointer p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-md transition-colors"
+                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-blue-500 transition-colors hover:bg-blue-50 dark:hover:bg-blue-950/40"
                   >
-                    <Eye size={16} aria-hidden="true" />
+                    <Eye size={18} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onEdit(item)}
                     aria-label={getActionLabel('Editar', item)}
                     title="Editar"
-                    className="cursor-pointer p-1.5 text-yellow-500 hover:bg-yellow-50 dark:hover:bg-yellow-950/40 rounded-md transition-colors"
+                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-yellow-500 transition-colors hover:bg-yellow-50 dark:hover:bg-yellow-950/40"
                   >
-                    <Edit size={16} aria-hidden="true" />
+                    <Edit size={18} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onDelete(item)}
                     aria-label={getActionLabel('Eliminar', item)}
                     title="Eliminar"
-                    className="cursor-pointer p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md transition-colors"
+                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40"
                   >
-                    <Trash2 size={16} aria-hidden="true" />
+                    <Trash2 size={18} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -208,7 +208,7 @@ export const MovementList = ({
                         onClick={() => onViewDetails(item)}
                         aria-label={getActionLabel('Ver detalles de', item)}
                         title="Ver detalles"
-                        className="cursor-pointer p-1.5 text-blue-500 hover:bg-blue-300 dark:hover:bg-blue-950 rounded-md transition-colors"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-blue-500 transition-colors hover:bg-blue-300 dark:hover:bg-blue-950"
                       >
                         <Eye size={18} aria-hidden="true" />
                       </button>
@@ -217,7 +217,7 @@ export const MovementList = ({
                         onClick={() => onEdit(item)}
                         aria-label={getActionLabel('Editar', item)}
                         title="Editar"
-                        className="cursor-pointer p-1.5 text-yellow-500 hover:bg-yellow-200 dark:hover:bg-yellow-950 rounded-md transition-colors"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-yellow-500 transition-colors hover:bg-yellow-200 dark:hover:bg-yellow-950"
                       >
                         <Edit size={18} aria-hidden="true" />
                       </button>
@@ -226,7 +226,7 @@ export const MovementList = ({
                         onClick={() => onDelete(item)}
                         aria-label={getActionLabel('Eliminar', item)}
                         title="Eliminar"
-                        className="cursor-pointer p-1.5 text-red-500 hover:bg-red-300 dark:hover:bg-red-950 rounded-md transition-colors"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-300 dark:hover:bg-red-950"
                       >
                         <Trash2 size={18} aria-hidden="true" />
                       </button>

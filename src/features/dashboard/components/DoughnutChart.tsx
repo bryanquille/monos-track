@@ -73,7 +73,7 @@ export const DoughnutChart = ({
     return (
       <div
         className={cn(
-          'p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20',
+          'w-full min-w-0 p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20',
         )}
       >
         <h2 className={cn('text-xl font-semibold')}>Gastos por categoría</h2>
@@ -89,7 +89,7 @@ export const DoughnutChart = ({
     return (
       <div
         className={cn(
-          'p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20',
+          'w-full min-w-0 p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20',
         )}
       >
         <h2 className={cn('text-xl font-semibold')}>Gastos por categoría</h2>
@@ -104,13 +104,13 @@ export const DoughnutChart = ({
   return (
     <div
       className={cn(
-        'p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20',
+        'w-full min-w-0 p-4 flex flex-col justify-center items-center gap-4 rounded-2xl bg-neutral-light/20',
       )}
     >
-      <div className={cn('h-fit mb-6')}>
+      <div className={cn('mb-6 w-full min-w-0')}>
         <Doughnut data={data} options={options} />
       </div>
-      <ul className={cn('w-full flex flex-col gap-6')}>
+      <ul className={cn('w-full min-w-0 flex flex-col gap-6')}>
         {legendsInformation.map((item) => (
           <li
             className={cn(

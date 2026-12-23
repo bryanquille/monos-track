@@ -11,10 +11,10 @@ function RegisterPage() {
 
   return (
     <div className={cn('relative w-full flex flex-row-reverse')}>
-      <DarkThemeButton className="absolute top-4 right-6" />
+      <DarkThemeButton className="absolute top-4 right-6 z-10" />
       <section
         className={cn(
-          'w-full h-full min-h-screen p-8 flex flex-col justify-center items-center gap-4 dark:bg-primary-dark dark:shadow-xl/50 dark:shadow-neutral-light lg:w-1/2',
+          'w-full min-h-dvh px-4 py-12 sm:p-8 flex flex-col justify-center items-center gap-4 dark:bg-primary-dark dark:shadow-xl/50 dark:shadow-neutral-light lg:w-1/2',
         )}
       >
         <header
@@ -48,7 +48,11 @@ function RegisterPage() {
         <hr
           className={cn('w-full border border-gray-text/50 dark:border-neutral-light md:max-w-120')}
         />
-        <footer className={cn('flex justify-center items-center gap-1.5 md:max-w-120')}>
+        <footer
+          className={cn(
+            'flex flex-wrap justify-center items-center gap-x-1.5 gap-y-1 text-center md:max-w-120',
+          )}
+        >
           <p className={cn('text-gray-text dark:text-neutral-light')}>¿Ya tienes una cuenta? </p>
           <LoginButton
             className="text-primary font-semibold hover:text-primary/80 transition-all duration-200"

@@ -39,7 +39,7 @@ function RegisterForm() {
     <form
       onSubmit={handleSubmit(onSubmit)}
       className={cn(
-        'w-full p-6 grid grid-cols-2 gap-3 inset-shadow-sm inset-shadow-neutral-light rounded-xl xl:items-start dark:inset-shadow-[unset] dark:bg-secondary-light dark:shadow-sm dark:shadow-neutral-light/50 md:max-w-120',
+        'w-full p-4 sm:p-6 grid grid-cols-2 gap-3 inset-shadow-sm inset-shadow-neutral-light rounded-xl xl:items-start dark:inset-shadow-[unset] dark:bg-secondary-light dark:shadow-sm dark:shadow-neutral-light/50 md:max-w-120',
       )}
     >
       <div
@@ -115,6 +115,7 @@ function RegisterForm() {
             />
             <button
               type="button"
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               className={cn(
                 'absolute top-1/2 right-4 cursor-pointer transform -translate-y-1/2 dark:text-neutral-dark',
               )}
@@ -132,7 +133,7 @@ function RegisterForm() {
             <p className="text-sm text-red-500 mt-1">{errors.password.message}</p>
           )}
         </div>
-        {showPasswordReq && <PasswordStrength control={control} />}
+        {showPasswordReq && <PasswordStrength control={control} className="mt-2" />}
       </div>
       <div
         className={cn('flex flex-col justify-center items-start gap-0.5 col-span-2 xl:col-span-1')}
@@ -152,6 +153,7 @@ function RegisterForm() {
           />
           <button
             type="button"
+            aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             className={cn(
               'absolute top-1/2 right-4 cursor-pointer transform -translate-y-1/2 dark:text-neutral-dark',
             )}
@@ -169,14 +171,17 @@ function RegisterForm() {
         )}
       </div>
       <div className={cn('w-full flex flex-col justify-center items-start col-span-2')}>
-        <div className={cn('flex justify-center items-center gap-4')}>
+        <div className={cn('flex items-start gap-3')}>
           <input
             type="checkbox"
             id="termsAndConditions"
-            className={cn('cursor-pointer transform scale-150 align-middle')}
+            className={cn('mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-primary')}
             {...register('termsAndConditions')}
           />
-          <label htmlFor="termsAndConditions" className="dark:text-neutral-dark">
+          <label
+            htmlFor="termsAndConditions"
+            className="text-sm sm:text-base dark:text-neutral-dark"
+          >
             Acepto los Términos de Servicio y la Política de Privacidad de Monos Track.
           </label>
         </div>

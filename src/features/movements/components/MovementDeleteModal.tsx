@@ -50,7 +50,7 @@ function MovementDeleteModal({
       labelledBy="movement-delete-title"
       describedBy="movement-delete-description"
       className={cn(
-        'w-4/5 max-w-80 overflow-y-auto rounded-2xl bg-white p-4',
+        'w-[min(20rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-white p-4',
         'shadow-lg shadow-tertiary-light/40 dark:bg-primary-dark dark:shadow-secondary-dark/40',
       )}
     >
@@ -97,21 +97,25 @@ function MovementDeleteModal({
           <span className={cn('font-semibold')}>
             {movement.movement_type === 'income' ? 'Ingreso' : 'Gasto'}
           </span>
-          <span>Categoría: {categoryLabel}</span>
+          <span className="max-w-full break-words text-center">Categoría: {categoryLabel}</span>
           <span>Fecha: {formattedDate}</span>
         </div>
         <p className={cn('mt-1 text-sm text-red-500 text-center', 'dark:text-red-400')}>
           Esta acción no se puede deshacer y borrará cualquier comprobante asociado.
         </p>
       </main>
-      <footer className={cn('py-2 flex justify-evenly items-center gap-2')}>
+      <footer
+        className={cn(
+          'py-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-evenly sm:items-center',
+        )}
+      >
         <button
           type="button"
           onClick={onClose}
           disabled={isPending}
           className={cn(
-            'cursor-pointer p-2',
-            'font-medium text-lg',
+            'w-full cursor-pointer p-2 sm:w-auto',
+            'font-medium text-base sm:text-lg',
             'border-2 border-secondary-light rounded-xl',
             'dark:border-neutral-dark',
           )}
@@ -123,8 +127,8 @@ function MovementDeleteModal({
           disabled={isPending}
           onClick={handleDelete}
           className={cn(
-            'cursor-pointer p-2',
-            'font-semibold text-lg',
+            'w-full cursor-pointer p-2 sm:w-auto',
+            'font-semibold text-base sm:text-lg',
             'border-2 border-red-500 rounded-xl',
             'bg-red-300 dark:text-primary-dark',
           )}

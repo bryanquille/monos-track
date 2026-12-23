@@ -56,7 +56,7 @@ function DeleteAccountModal({ email, onClose }: DeleteAccountModalProps) {
       labelledBy="delete-account-title"
       describedBy="delete-account-description"
       className={cn(
-        'w-[95%] max-w-lg rounded-xl border',
+        'w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border',
         'border-red-500/40 bg-white text-secondary-light',
         'dark:border-red-500/30 dark:bg-tertiary-dark dark:text-neutral-dark',
       )}

@@ -360,3 +360,12 @@ alter table public.user_categories
 - `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck` — OK; tests de `CategoryForm` y `CustomCategoriesSection` — 17/17 OK.
 - `pnpm run test:coverage` — OK, 400 tests en 76 archivos; cobertura sin cambios (93,79 % sentencias / 94,30 % líneas / 93,70 % funciones / 82,23 % ramas).
 - `pnpm run build` — OK sin aviso >500 kB; CSS principal 92,76 kB (gzip 16,30 kB).
+
+- Revisión responsive: `body`/`#root`, login, registro, loaders y `BackScreen` usan alturas dinámicas (`dvh`); login en landscape (667×375) y móvil 320×568 hacen scroll completo sin recortar el footer.
+- Cabecera: `useElementWidthHeight` actualiza medidas con `ResizeObserver` + evento `resize`; el menú móvil se cierra al cruzar `md` (768 px) y libera `.no-scroll`. Verificado en Chrome headless: abierto en 320/375/667×375 dentro del viewport y cerrado al redimensionar a 768.
+- Modales de Configuración, movimientos y detalle/edición usan `max-h`/`dvh` con scroll interno, anchos `min(…, calc(100vw-2rem))`, cabecera apilable y botones a ancho completo en móvil; el selector de emoji se alinea dentro del modal y el panel de fortaleza de contraseña pasa a flujo normal (sin tapar campos).
+- Lista de movimientos con botones táctiles de 36–40 px y filas con wrap; gráfico de dona y Top 5 con `min-w-0`/`w-full`; corregida la clase inválida `px-` de `MovementsRegisterPage` y el título responsive.
+- `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck` — OK.
+- `pnpm run test:coverage` — OK, 406 tests en 77 archivos; cobertura 93,87 % sentencias / 94,48 % líneas / 93,94 % funciones / 82,03 % ramas. Nuevos tests: `LoginPage.test.tsx` y casos de `ResizeObserver`, menú móvil a `md`, panel de emoji alineable, botones táctiles y `PasswordStrength` en flujo normal.
+- `pnpm run build` — OK sin aviso >500 kB; CSS principal 93,61 kB (gzip 16,45 kB).
+- QA visual en Chrome headless sobre preview de producción: `/`, `/login` y `/register` en 320, 375, 667×375 (landscape), 768, 1024 y 1440 sin desbordamiento horizontal; menú móvil abierto correctamente en 320/375/landscape. Las vistas autenticadas (dashboard, movimientos y configuración) se validaron con los tests y revisión de clases/CSS.
