@@ -15,6 +15,7 @@ import { toast } from '../../../shared/stores/toastStore'
 import type { CustomCategory } from '../../settings/types/settingsTypes'
 import { getAvailableCategories, type CategoryOption } from '../../settings/utils/categorySlug'
 import Modal from '../../../shared/components/Modal'
+import Select from '../../../shared/components/Select'
 
 interface MovementEditModalPropsTypes {
   isOpen: boolean
@@ -203,10 +204,11 @@ function MovementEditModal({
               <label htmlFor={fieldId('movementType')} className={cn('font-medium')}>
                 Tipo de movimiento
               </label>
-              <select
+              <Select
                 id={fieldId('movementType')}
+                containerClassName="w-full"
                 className={cn(
-                  'px-4 py-2 appearance-none',
+                  'w-full py-2 pl-4 pr-9',
                   'border border-secondary-light rounded-lg',
                   'dark:border-neutral-dark/80',
                 )}
@@ -214,13 +216,9 @@ function MovementEditModal({
                 aria-describedby={errors.movementType ? fieldId('movementType-error') : undefined}
                 {...register('movementType')}
               >
-                <option value="income" className={cn('dark:text-primary-dark')}>
-                  Ingreso
-                </option>
-                <option value="expense" className={cn('dark:text-primary-dark')}>
-                  Gasto
-                </option>
-              </select>
+                <option value="income">Ingreso</option>
+                <option value="expense">Gasto</option>
+              </Select>
             </div>
             {errors.movementType && (
               <span
@@ -239,10 +237,11 @@ function MovementEditModal({
               <label htmlFor={fieldId('category')} className={cn('font-medium')}>
                 Categoría
               </label>
-              <select
+              <Select
                 id={fieldId('category')}
+                containerClassName="w-full"
                 className={cn(
-                  'px-4 py-2 appearance-none',
+                  'w-full py-2 pl-4 pr-9',
                   'border border-secondary-light rounded-lg',
                   'dark:border-neutral-dark/80',
                 )}
@@ -250,19 +249,13 @@ function MovementEditModal({
                 aria-describedby={errors.category ? fieldId('category-error') : undefined}
                 {...register('category', { required: true })}
               >
-                <option value="" className={cn('dark:text-primary-dark')}>
-                  Escoge una categoría
-                </option>
+                <option value="">Escoge una categoría</option>
                 {categoryOptions.map((category) => (
-                  <option
-                    key={category.value}
-                    value={category.value}
-                    className={cn('dark:text-primary-dark')}
-                  >
+                  <option key={category.value} value={category.value}>
                     {category.emoji ? `${category.emoji} ${category.label}` : category.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             {errors.category && (
               <span
@@ -311,10 +304,11 @@ function MovementEditModal({
               <label htmlFor={fieldId('paymentMethod')} className={cn('font-medium')}>
                 Método de pago
               </label>
-              <select
+              <Select
                 id={fieldId('paymentMethod')}
+                containerClassName="w-full"
                 className={cn(
-                  'px-4 py-2 appearance-none',
+                  'w-full py-2 pl-4 pr-9',
                   'border border-secondary-light rounded-lg',
                   'dark:border-neutral-dark/80',
                 )}
@@ -323,15 +317,11 @@ function MovementEditModal({
                 {...register('paymentMethod', { required: true })}
               >
                 {MONEY_METHOD_CATEGORIES.map((method) => (
-                  <option
-                    key={method.value}
-                    value={method.value}
-                    className={cn('dark:text-primary-dark')}
-                  >
+                  <option key={method.value} value={method.value}>
                     {method.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             {errors.paymentMethod && (
               <span

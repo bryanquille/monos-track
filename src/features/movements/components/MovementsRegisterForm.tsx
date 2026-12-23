@@ -1,5 +1,5 @@
 import { MONEY_METHOD_CATEGORIES } from '../../../shared/constants/constants'
-import { ChevronDown, CloudUpload, X } from 'lucide-react'
+import { CloudUpload, X } from 'lucide-react'
 import {
   createMovementsSchema,
   type MovementInput,
@@ -12,6 +12,7 @@ import { useCreateMovement } from '../hooks/useCreateMovement'
 import { zodResolver } from '@hookform/resolvers/zod'
 import React, { useEffect, useId, useMemo, useState } from 'react'
 import { cn } from '../../../shared/utils/cn'
+import Select from '../../../shared/components/Select'
 
 interface MovementsRegisterFormProps {
   isIncome: boolean
@@ -160,39 +161,25 @@ function MovementsRegisterForm({ isIncome, categories }: MovementsRegisterFormPr
       {/* Category field */}
       <div className={cn('flex flex-col gap-1')}>
         <label htmlFor={fieldId('category')}>Categoría</label>
-        <div className={cn('relative')}>
-          <select
-            id={fieldId('category')}
-            aria-invalid={!!errors.category}
-            aria-describedby={errors.category ? fieldId('category-error') : undefined}
-            className={cn(
-              'w-full pl-5 pr-10 py-3 appearance-none',
-              'border-2 border-secondary-light/70 rounded-md',
-              'dark:border-neutral-light/70 dark:text-neutral-dark',
-            )}
-            {...register('category')}
-          >
-            <option value="" className={cn('bg-white dark:bg-tertiary-dark')}>
-              Escoge una categoría
+        <Select
+          id={fieldId('category')}
+          aria-invalid={!!errors.category}
+          aria-describedby={errors.category ? fieldId('category-error') : undefined}
+          containerClassName="w-full"
+          className={cn(
+            'w-full pl-5 pr-10 py-3',
+            'border-2 border-secondary-light/70 rounded-md',
+            'dark:border-neutral-light/70',
+          )}
+          {...register('category')}
+        >
+          <option value="">Escoge una categoría</option>
+          {categoryOptions.map((category) => (
+            <option key={category.value} value={category.value}>
+              {category.emoji ? `${category.emoji} ${category.label}` : category.label}
             </option>
-            {categoryOptions.map((category) => (
-              <option
-                key={category.value}
-                value={category.value}
-                className={cn('bg-white dark:bg-tertiary-dark')}
-              >
-                {category.emoji ? `${category.emoji} ${category.label}` : category.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            size={20}
-            className={cn(
-              'absolute top-1/2 right-2.5 pointer-events-none',
-              'transform -translate-x-1/2 -translate-y-1/2',
-            )}
-          />
-        </div>
+          ))}
+        </Select>
         {errors.category && (
           <span className={cn('text-sm text-red-500')} id={fieldId('category-error')} role="alert">
             {errors.category.message}
@@ -202,41 +189,27 @@ function MovementsRegisterForm({ isIncome, categories }: MovementsRegisterFormPr
       {/* Payment method field */}
       <div className={cn('flex flex-col gap-1')}>
         <label htmlFor={fieldId('paymentMethod')}>Método de Pago</label>
-        <div className={cn('relative')}>
-          <select
-            id={fieldId('paymentMethod')}
-            aria-invalid={!!errors.paymentMethod}
-            aria-describedby={errors.paymentMethod ? fieldId('paymentMethod-error') : undefined}
-            className={cn(
-              'w-full pl-5 pr-10 py-3 appearance-none',
-              'border-2 border-secondary-light/70 rounded-md',
-              'dark:border-neutral-light/70 dark:text-neutral-dark',
-            )}
-            {...register('paymentMethod')}
-          >
-            <option value="" className={cn('bg-white dark:bg-tertiary-dark')}>
-              Escoge un método
-            </option>
-            {MONEY_METHOD_CATEGORIES.map((category) => {
-              return (
-                <option
-                  key={category.value}
-                  value={category.value}
-                  className={cn('bg-white dark:bg-tertiary-dark')}
-                >
-                  {category.label}
-                </option>
-              )
-            })}
-          </select>
-          <ChevronDown
-            size={20}
-            className={cn(
-              'absolute top-1/2 right-2.5 pointer-events-none',
-              'transform -translate-x-1/2 -translate-y-1/2',
-            )}
-          />
-        </div>
+        <Select
+          id={fieldId('paymentMethod')}
+          aria-invalid={!!errors.paymentMethod}
+          aria-describedby={errors.paymentMethod ? fieldId('paymentMethod-error') : undefined}
+          containerClassName="w-full"
+          className={cn(
+            'w-full pl-5 pr-10 py-3',
+            'border-2 border-secondary-light/70 rounded-md',
+            'dark:border-neutral-light/70',
+          )}
+          {...register('paymentMethod')}
+        >
+          <option value="">Escoge un método</option>
+          {MONEY_METHOD_CATEGORIES.map((category) => {
+            return (
+              <option key={category.value} value={category.value}>
+                {category.label}
+              </option>
+            )
+          })}
+        </Select>
         {errors.paymentMethod && (
           <span
             className={cn('text-sm text-red-500')}

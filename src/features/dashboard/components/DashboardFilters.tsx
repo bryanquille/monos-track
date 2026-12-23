@@ -1,4 +1,5 @@
 import type { UseFormRegister } from 'react-hook-form'
+import Select from '../../../shared/components/Select'
 import { cn } from '../../../shared/utils/cn'
 
 export interface FilterFormValues {
@@ -25,37 +26,33 @@ function DashboardFilters({
           <label htmlFor="year" className={cn('opacity-70')}>
             Año
           </label>
-          <select
+          <Select
             id="year"
-            className={cn('py-1 px-2 border-2 border-gray-500 rounded-md')}
+            className={cn('py-1 pl-2 pr-8 border-2 border-gray-500 rounded-md')}
             {...register('year')}
           >
             {availableYears.map((item) => (
-              <option key={item} value={item} className={cn('dark:text-secondary-light')}>
+              <option key={item} value={item}>
                 {item === 'noYearSelected' ? 'Escoger un año' : item}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className={cn('flex items-center gap-1.5')}>
           <label htmlFor="month" className={cn('opacity-70')}>
             Mes
           </label>
-          <select
+          <Select
             id="month"
-            className={cn('py-1 px-2 border-2 border-gray-500 rounded-md')}
+            className={cn('py-1 pl-2 pr-8 border-2 border-gray-500 rounded-md')}
             {...register('month')}
           >
             {availableMonths.map((month) => (
-              <option
-                key={month.toLowerCase()}
-                value={month.toLowerCase()}
-                className={cn('dark:text-secondary-light')}
-              >
+              <option key={month.toLowerCase()} value={month.toLowerCase()}>
                 {month === 'noMonthSelected' ? 'Escoge un mes' : month}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </form>
     </div>

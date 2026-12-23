@@ -31,6 +31,7 @@ Last updated: 2026-12-22.
 - Browser client and `delete-account` Edge Function migrated to Supabase's new publishable/secret API keys; production verified and legacy JWT-based API keys disabled.
 - Replaced `sileo`/`motion` with a dependency-free toast system (`src/shared/stores/toastStore.ts` and `Toaster`), removing the `motion-vendor` chunk while keeping accessible contrast in light and dark themes.
 - Password strength panel and emoji picker updated for WCAG AA contrast in light/dark themes; emoji picker layers now respect Tailwind's base reset and use compact responsive spacing with Spanish labels.
+- All native selects now use a shared themed `Select` component with explicit light/dark control and option colors (WCAG AA), plus an animated `ChevronDown` indicator driven by the native `select:open` state (with a JS fallback) that rotates smoothly on open/close and respects reduced motion.
 
 > The `delete-account` Edge Function is deployed and verified with a local e2e run and a remote disposable account (2026-12-14).
 
@@ -45,6 +46,7 @@ Last updated: 2026-12-22.
 - User settings for profile, preferences, password security, custom categories, and account deletion.
 - Persistent light/dark theme and responsive interface.
 - Accessible built-in toast notifications for success, warning, and error feedback.
+- Accessible native selects with explicit WCAG AA light/dark contrast tokens and animated dropdown indicators.
 
 ## Tech stack
 
@@ -196,6 +198,7 @@ Configure the Supabase Auth Site URL and Redirect URLs with the deployed `worker
 - `src/features/auth/store/authStore.ts` owns the authentication state.
 - `src/shared/lib/queryKeys.ts` provides financial query keys scoped by user and view.
 - `src/shared/stores/toastStore.ts` and `src/shared/components/toast/` implement the dependency-free toast store and renderer mounted by `RootComponent`.
+- `src/shared/components/Select.tsx` provides the themed native select wrapper, animated `ChevronDown` indicator, and shared control/option contrast tokens via `.select-field`; the chevron follows the native `select:open` state so it resets as soon as the picker closes.
 - `src/shared/lib/queryClient.ts` provides the TanStack Query client; logout clears shared cached data.
 - `src/features/movements/api/movements.api.ts` handles movement CRUD and receipt storage consistency.
 - `src/shared/utils/formatDateOnly.ts` prevents timezone shifts for date-only values.
@@ -245,6 +248,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Cliente de navegador y Edge Function `delete-account` migrados a las nuevas API keys publishable/secret de Supabase; producción verificada y API keys JWT legacy desactivadas.
 - Se sustituyeron `sileo`/`motion` por un sistema de toasts propio sin dependencias (`src/shared/stores/toastStore.ts` y `Toaster`), eliminando el chunk `motion-vendor` y manteniendo contraste accesible en tema claro y oscuro.
 - Panel de fortaleza de contraseña y selector de emojis actualizados para contraste WCAG AA en claro/oscuro; las capas del picker respetan el reset base de Tailwind y usan espaciado compacto responsive con textos en español.
+- Todos los selects nativos usan un componente compartido `Select` con colores explícitos de control y opciones en claro/oscuro (WCAG AA) y una flecha `ChevronDown` animada que sigue el estado nativo `select:open` (con fallback JS), rota suavemente al abrir/cerrar y respeta `prefers-reduced-motion`.
 
 > La Edge Function `delete-account` está desplegada y verificada con e2e local y con una cuenta desechable en remoto (2026-12-14).
 
@@ -259,6 +263,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Configuración de perfil, preferencias, seguridad, categorías y cuenta.
 - Tema claro/oscuro persistente e interfaz responsive.
 - Notificaciones toast propias y accesibles para feedback de éxito, aviso y error.
+- Selects nativos accesibles con tokens explícitos de contraste WCAG AA en claro/oscuro y flecha animada.
 
 ## Stack tecnológico
 
@@ -410,6 +415,7 @@ Configura Site URL y Redirect URLs en Supabase Auth con la URL `workers.dev` des
 - `src/features/auth/store/authStore.ts` administra el estado de autenticación.
 - `src/shared/lib/queryKeys.ts` define claves financieras por usuario y vista.
 - `src/shared/stores/toastStore.ts` y `src/shared/components/toast/` implementan el store y renderer de toasts sin dependencias, montados desde `RootComponent`.
+- `src/shared/components/Select.tsx` implementa el wrapper de select nativo con tema compartido, flecha `ChevronDown` animada y tokens de contraste para control y opciones mediante `.select-field`; la flecha sigue el estado nativo `select:open` y vuelve en cuanto se cierra el picker.
 - `src/shared/lib/queryClient.ts` configura TanStack Query y limpia caché al cerrar sesión.
 - `src/features/movements/api/movements.api.ts` maneja CRUD de movimientos y consistencia de recibos.
 - `src/shared/utils/formatDateOnly.ts` evita desplazamientos de zona horaria en fechas.

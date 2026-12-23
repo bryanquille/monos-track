@@ -66,6 +66,28 @@ body {
 }
 
 @layer components {
+  /* Selects nativos: color explícito en control y opciones para no depender
+     de los colores del sistema cuando el tema oscuro está activo. */
+  .select-field,
+  .select-field option {
+    background-color: #ffffff;
+    color: var(--color-secondary-light);
+    color-scheme: light;
+  }
+
+  .dark .select-field,
+  .dark .select-field option {
+    background-color: var(--color-tertiary-dark);
+    color: var(--color-neutral-dark);
+    color-scheme: dark;
+  }
+
+  /* `:open` refleja el estado real del picker nativo: la flecha vuelve en
+     cuanto se cierra, sin depender de blur/change ni de un clic extra. */
+  .select-field:open + .select-chevron {
+    rotate: 180deg;
+  }
+
   .emoji-picker {
     /* Geometría: cabecera más compacta y celdas de 40px (30 + 5*2) */
     --epr-font-family: 'Geist Variable', sans-serif;
