@@ -124,6 +124,24 @@ describe('CustomCategoriesSection', () => {
     expect(screen.queryByText('Bonos')).not.toBeInTheDocument()
   })
 
+  it('presenta las categorías activas en una fila compacta horizontal', () => {
+    setCategories([category()])
+    renderSection()
+
+    const row = screen.getByText('Perros').closest('li')
+    expect(row).toHaveClass('flex', 'items-center', 'gap-2', 'px-3', 'py-2')
+    expect(row).not.toHaveClass('flex-col')
+
+    const editButton = screen.getByRole('button', { name: 'Editar Perros' })
+    const archiveButton = screen.getByRole('button', { name: 'Archivar Perros' })
+    const actions = editButton.parentElement
+
+    expect(editButton).toHaveClass('inline-flex', 'h-9', 'w-9')
+    expect(archiveButton).toHaveClass('inline-flex', 'h-9', 'w-9')
+    expect(actions).toHaveClass('flex', 'shrink-0', 'items-center', 'gap-1')
+    expect(actions).not.toHaveClass('self-end')
+  })
+
   it('cambia a ingresos con clic y con las flechas del teclado', async () => {
     renderSection()
 

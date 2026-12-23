@@ -37,7 +37,7 @@ function CategoryRow({ category, archived = false, onEdit, onArchive }: Category
   return (
     <li
       className={cn(
-        'flex flex-col gap-3 rounded-lg border px-3 py-2 sm:flex-row sm:items-center',
+        'flex items-center gap-2 rounded-lg border px-3 py-2 sm:gap-3',
         'border-secondary-light/15 bg-white/50 dark:border-neutral-light/10 dark:bg-primary-dark/30',
         archived && 'opacity-70',
       )}
@@ -55,7 +55,7 @@ function CategoryRow({ category, archived = false, onEdit, onArchive }: Category
 
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-sm font-medium">{category.label}</span>
+          <span className="min-w-0 truncate text-sm font-medium">{category.label}</span>
           {archived && (
             <span className="rounded-full bg-secondary-light/10 px-2 py-0.5 text-xs dark:bg-neutral-dark/10">
               Archivada
@@ -72,13 +72,13 @@ function CategoryRow({ category, archived = false, onEdit, onArchive }: Category
       </span>
 
       {!archived && (
-        <span className="flex items-center gap-1 self-end sm:self-auto">
+        <span className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => onEdit?.(category)}
             aria-label={missingEmoji ? 'Asignar emoji' : `Editar ${category.label}`}
             title={missingEmoji ? 'Asignar emoji' : 'Editar'}
-            className="cursor-pointer rounded-md p-1.5 text-amber-600 transition-colors hover:bg-amber-500/10 dark:text-amber-400"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-amber-600 transition-colors hover:bg-amber-500/10 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none dark:text-amber-400"
           >
             <PencilLine size={17} aria-hidden="true" />
           </button>
@@ -87,7 +87,7 @@ function CategoryRow({ category, archived = false, onEdit, onArchive }: Category
             onClick={() => onArchive?.(category)}
             aria-label={`Archivar ${category.label}`}
             title="Archivar"
-            className="cursor-pointer rounded-md p-1.5 text-red-500 transition-colors hover:bg-red-500/10"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-red-500 transition-colors hover:bg-red-500/10 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
           >
             <Archive size={17} aria-hidden="true" />
           </button>

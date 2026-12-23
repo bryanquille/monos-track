@@ -394,3 +394,10 @@ alter table public.user_categories
 - `pnpm run test:coverage` — OK, 418 tests en 80 archivos; cobertura 93,97 % sentencias / 94,57 % líneas / 94,03 % funciones / 82,19 % ramas.
 - `pnpm run build` — OK sin aviso >500 kB; CSS principal 96,90 kB (gzip 16,81 kB).
 - QA visual en Chrome headless sobre preview de producción con el markup y las clases compiladas del botón: geometría fija 44×44, `z-index: 30`, 16 px desde las safe areas inferior/derecha, dentro del viewport y sin overflow horizontal en 320×568, 375×667, 667×375, 768×1024, 1024×768, 1280×800 y 1440×900, en claro y oscuro. Con el menú móvil abierto, `elementFromPoint` sobre el botón devuelve el backdrop `z-40` y los enlaces del header `z-50` siguen accesibles. El umbral, la ocultación al volver arriba, el scroll suave/instantáneo y el foco están cubiertos por los tests de integración y del componente.
+
+- Categorías personalizadas (Configuración, móvil): `CategoryRow` pasa de `flex-col` + acciones con `self-end` a una fila horizontal compacta (`flex items-center gap-2 px-3 py-2 sm:gap-3`), manteniendo emoji `h-9 w-9`, texto `min-w-0 flex-1` y acciones `shrink-0`; botones de editar/archivar ampliados a `h-9 w-9` con `focus-visible` ring. Añadido `min-w-0` al nombre para truncar correctamente. Altura de fila normal: 54 px (antes ~130–140 px); filas con badge y nombre largo llegan a 82 px sin desbordar; archivadas 54 px.
+- Test de contrato de layout añadido en `CustomCategoriesSection.test.tsx`; tests funcionales existentes sin cambios.
+- `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck` — OK.
+- `pnpm run test:coverage` — OK, 419 tests en 80 archivos; cobertura 93,97 % sentencias / 94,57 % líneas / 94,03 % funciones / 82,19 % ramas.
+- `pnpm run build` — OK sin aviso >500 kB; CSS principal 97,10 kB (gzip 16,82 kB).
+- QA visual en Chrome headless sobre preview de producción con el markup y las clases compiladas de las filas: 54 px por fila normal y 82 px con badge/nombre largo en 320×568, 375×667, 667×375, 768×1024 y 1280×800, sin overflow horizontal; botones de 36×36 px; truncado del nombre largo verificado en 320/375 y modo oscuro/claro revisados.

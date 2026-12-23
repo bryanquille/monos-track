@@ -37,6 +37,7 @@ Last updated: 2026-12-22.
 - Mobile menu layering fixed with an explicit z-index scale (emoji picker 30, backdrop 40, header/menu 50, toasts 60), so positioned page controls (`Select` wrappers, Ingreso/Gasto toggle) no longer paint above the dimmed backdrop.
 - Sticky header: the app header now stays 10px from the top while scrolling across all breakpoints, with a soft shadow (light) and subtle inset ring (dark) to separate it from cards and the page background, while `body`/`#root` use `overflow-x-clip` to preserve horizontal clipping without breaking sticky positioning. Mobile menu offsets, backdrop layers and auth pages remain unchanged.
 - Movements page: floating "back to top" button appears after scrolling past 600px once the movements list has started (so it does not overlap the registration form), stays 16px from the bottom/right safe areas at every breakpoint, uses z-30 below the backdrop/header/toasts, respects reduced motion, and moves focus to the page heading on activation.
+- Settings custom categories: rows use a compact single-line layout on mobile (emoji, name/slug and actions side by side, 54px tall), with 36×36px touch targets, truncation for long names and badges wrapping inside the text column.
 
 > The `delete-account` Edge Function is deployed and verified with a local e2e run and a remote disposable account (2026-12-14).
 
@@ -259,6 +260,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Capas del menú móvil corregidas con una escala explícita de z-index (selector de emoji 30, backdrop 40, header/menú 50, toasts 60), de modo que los controles posicionados de la página (selects y toggle Ingreso/Gasto) ya no se pintan por encima del fondo atenuado.
 - Header sticky: la cabecera se mantiene a 10 px del borde superior al hacer scroll en todos los breakpoints, con una sombra suave (claro) y un anillo interior sutil (oscuro) para diferenciarla de las cards y del fondo; `body`/`#root` usan `overflow-x-clip` para conservar el recorte horizontal sin romper el sticky. Los offsets del menú móvil, las capas del backdrop y las pantallas de acceso no cambian.
 - Página de movimientos: botón flotante «Volver arriba» que aparece tras superar 600 px de scroll una vez iniciada la lista de movimientos (para no solaparse con el formulario de registro), queda a 16 px de las safe areas inferior/derecha en todos los breakpoints, usa `z-30` por debajo del backdrop/header/toasts, respeta `prefers-reduced-motion` y mueve el foco al título de la página al pulsarlo.
+- Categorías personalizadas en Configuración: filas compactas en una sola línea en móvil (emoji, nombre/slug y acciones al lado, 54 px de alto), con objetivos táctiles de 36×36 px, truncado de nombres largos y badges que envuelven dentro de la columna de texto.
 
 > La Edge Function `delete-account` está desplegada y verificada con e2e local y con una cuenta desechable en remoto (2026-12-14).
 
