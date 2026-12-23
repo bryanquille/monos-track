@@ -29,7 +29,7 @@ function Header() {
       <header
         ref={elementRef}
         className={cn(
-          'relative z-50 w-[95%] max-w-7xl mt-2.5 px-4 py-2 flex justify-between items-center gap-2 rounded-xl bg-white lg:px-8 dark:bg-tertiary-dark dark:text-neutral-dark',
+          'sticky top-2.5 z-50 w-[95%] max-w-7xl mt-2.5 px-4 py-2 flex justify-between items-center gap-2 rounded-xl bg-white shadow-md shadow-neutral-light/50 inset-ring-1 inset-ring-secondary-light/10 lg:px-8 dark:bg-tertiary-dark dark:text-neutral-dark dark:shadow-lg dark:shadow-primary-dark/80 dark:inset-ring-neutral-light/15',
         )}
       >
         <BrandLogo />

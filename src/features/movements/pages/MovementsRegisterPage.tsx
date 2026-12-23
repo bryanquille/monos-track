@@ -1,6 +1,7 @@
 import { RefreshCcw, ShieldCheck } from 'lucide-react'
 import { cn } from '../../../shared/utils/cn'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import BackToTopButton from '../components/BackToTopButton'
 import MovementsRegisterForm from '../components/MovementsRegisterForm'
 import UserName from '../../../shared/components/UserName'
 import { MovementList } from '../components/MovementsList'
@@ -16,6 +17,8 @@ import { useMovements } from '../hooks/useMovements'
 
 function MovementsRegisterPage() {
   const [isIncome, setIsIncome] = useState(true)
+  const listSectionRef = useRef<HTMLElement>(null)
+  const topHeadingRef = useRef<HTMLHeadingElement>(null)
   const userId = useAuthStore((state) => state.user?.id)
 
   const {
@@ -72,7 +75,9 @@ function MovementsRegisterPage() {
             )}
           >
             <div>
-              <h1 className={cn('font-semibold text-xl')}>Registrar Movimiento</h1>
+              <h1 ref={topHeadingRef} tabIndex={-1} className={cn('font-semibold text-xl')}>
+                Registrar Movimiento
+              </h1>
               <p className={cn('text-gray-text dark:text-neutral-dark/70')}>
                 Ingresa los detalles de tu nueva operación financiera.
               </p>
@@ -162,6 +167,7 @@ function MovementsRegisterPage() {
       </section>
       {/* Registered movements list */}
       <section
+        ref={listSectionRef}
         className={cn(
           'w-[95%] max-w-7xl mx-auto overflow-hidden border border-neutral-light/50 rounded-xl bg-white dark:shadow-[unset] dark:bg-tertiary-dark dark:text-neutral-dark',
         )}
@@ -193,6 +199,7 @@ function MovementsRegisterPage() {
           />
         </main>
       </section>
+      <BackToTopButton listSectionRef={listSectionRef} focusTargetRef={topHeadingRef} />
       {/* Render the movement details modal */}
       {selectedMovement && (
         <MovementDetailsModal

@@ -20,7 +20,9 @@ describe('Header', () => {
 
     expect(backdrop).toHaveClass('z-40')
     expect(header.tagName).toBe('HEADER')
-    expect(header).toHaveClass('relative', 'z-50')
+    expect(header).toHaveClass('sticky', 'top-2.5', 'z-50')
+    expect(header).toHaveClass('shadow-md', 'inset-ring-1')
+    expect(header).not.toHaveClass('relative')
     expect(header.querySelector('#main-navigation')).toBeInTheDocument()
   })
 })

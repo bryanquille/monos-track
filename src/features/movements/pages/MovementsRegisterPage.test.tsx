@@ -1,5 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { User } from '@supabase/supabase-js'
 import MovementsRegisterPage from './MovementsRegisterPage'
 import { useAuthStore } from '../../auth/store/authStore'
@@ -57,6 +57,11 @@ describe('MovementsRegisterPage', () => {
     mocks.fetchNextPage.mockReset()
     mocks.useMovements.mockReturnValue(makeMovementsQuery())
     useAuthStore.setState({ user: { id: 'user-1' } as User, isLoading: false })
+  })
+
+  afterEach(() => {
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
+    vi.restoreAllMocks()
   })
 
   it('avisa si fallan las categorías y permite reintentar', () => {
@@ -194,5 +199,31 @@ describe('MovementsRegisterPage', () => {
     expect(
       screen.getAllByRole('button', { name: 'Editar Alimentación del 12-Dic-2026' }),
     ).toHaveLength(2)
+  })
+
+  it('muestra el botón para volver arriba al entrar en la lista y enfoca el título', () => {
+    mocks.useMovements.mockReturnValue(
+      makeMovementsQuery({
+        data: {
+          pages: [{ items: [makeMovement()], totalCount: 1, nextPage: null }],
+          pageParams: [0],
+        },
+        isPending: false,
+      }),
+    )
+    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 800 })
+    const { container } = renderWithQueryClient(<MovementsRegisterPage />)
+    const listSection = container.querySelectorAll('section')[1]
+    vi.spyOn(listSection, 'getBoundingClientRect').mockReturnValue({ top: -120 } as DOMRect)
+
+    fireEvent.scroll(window)
+
+    const button = screen.getByRole('button', { name: 'Volver arriba' })
+    expect(button).toHaveClass('fixed', 'z-30')
+    fireEvent.click(button)
+
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    expect(screen.getByRole('heading', { level: 1, name: 'Registrar Movimiento' })).toHaveFocus()
   })
 })
