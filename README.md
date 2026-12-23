@@ -32,6 +32,7 @@ Last updated: 2026-12-22.
 - Replaced `sileo`/`motion` with a dependency-free toast system (`src/shared/stores/toastStore.ts` and `Toaster`), removing the `motion-vendor` chunk while keeping accessible contrast in light and dark themes.
 - Password strength panel and emoji picker updated for WCAG AA contrast in light/dark themes; emoji picker layers now respect Tailwind's base reset and use compact responsive spacing with Spanish labels.
 - All native selects now use a shared themed `Select` component with explicit light/dark control and option colors (WCAG AA), plus an animated `ChevronDown` indicator driven by the native `select:open` state (with a JS fallback) that rotates smoothly on open/close and respects reduced motion.
+- Settings category form: the "Añadir" button now aligns at the bottom with the name input and emoji picker on desktop instead of sticking to the top of the row.
 
 > The `delete-account` Edge Function is deployed and verified with a local e2e run and a remote disposable account (2026-12-14).
 
@@ -249,6 +250,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Se sustituyeron `sileo`/`motion` por un sistema de toasts propio sin dependencias (`src/shared/stores/toastStore.ts` y `Toaster`), eliminando el chunk `motion-vendor` y manteniendo contraste accesible en tema claro y oscuro.
 - Panel de fortaleza de contraseña y selector de emojis actualizados para contraste WCAG AA en claro/oscuro; las capas del picker respetan el reset base de Tailwind y usan espaciado compacto responsive con textos en español.
 - Todos los selects nativos usan un componente compartido `Select` con colores explícitos de control y opciones en claro/oscuro (WCAG AA) y una flecha `ChevronDown` animada que sigue el estado nativo `select:open` (con fallback JS), rota suavemente al abrir/cerrar y respeta `prefers-reduced-motion`.
+- Formulario de categorías en Configuración: el botón «Añadir» ahora se alinea por abajo con el input de nombre y el selector de emoji en escritorio en lugar de quedar arriba de la fila.
 
 > La Edge Function `delete-account` está desplegada y verificada con e2e local y con una cuenta desechable en remoto (2026-12-14).
 

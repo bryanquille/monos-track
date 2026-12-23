@@ -3,7 +3,6 @@ import { LoaderCircle, Plus } from 'lucide-react'
 import { useMemo } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from '../../../shared/stores/toastStore'
-import { cn } from '../../../shared/utils/cn'
 import { createCustomCategorySchema, type CustomCategoryFormData } from '../schemas/settingsSchemas'
 import type { CategoryKind, CustomCategory, NewCustomCategory } from '../types/settingsTypes'
 import { pickCategoryColor } from '../utils/categoryColors'
@@ -136,11 +135,7 @@ function CategoryForm({ kind, categories, isPending, onCreate }: CategoryFormPro
           />
         )}
 
-        <button
-          type="submit"
-          disabled={isPending}
-          className={cn(settingsPrimaryButtonClassName, 'sm:self-start')}
-        >
+        <button type="submit" disabled={isPending} className={settingsPrimaryButtonClassName}>
           {isPending ? (
             <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
           ) : (

@@ -356,3 +356,7 @@ alter table public.user_categories
 - `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck` — OK.
 - `pnpm run test:coverage` — OK, 400 tests en 76 archivos; cobertura 93,79 % sentencias / 94,30 % líneas / 93,70 % funciones / 82,23 % ramas; nuevos tests `Select.test.tsx` y `DashboardFilters.test.tsx`.
 - `pnpm run build` — OK sin aviso >500 kB; CSS principal 92,80 kB (gzip 16,31 kB) con la regla `.select-field:open+.select-chevron{rotate:180deg}`; chunk `Select` 2,84 kB (gzip 1,55 kB).
+- `CategoryForm` de Configuración: retirado `sm:self-start` del botón «Añadir» para que herede `sm:items-end` de la fila y quede alineado por abajo con el input y el selector de emoji en escritorio; en móvil mantiene el ancho completo. Eliminado el import de `cn` sin uso.
+- `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck` — OK; tests de `CategoryForm` y `CustomCategoriesSection` — 17/17 OK.
+- `pnpm run test:coverage` — OK, 400 tests en 76 archivos; cobertura sin cambios (93,79 % sentencias / 94,30 % líneas / 93,70 % funciones / 82,23 % ramas).
+- `pnpm run build` — OK sin aviso >500 kB; CSS principal 92,76 kB (gzip 16,30 kB).
