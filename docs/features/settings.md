@@ -270,8 +270,8 @@ Dos subsecciones: Gastos e Ingresos.
 - Supabase `.from('user_categories')`.
 - React Hook Form + Zod (`createCustomCategorySchema(kind)`).
 - Utilidades en `src/features/settings/utils/categorySlug.ts`: `getAvailableCategories`, `getCategoryInfo`, `findDuplicateCategory`, `normalizeEmoji`, `isEmojiUsed`.
-- `emoji-picker-react` v5 con `cssLayer="epr"`, `colorScheme` según el tema y componente `Emoji` propio para deshabilitar usados.
-- `src/index.css`: `@layer epr, theme, base, components, utilities;` antes de Tailwind.
+- `emoji-picker-react` v5 con `cssLayer="epr"`, `className="emoji-picker"`, `colorScheme` según el tema, `labels` en español y componente `Emoji` propio para deshabilitar usados.
+- `src/index.css`: `@layer theme, base, epr, components, utilities;` antes de Tailwind; `epr` va después de `base` para que el preflight no elimine paddings, bordes ni estados del picker. Variables de tema y espaciado en `.emoji-picker` (un solo marco con el wrapper, búsqueda de 36px, etiquetas de 32px y celdas de 40px) y panel responsive (`left-0 right-0` en móvil y `22rem` anclado a la derecha desde `sm`).
 - `useState` para el tab Gastos/Ingresos y modales de edición/archivado.
 - Tailwind + `cn` para listas y formularios.
 - `lucide-react` para `Plus`, `PencilLine`, `Archive`, `TriangleAlert` y `LoaderCircle`.
@@ -328,7 +328,7 @@ Reglas:
 
 - React Hook Form + Zod (`passwordChangeSchema`).
 - `useShowPassword` existente para mostrar/ocultar cada campo.
-- `PasswordStrength` existente, generalizado para aceptar `Control<{ password: string }>`.
+- `PasswordStrength` existente, generalizado para aceptar `Control<{ password: string }>`; controla su propia superficie (`bg-white dark:bg-primary-dark`) y usa tokens sólidos con contraste AA en claro/oscuro. `SecuritySection` solo ajusta su posición (`static mt-2`).
 - `useMutation` con TanStack Query.
 - Supabase Auth:
   - `signInWithPassword` para reautenticar.

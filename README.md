@@ -30,6 +30,7 @@ Last updated: 2026-12-22.
 - Cloudflare Workers Static Assets deployment (`wrangler.jsonc`) with `public/_headers` security headers (CSP, HSTS, frame, referrer, permissions, nosniff); the pre-paint theme script is served from `/theme-init.js` and `font-src` allows the inline Vite font subset.
 - Browser client and `delete-account` Edge Function migrated to Supabase's new publishable/secret API keys; production verified and legacy JWT-based API keys disabled.
 - Replaced `sileo`/`motion` with a dependency-free toast system (`src/shared/stores/toastStore.ts` and `Toaster`), removing the `motion-vendor` chunk while keeping accessible contrast in light and dark themes.
+- Password strength panel and emoji picker updated for WCAG AA contrast in light/dark themes; emoji picker layers now respect Tailwind's base reset and use compact responsive spacing with Spanish labels.
 
 > The `delete-account` Edge Function is deployed and verified with a local e2e run and a remote disposable account (2026-12-14).
 
@@ -243,6 +244,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Despliegue en Cloudflare Workers Static Assets (`wrangler.jsonc`) con cabeceras de seguridad en `public/_headers` (CSP, HSTS, frame, referrer, permissions, nosniff); el script de tema previo al primer paint se sirve desde `/theme-init.js` y `font-src` permite el subset de fuente inline de Vite.
 - Cliente de navegador y Edge Function `delete-account` migrados a las nuevas API keys publishable/secret de Supabase; producción verificada y API keys JWT legacy desactivadas.
 - Se sustituyeron `sileo`/`motion` por un sistema de toasts propio sin dependencias (`src/shared/stores/toastStore.ts` y `Toaster`), eliminando el chunk `motion-vendor` y manteniendo contraste accesible en tema claro y oscuro.
+- Panel de fortaleza de contraseña y selector de emojis actualizados para contraste WCAG AA en claro/oscuro; las capas del picker respetan el reset base de Tailwind y usan espaciado compacto responsive con textos en español.
 
 > La Edge Function `delete-account` está desplegada y verificada con e2e local y con una cuenta desechable en remoto (2026-12-14).
 

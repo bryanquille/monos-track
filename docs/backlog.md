@@ -175,8 +175,8 @@ alter table public.user_categories
 - `normalizeEmoji` debe eliminar variaciones (`\uFE0F`) antes de comparar.
 - El set de emojis usados incluye built-in + custom (activas y archivadas), excluyendo la categoría que se edita.
 - El picker deshabilita visualmente los emojis usados y muestra el motivo; la validación se repite al guardar.
-- Usar `emoji-picker-react` v5 con `cssLayer="epr"`, `colorScheme` según el tema, celdas `Emoji` personalizadas y carga lazy.
-- Declarar en `src/index.css`: `@layer epr, theme, base, components, utilities;`.
+- Usar `emoji-picker-react` v5 con `cssLayer="epr"`, `className="emoji-picker"`, `colorScheme` según el tema, `labels` en español, celdas `Emoji` personalizadas y carga lazy.
+- Declarar en `src/index.css`: `@layer theme, base, epr, components, utilities;` para que el preflight de Tailwind no anule los estilos del picker; `epr` queda después de `base` y antes de `components` y `utilities`.
 - No añadir una librería de modales; reutilizar el patrón existente.
 
 #### Settings
@@ -295,7 +295,7 @@ alter table public.user_categories
 - Migración `20261213043627_custom_categories_archive_emoji` aplicada en local (Docker) y remoto; `archived_at`, índices y constraints `not valid` verificados con SQL.
 - Pruebas de API/RLS en local: duplicados de nombre/emoji (`23505`), gasto sin emoji (`23514`), ingreso sin emoji, archivado, nombre/emoji archivados reservados, aislamiento RLS y cascada al borrar usuario.
 - E2E de navegador con Chrome headless contra el stack local: login, alta de categoría con emoji, edición, movimiento con categoría custom, archivado, histórico con emoji/label, ausencia en selects nuevos, edición con categoría archivada, dashboard y consola sin errores.
-- Build de producción con `emoji-picker-react` cargado de forma lazy; layer `epr` declarado antes de Tailwind.
+- Build de producción con `emoji-picker-react` cargado de forma lazy; capa `epr` declarada después de `base` y antes de `components`/`utilities` de Tailwind para no ser anulada por el preflight.
 
 ## Verificación 2026-12-14
 
@@ -347,3 +347,7 @@ alter table public.user_categories
 - `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck` — OK.
 - `pnpm run test:coverage` — OK, 384 tests en 73 archivos; cobertura 92,05 % sentencias / 92,79 % líneas / 91,04 % funciones / 80,13 % ramas; `toastStore` 100 %.
 - `pnpm run build` — OK sin aviso >500 kB; sin chunk `motion-vendor`; entrada `index` 15,60 kB (gzip 5,94 kB); mayores chunks: `esm` 330,04 kB (emoji lazy), `dashboard` 200,87 kB, `supabase-vendor` 196,03 kB y `react-vendor` 189,11 kB.
+- `PasswordStrength`: superficie opaca propia (`bg-white dark:bg-primary-dark`) con borde; eliminado el override de fondo de `SecuritySection`; título y requisitos con tokens sólidos (pendientes `gray-text`/`neutral-light`, cumplidos `emerald-700`/`emerald-400`) y barras `red`/`orange`/`amber`/`emerald-600` en claro y `red`/`orange`/`yellow`/`emerald-400` en oscuro. Contraste calculado ≥4,5:1 en texto y ≥3:1 en barras.
+- Selector de emojis: orden de capas corregido (`theme, base, epr, components, utilities`), picker sin doble marco (`border: 0`, radio 0) y variables de tema/espaciado en `.emoji-picker` (cabecera compacta, búsqueda 36px, etiquetas 32px, celdas 40px); panel responsive (`left-0 right-0` en móvil y `22rem` anclado a la derecha desde `sm`), textos en español, foco visible y loading sin salto de altura. Nuevo `EmojiPickerField.test.tsx`.
+- `pnpm run test:coverage` — OK, 397 tests en 74 archivos; cobertura 93,57 % sentencias / 94,05 % líneas / 92,97 % funciones / 81,83 % ramas; `EmojiPickerField.tsx` 100 % sentencias/líneas/funciones.
+- `pnpm run build` — OK sin aviso >500 kB; sin chunk `motion-vendor`; entrada `index` 15,60 kB y CSS principal 91,79 kB (gzip 16,11 kB).

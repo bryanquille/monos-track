@@ -178,11 +178,7 @@ function SecuritySection() {
             onBlur={() => setShowRequirements(false)}
           />
           {showRequirements && (
-            <PasswordStrength
-              control={control}
-              name="newPassword"
-              className="static mt-2 border border-secondary-light/20 bg-white dark:border-neutral-light/20 dark:bg-primary-dark"
-            />
+            <PasswordStrength control={control} name="newPassword" className="static mt-2" />
           )}
         </div>
 

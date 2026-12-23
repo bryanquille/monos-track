@@ -72,6 +72,23 @@ describe('SecuritySection', () => {
     expect(current).toHaveAttribute('type', 'password')
   })
 
+  it('muestra los requisitos al enfocar la nueva contraseña sin sobrescribir su superficie', () => {
+    render(<SecuritySection />)
+
+    fireEvent.focus(screen.getByLabelText('Nueva contraseña'))
+
+    const strength = screen.getByRole('article')
+    expect(strength).toHaveClass(
+      'static',
+      'mt-2',
+      'border-secondary-light/15',
+      'bg-white',
+      'dark:border-neutral-light/20',
+      'dark:bg-primary-dark',
+    )
+    expect(screen.getByText('Requisitos y seguridad de la contraseña:')).toBeInTheDocument()
+  })
+
   it('valida que la nueva contraseña sea segura y coincida', async () => {
     render(<SecuritySection />)
 

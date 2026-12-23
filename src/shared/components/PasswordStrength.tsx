@@ -16,11 +16,14 @@ interface PasswordStrengthProps<T extends FieldValues> {
 }
 
 const passwordStates = [
-  { score: 1, label: 'Muy Débil 😡', color: 'bg-red-500' },
-  { score: 2, label: 'Débil 😟', color: 'bg-orange-500' },
-  { score: 3, label: 'Moderada 😐', color: 'bg-yellow-500' },
-  { score: 4, label: 'Fuerte 💪', color: 'bg-emerald-500' },
+  { score: 1, label: 'Muy Débil 😡', color: 'bg-red-600 dark:bg-red-400' },
+  { score: 2, label: 'Débil 😟', color: 'bg-orange-600 dark:bg-orange-400' },
+  { score: 3, label: 'Moderada 😐', color: 'bg-amber-600 dark:bg-yellow-400' },
+  { score: 4, label: 'Fuerte 💪', color: 'bg-emerald-600 dark:bg-emerald-400' },
 ]
+
+const EMPTY_PASSWORD_STATE = { score: 0, label: 'Vacía', color: '' }
+const PROGRESS_TRACK_COLOR = 'bg-zinc-200 dark:bg-neutral-light/15'
 
 function PasswordStrength<T extends FieldValues>({
   control,
@@ -40,7 +43,7 @@ function PasswordStrength<T extends FieldValues>({
   }))
 
   const calculateStrength = (pass: string) => {
-    if (!pass) return { score: 0, label: 'Vacía', color: 'bg-zinc-300 dark:bg-zinc-700' }
+    if (!pass) return EMPTY_PASSWORD_STATE
 
     let score = 0
     if (pass.length >= PASSWORD_MIN_LENGTH) score++
@@ -56,41 +59,46 @@ function PasswordStrength<T extends FieldValues>({
   return (
     <article
       className={cn(
-        'absolute bottom-full p-3 rounded-xl shadow-xs shadow-secondary-light bg-neutral-dark',
+        'absolute bottom-full w-full rounded-xl border p-3 shadow-sm',
+        'border-secondary-light/15 bg-white dark:border-neutral-light/20 dark:bg-primary-dark dark:shadow-none',
         className,
       )}
     >
-      <h3 className={cn('mb-2 text-xs font-semibold')}>Requisitos y seguridad de la contraseña:</h3>
-      <ul className={cn('flex flex-col justify-center gap-1')}>
+      <h3 className="mb-2 text-xs font-semibold text-secondary-light dark:text-neutral-dark">
+        Requisitos y seguridad de la contraseña:
+      </h3>
+      <ul className="flex flex-col justify-center gap-1">
         {passwordChecks.map((req, index) => (
           <li
             key={index}
             className={cn(
               'flex items-start gap-1 text-xs',
-              req.met ? 'text-green-600' : 'text-secondary-light/60 dark:text-neutral-dark/60',
+              req.met
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-gray-text dark:text-neutral-light',
             )}
           >
             {req.met ? (
-              <Check size={14} className={cn('shrink-0')} />
+              <Check size={14} className="shrink-0" aria-hidden="true" />
             ) : (
-              <X size={14} className={cn('shrink-0')} />
+              <X size={14} className="shrink-0" aria-hidden="true" />
             )}
             <span>{req.label}</span>
           </li>
         ))}
       </ul>
-      <div className="flex flex-col gap-1 mt-2 col-span-2">
-        <div className="flex justify-between text-xs font-medium">
+      <div className="mt-2 flex flex-col gap-1">
+        <div className="flex justify-between text-xs font-medium text-secondary-light dark:text-neutral-dark">
           <span>{label}</span>
         </div>
-        {/* Contenedor de las barras */}
-        <div className="flex gap-1 h-2 w-full mt-1">
+        <div className="mt-1 flex h-2 w-full gap-1" aria-hidden="true">
           {[...Array(4)].map((_, index) => (
             <div
               key={index}
-              className={`h-full flex-1 rounded-full transition-all duration-300 ${
-                index < score ? color : 'bg-zinc-300 dark:bg-zinc-800'
-              }`}
+              className={cn(
+                'h-full flex-1 rounded-full transition-all duration-300',
+                index < score ? color : PROGRESS_TRACK_COLOR,
+              )}
             />
           ))}
         </div>

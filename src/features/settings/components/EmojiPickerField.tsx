@@ -4,9 +4,32 @@ import { cn } from '../../../shared/utils/cn'
 import { useTheme } from '../../../shared/stores/themeStore'
 import type { CategoryKind, CustomCategory } from '../types/settingsTypes'
 import { getUsedEmojis, isEmojiUsed, normalizeEmoji } from '../utils/categorySlug'
-import type { EmojiRenderProps } from 'emoji-picker-react'
+import type { EmojiRenderProps, PickerLabels } from 'emoji-picker-react'
 
 const EmojiPicker = lazy(() => import('emoji-picker-react'))
+
+const EMOJI_PICKER_HEIGHT = 380
+const EMOJI_PICKER_PREVIEW_CONFIG = { showPreview: false }
+const EMOJI_PICKER_LABELS: Partial<PickerLabels> = {
+  searchPlaceholder: 'Buscar emoji...',
+  searchLabel: 'Buscar emoji',
+  searchClear: 'Borrar búsqueda',
+  searchResultsNone: 'Sin resultados',
+  searchResultsOne: '1 resultado',
+  searchResultsMany: '%n resultados',
+  categoryNavigation: 'Categorías de emojis',
+  reactions: 'Reacciones',
+  expandReactions: 'Mostrar todos los emojis',
+  loading: 'Cargando emojis...',
+  loadingError: 'No se pudieron cargar los emojis.',
+  retryLoading: 'Reintentar',
+  skinToneNeutral: 'Tono neutro',
+  skinToneLight: 'Tono claro',
+  skinToneMediumLight: 'Tono medio claro',
+  skinToneMedium: 'Tono medio',
+  skinToneMediumDark: 'Tono medio oscuro',
+  skinToneDark: 'Tono oscuro',
+}
 
 interface EmojiPickerFieldProps {
   id: string
@@ -116,13 +139,16 @@ function EmojiPickerField({
           role="dialog"
           aria-label="Selector de emoji"
           className={cn(
-            'absolute top-full left-0 z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl border shadow-xl',
+            'absolute top-full left-0 right-0 z-50 mt-2 overflow-hidden rounded-xl border shadow-xl sm:left-auto sm:right-0 sm:w-[22rem]',
             'border-secondary-light/20 bg-white dark:border-neutral-light/20 dark:bg-tertiary-dark',
           )}
         >
           <Suspense
             fallback={
-              <div className="flex h-40 items-center justify-center gap-2 text-sm opacity-70">
+              <div
+                className="flex items-center justify-center gap-2 text-sm text-gray-text dark:text-neutral-light"
+                style={{ height: EMOJI_PICKER_HEIGHT }}
+              >
                 <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
                 Cargando emojis...
               </div>
@@ -130,13 +156,15 @@ function EmojiPickerField({
           >
             <EmojiPicker
               cssLayer="epr"
+              className="emoji-picker"
               colorScheme={isDark ? 'dark' : 'light'}
               width="100%"
-              height={360}
+              height={EMOJI_PICKER_HEIGHT}
               lazyLoadEmojis
               autoFocusSearch={false}
               skinTonesDisabled
-              previewConfig={{ showPreview: false }}
+              previewConfig={EMOJI_PICKER_PREVIEW_CONFIG}
+              labels={EMOJI_PICKER_LABELS}
               components={components}
               onEmojiClick={(emojiData) => {
                 if (isEmojiUsed(kind, emojiData.emoji, customCategories, excludeId)) return
