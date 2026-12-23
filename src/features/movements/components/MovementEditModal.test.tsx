@@ -16,8 +16,8 @@ vi.mock('../hooks/useUpdateMovement', () => ({
   }),
 }))
 
-vi.mock('sileo', () => ({
-  sileo: {
+vi.mock('../../../shared/stores/toastStore', () => ({
+  toast: {
     warning: mocks.warning,
     success: vi.fn(),
     error: vi.fn(),

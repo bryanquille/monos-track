@@ -38,11 +38,6 @@ export default defineConfig({
               priority: 20,
             },
             {
-              name: 'motion-vendor',
-              test: /node_modules[\\/](sileo|motion|framer-motion|motion-dom|motion-utils)[\\/]/,
-              priority: 15,
-            },
-            {
               name: 'ui-vendor',
               test: /node_modules[\\/](tailwind-merge|clsx|zustand|lucide-react)[\\/]/,
               priority: 10,

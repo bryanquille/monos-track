@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { LoaderCircle, Mail, Save, UserCircle } from 'lucide-react'
 import { useForm } from 'react-hook-form'
-import { sileo } from 'sileo'
+import { toast } from '../../../shared/stores/toastStore'
 import { cn } from '../../../shared/utils/cn'
 import { useAuthStore } from '../../auth/store/authStore'
 import { useUpdateProfile } from '../hooks/useUpdateProfile'
@@ -41,12 +41,12 @@ function ProfileSection() {
         first_name: updatedUser.user_metadata.first_name ?? '',
         last_name: updatedUser.user_metadata.last_name ?? '',
       })
-      sileo.success({
+      toast.success({
         title: 'Perfil actualizado',
         description: 'Tus datos se guardaron correctamente.',
       })
     } catch (error) {
-      sileo.error({
+      toast.error({
         title: 'No se pudo actualizar el perfil',
         description: getErrorMessage(error, 'Inténtalo de nuevo.'),
       })

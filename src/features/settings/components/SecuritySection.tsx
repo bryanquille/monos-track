@@ -3,7 +3,7 @@ import { Eye, EyeOff, KeyRound, LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import type { FocusEventHandler } from 'react'
 import { useForm, type UseFormRegisterReturn } from 'react-hook-form'
-import { sileo } from 'sileo'
+import { toast } from '../../../shared/stores/toastStore'
 import PasswordStrength from '../../../shared/components/PasswordStrength'
 import { useShowPassword } from '../../../shared/hooks/useShowPassword'
 import { cn } from '../../../shared/utils/cn'
@@ -119,12 +119,12 @@ function SecuritySection() {
       setShowRequirements(false)
 
       if (result.otherSessionsClosed) {
-        sileo.success({
+        toast.success({
           title: 'Contraseña actualizada',
           description: 'También cerramos tus otras sesiones activas.',
         })
       } else {
-        sileo.warning({
+        toast.warning({
           title: 'Contraseña actualizada',
           description: 'No pudimos cerrar tus otras sesiones activas. Ciérralas manualmente.',
         })
@@ -137,7 +137,7 @@ function SecuritySection() {
         return
       }
 
-      sileo.error({
+      toast.error({
         title: 'No se pudo cambiar la contraseña',
         description: getErrorMessage(error, 'Inténtalo de nuevo.'),
       })

@@ -79,7 +79,7 @@ function CategoryArchiveModal({
                 await onConfirm()
                 onClose()
               } catch {
-                // El error se muestra con sileo desde la mutación.
+                // El error se muestra con un toast desde la mutación.
               }
             }}
             className={cn(

@@ -11,7 +11,7 @@ import {
   type MovementOutput,
 } from '../schemas/movementsSchema'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { sileo } from 'sileo'
+import { toast } from '../../../shared/stores/toastStore'
 import type { CustomCategory } from '../../settings/types/settingsTypes'
 import { getAvailableCategories, type CategoryOption } from '../../settings/utils/categorySlug'
 import Modal from '../../../shared/components/Modal'
@@ -108,7 +108,7 @@ function MovementEditModal({
     const hasNewFile = data.receiptUpload && data.receiptUpload.length > 0
 
     if (!isDirty && !hasNewFile) {
-      sileo.warning({
+      toast.warning({
         title: 'No se detectaron cambios.',
         description: 'No se puede actualizar si no hay cambios.',
       })

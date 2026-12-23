@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import type { RegisterData } from '../schemas/registerSchema'
 import { supabase } from '../../../shared/lib/supabase'
-import { sileo } from 'sileo'
+import { toast } from '../../../shared/stores/toastStore'
 import { getAuthErrorMessage } from '../utils/authErrors'
 
 export const useRegisterForm = () => {
@@ -23,7 +23,7 @@ export const useRegisterForm = () => {
       if (signUpError) throw signUpError
     },
     onSuccess: () => {
-      sileo.success({
+      toast.success({
         title: 'Registro exitoso',
         description: 'Revisa tu correo para confirmar tu cuenta.',
       })
@@ -34,7 +34,7 @@ export const useRegisterForm = () => {
       })
     },
     onError: (error: Error) => {
-      sileo.error({
+      toast.error({
         title: 'Error al registrar la cuenta',
         description: getAuthErrorMessage(error, 'No se pudo crear la cuenta. Inténtalo de nuevo.'),
       })

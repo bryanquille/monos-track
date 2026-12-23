@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react'
 import { Archive, LoaderCircle, PencilLine, Tag, TriangleAlert } from 'lucide-react'
-import { sileo } from 'sileo'
+import { toast } from '../../../shared/stores/toastStore'
 import { cn } from '../../../shared/utils/cn'
 import { useAuthStore } from '../../auth/store/authStore'
 import { useArchiveCustomCategory } from '../hooks/useArchiveCustomCategory'
@@ -120,7 +120,7 @@ function CustomCategoriesSection() {
   const handleUpdate = async (input: UpdateCustomCategoryInput) => {
     await updateCategory.mutateAsync(input)
     setEditingCategory(null)
-    sileo.success({ title: 'Categoría actualizada' })
+    toast.success({ title: 'Categoría actualizada' })
   }
 
   const handleArchive = async () => {
@@ -129,12 +129,12 @@ function CustomCategoriesSection() {
     try {
       await archiveCategory.mutateAsync(archivingCategory.id)
       setArchivingCategory(null)
-      sileo.success({
+      toast.success({
         title: 'Categoría archivada',
         description: 'Los movimientos anteriores conservan su nombre y emoji.',
       })
     } catch (error) {
-      sileo.error({
+      toast.error({
         title: 'No se pudo archivar la categoría',
         description: getErrorMessage(error, 'Inténtalo de nuevo.'),
       })

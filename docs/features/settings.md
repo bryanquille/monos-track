@@ -90,7 +90,7 @@ La página debe ser funcional, accesible y segura. Las funcionalidades que depen
 - Patrón existente:
   `useForm<Input, unknown, Output>({ resolver: zodResolver(schema) })`.
 - Errores de campo con `formState.errors` y `role="alert"`.
-- Errores de servidor con `setError('root', ...)` o toast `sileo`.
+- Errores de servidor con `setError('root', ...)` o toast propio (`toast`).
 - `reset()` solo en `onSuccess`, nunca antes de que termine la mutación.
 - Deshabilitar submit con `isPending` de la mutación.
 - No usar formularios controlados manualmente salvo switches simples.
@@ -122,7 +122,7 @@ La página debe ser funcional, accesible y segura. Las funcionalidades que depen
   - grids responsive `grid-cols-1 md:grid-cols-2`.
 - `cn()` de `src/shared/utils/cn.ts` para clases condicionales.
 - `lucide-react` para iconos.
-- `sileo` para toasts. No usar `alert`.
+- Sistema de toasts propio (`toast`) en `src/shared/stores/toastStore.ts` y `Toaster` en `RootComponent`. No usar `alert`.
 - `Loader` existente para estados de carga de página.
 - No añadir librería de componentes ni de modales.
 - Modales accesibles:
@@ -141,7 +141,7 @@ La página debe ser funcional, accesible y segura. Las funcionalidades que depen
 
 - Si se aprueba infraestructura de tests: Vitest + React Testing Library.
 - No usar Jest.
-- Mockear `supabase` y `sileo` en tests de hooks/componentes.
+- Mockear `supabase` y el módulo `toastStore` en tests de hooks/componentes.
 - La Edge Function se prueba con Deno test o checklist manual.
 
 ## 5. UX general
@@ -152,7 +152,7 @@ La página debe ser funcional, accesible y segura. Las funcionalidades que depen
 - Responsive: una columna en móvil; ancho máximo consistente con el resto del dashboard.
 - Cada sección tiene título, descripción corta, contenido y acciones.
 - Estados: idle, loading, success, error.
-- Toasts con `sileo`.
+- Toasts con el sistema propio (`toast`).
 - Formularios con `onSubmit` + `preventDefault`; nunca submit nativo.
 - Botones deshabilitados mientras hay una mutación.
 - Accesibilidad: labels, `aria-describedby`, `aria-invalid`, foco visible, teclado.
@@ -174,11 +174,11 @@ La página debe ser funcional, accesible y segura. Las funcionalidades que depen
   `supabase.auth.updateUser({ data: { first_name, last_name } })`.
 - No enviar email en el payload.
 - Al success:
-  - toast `sileo.success`.
+  - toast de éxito (`toast.success`).
   - `reset` con los valores devueltos.
   - actualizar el auth store con el usuario devuelto para reflejo inmediato.
 - Al error:
-  - toast `sileo.error`.
+  - toast de error (`toast.error`).
   - conservar los valores escritos.
 
 ### Validación
@@ -192,7 +192,7 @@ La página debe ser funcional, accesible y segura. Las funcionalidades que depen
 - `useMutation` con TanStack Query.
 - `supabase.auth.updateUser`.
 - `useAuthStore` para leer y actualizar el usuario.
-- `sileo` para éxito/error.
+- `toast` para éxito/error.
 - Tailwind + `cn` para el card y los inputs.
 - `Mail` de `lucide-react` para el email de solo lectura.
 
@@ -258,7 +258,7 @@ Dos subsecciones: Gastos e Ingresos.
 - Zod para validar el payload.
 - `useMutation` para guardar.
 - `supabase.auth.updateUser({ data: { preferences: { ... } } })`.
-- `sileo` para confirmar.
+- `toast` para confirmar.
 - No crear movimientos; solo persistir la preferencia.
 
 #### Categorías personalizadas
@@ -275,7 +275,7 @@ Dos subsecciones: Gastos e Ingresos.
 - `useState` para el tab Gastos/Ingresos y modales de edición/archivado.
 - Tailwind + `cn` para listas y formularios.
 - `lucide-react` para `Plus`, `PencilLine`, `Archive`, `TriangleAlert` y `LoaderCircle`.
-- `sileo` para éxito/error.
+- `toast` para éxito/error.
 - Colores dinámicos con `style={{ backgroundColor, borderColor }}`; no construir clases Tailwind dinámicas.
 
 ### Criterios de aceptación
@@ -334,7 +334,7 @@ Reglas:
   - `signInWithPassword` para reautenticar.
   - `updateUser({ password })` para cambiar.
   - `signOut({ scope: 'others' })` para cerrar otras sesiones.
-- `sileo` para éxito/error.
+- `toast` para éxito/error.
 - No usar `console.log` con contraseñas ni errores sensibles.
 - `setError('currentPassword', ...)` cuando la contraseña actual sea incorrecta.
 
@@ -408,7 +408,7 @@ Reglas:
 - `useNavigate` de TanStack Router para volver a `/`.
 - `useQueryClient().clear()` para limpiar caché.
 - `useAuthStore` o `supabase.auth.signOut()` para cerrar sesión.
-- `sileo` para éxito/error.
+- `toast` para éxito/error.
 - `lucide-react` para `AlertTriangle`, `Trash2`, `X`.
 - Edge Function Deno/TypeScript con `@supabase/supabase-js` y service role solo en servidor.
 
@@ -532,7 +532,7 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 | Categorías personalizadas | TanStack Query + Supabase table                         | `settings.api.ts`                      |
 | Formularios               | React Hook Form                                         | componentes de Settings                |
 | Modal / tabs              | `useState` local                                        | componentes de Settings                |
-| Toasts                    | `sileo`                                                 | hooks/componentes                      |
+| Toasts                    | `toast` (propio)                                        | hooks/componentes                      |
 | Caché remota              | TanStack Query                                          | `QueryClient` global                   |
 
 ## 13. Preparado para otras features
@@ -589,7 +589,7 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 
 - Vitest + React Testing Library + `@testing-library/user-event`.
 - Mock de `src/shared/lib/supabase.ts`.
-- Mock de `sileo`.
+- Mock de `toastStore`.
 - Edge Function: Deno test o checklist manual.
 
 ## 16. Rollout
@@ -615,6 +615,7 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 ## 18. Dependencias
 
 - Se añadió `emoji-picker-react` v5 para el picker lazy; el resto de la UI usa las dependencias existentes.
+- Los toasts usan el sistema propio (`src/shared/stores/toastStore.ts`), sin dependencia externa.
 - Reutilizar:
   - `react-hook-form`
   - `@hookform/resolvers`
@@ -622,7 +623,6 @@ grant select, insert, update, delete on public.user_categories to authenticated;
   - `@tanstack/react-query`
   - `@supabase/supabase-js`
   - `zustand`
-  - `sileo`
   - `lucide-react`
   - `tailwindcss`
   - `clsx` + `tailwind-merge` mediante `cn()`
@@ -648,7 +648,7 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 - [x] Los formularios usan RHF + Zod.
 - [x] Los datos remotos usan TanStack Query.
 - [x] La UI usa Tailwind + `cn` y sigue el diseño actual.
-- [x] Los errores se muestran con `sileo`.
+- [x] Los errores se muestran con `toast`.
 - [x] RLS probado con dos usuarios.
 - [x] E2E local de categorías custom (alta, edición, movimiento, archivado, histórico, dashboard y consola).
 - [x] Edge Function probada en remoto con dos usuarios y aislamiento entre cuentas (2026-12-14).

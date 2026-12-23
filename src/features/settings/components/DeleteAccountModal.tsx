@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { LoaderCircle, Trash2, X } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
-import { sileo } from 'sileo'
+import { toast } from '../../../shared/stores/toastStore'
 import Modal from '../../../shared/components/Modal'
 import { cn } from '../../../shared/utils/cn'
 import { useDeleteAccount } from '../hooks/useDeleteAccount'
@@ -42,7 +42,7 @@ function DeleteAccountModal({ email, onClose }: DeleteAccountModalProps) {
     try {
       await deleteAccount.mutateAsync(data.confirmation)
     } catch (error) {
-      sileo.error({
+      toast.error({
         title: 'No se pudo eliminar la cuenta',
         description: getErrorMessage(error, 'Inténtalo de nuevo.'),
       })

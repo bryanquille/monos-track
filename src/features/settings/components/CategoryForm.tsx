@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { LoaderCircle, Plus } from 'lucide-react'
 import { useMemo } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { sileo } from 'sileo'
+import { toast } from '../../../shared/stores/toastStore'
 import { cn } from '../../../shared/utils/cn'
 import { createCustomCategorySchema, type CustomCategoryFormData } from '../schemas/settingsSchemas'
 import type { CategoryKind, CustomCategory, NewCustomCategory } from '../types/settingsTypes'
@@ -88,7 +88,7 @@ function CategoryForm({ kind, categories, isPending, onCreate }: CategoryFormPro
         emoji: kind === 'expense' ? emoji : null,
       })
       reset({ label: '', emoji: '' })
-      sileo.success({
+      toast.success({
         title: 'Categoría creada',
         description: `“${label}” ya está disponible en tu lista.`,
       })

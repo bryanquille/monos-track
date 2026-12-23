@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { deleteAccount } from '../api/settings.api'
 import { useAuthStore } from '../../auth/store/authStore'
 import { supabase } from '../../../shared/lib/supabase'
-import { sileo } from 'sileo'
+import { toast } from '../../../shared/stores/toastStore'
 
 export const useDeleteAccount = () => {
   const queryClient = useQueryClient()
@@ -24,12 +24,12 @@ export const useDeleteAccount = () => {
       }
 
       if (storageCleanup) {
-        sileo.success({
+        toast.success({
           title: 'Cuenta eliminada',
           description: 'Tus datos se borraron correctamente.',
         })
       } else {
-        sileo.warning({
+        toast.warning({
           title: 'Cuenta eliminada',
           description: 'Algunos recibos se limpiarán en segundo plano.',
         })

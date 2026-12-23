@@ -8,8 +8,8 @@ const mocks = vi.hoisted(() => ({
   error: vi.fn(),
 }))
 
-vi.mock('sileo', () => ({
-  sileo: {
+vi.mock('../../../shared/stores/toastStore', () => ({
+  toast: {
     success: mocks.success,
     error: mocks.error,
   },

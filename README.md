@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-20.
+Last updated: 2026-12-22.
 
 ## Latest updates
 
@@ -29,6 +29,7 @@ Last updated: 2026-12-20.
 - React Compiler enabled through the Vite/Babel toolchain.
 - Cloudflare Workers Static Assets deployment (`wrangler.jsonc`) with `public/_headers` security headers (CSP, HSTS, frame, referrer, permissions, nosniff); the pre-paint theme script is served from `/theme-init.js` and `font-src` allows the inline Vite font subset.
 - Browser client and `delete-account` Edge Function migrated to Supabase's new publishable/secret API keys; production verified and legacy JWT-based API keys disabled.
+- Replaced `sileo`/`motion` with a dependency-free toast system (`src/shared/stores/toastStore.ts` and `Toaster`), removing the `motion-vendor` chunk while keeping accessible contrast in light and dark themes.
 
 > The `delete-account` Edge Function is deployed and verified with a local e2e run and a remote disposable account (2026-12-14).
 
@@ -42,6 +43,7 @@ Last updated: 2026-12-20.
 - Movement history loaded by the Supabase client.
 - User settings for profile, preferences, password security, custom categories, and account deletion.
 - Persistent light/dark theme and responsive interface.
+- Accessible built-in toast notifications for success, warning, and error feedback.
 
 ## Tech stack
 
@@ -58,7 +60,6 @@ Last updated: 2026-12-20.
 - Supabase Postgres, Storage, Auth, RLS, and Edge Functions
 - Chart.js and react-chartjs-2
 - Lucide React
-- Sileo
 - ESLint and Prettier
 - React Compiler
 
@@ -193,6 +194,7 @@ Configure the Supabase Auth Site URL and Redirect URLs with the deployed `worker
 - `src/shared/lib/supabase.ts` validates environment variables and creates the Supabase client.
 - `src/features/auth/store/authStore.ts` owns the authentication state.
 - `src/shared/lib/queryKeys.ts` provides financial query keys scoped by user and view.
+- `src/shared/stores/toastStore.ts` and `src/shared/components/toast/` implement the dependency-free toast store and renderer mounted by `RootComponent`.
 - `src/shared/lib/queryClient.ts` provides the TanStack Query client; logout clears shared cached data.
 - `src/features/movements/api/movements.api.ts` handles movement CRUD and receipt storage consistency.
 - `src/shared/utils/formatDateOnly.ts` prevents timezone shifts for date-only values.
@@ -213,7 +215,7 @@ Released under the [MIT License](LICENSE).
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-20.
+Última actualización: 2026-12-22.
 
 ## Últimos cambios
 
@@ -240,6 +242,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - React Compiler habilitado mediante el toolchain de Vite/Babel.
 - Despliegue en Cloudflare Workers Static Assets (`wrangler.jsonc`) con cabeceras de seguridad en `public/_headers` (CSP, HSTS, frame, referrer, permissions, nosniff); el script de tema previo al primer paint se sirve desde `/theme-init.js` y `font-src` permite el subset de fuente inline de Vite.
 - Cliente de navegador y Edge Function `delete-account` migrados a las nuevas API keys publishable/secret de Supabase; producción verificada y API keys JWT legacy desactivadas.
+- Se sustituyeron `sileo`/`motion` por un sistema de toasts propio sin dependencias (`src/shared/stores/toastStore.ts` y `Toaster`), eliminando el chunk `motion-vendor` y manteniendo contraste accesible en tema claro y oscuro.
 
 > La Edge Function `delete-account` está desplegada y verificada con e2e local y con una cuenta desechable en remoto (2026-12-14).
 
@@ -253,6 +256,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Historial de movimientos respaldado por Supabase.
 - Configuración de perfil, preferencias, seguridad, categorías y cuenta.
 - Tema claro/oscuro persistente e interfaz responsive.
+- Notificaciones toast propias y accesibles para feedback de éxito, aviso y error.
 
 ## Stack tecnológico
 
@@ -269,7 +273,6 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Supabase Postgres, Storage, Auth, RLS y Edge Functions
 - Chart.js y react-chartjs-2
 - Lucide React
-- Sileo
 - ESLint and Prettier
 - React Compiler
 
@@ -404,6 +407,7 @@ Configura Site URL y Redirect URLs en Supabase Auth con la URL `workers.dev` des
 - `src/shared/lib/supabase.ts` valida las variables de entorno y crea el cliente.
 - `src/features/auth/store/authStore.ts` administra el estado de autenticación.
 - `src/shared/lib/queryKeys.ts` define claves financieras por usuario y vista.
+- `src/shared/stores/toastStore.ts` y `src/shared/components/toast/` implementan el store y renderer de toasts sin dependencias, montados desde `RootComponent`.
 - `src/shared/lib/queryClient.ts` configura TanStack Query y limpia caché al cerrar sesión.
 - `src/features/movements/api/movements.api.ts` maneja CRUD de movimientos y consistencia de recibos.
 - `src/shared/utils/formatDateOnly.ts` evita desplazamientos de zona horaria en fechas.

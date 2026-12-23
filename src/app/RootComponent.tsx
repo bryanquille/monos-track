@@ -5,7 +5,7 @@ import { useAuthStore } from '../features/auth/store/authStore'
 import { useAuthSessionBootstrap } from '../features/auth/hooks/useAuthSessionBootstrap'
 import { useSignedOutRedirect } from '../features/auth/hooks/useSignedOutRedirect'
 import FullScreenLoader from '../shared/components/FullScreenLoader'
-import { Toaster } from 'sileo'
+import Toaster from '../shared/components/toast/Toaster'
 
 function RootComponent() {
   const isDark = useTheme((state) => state.isDark)
@@ -26,7 +26,7 @@ function RootComponent() {
 
   return (
     <>
-      <Toaster position="top-center" />
+      <Toaster />
       <Outlet />
     </>
   )

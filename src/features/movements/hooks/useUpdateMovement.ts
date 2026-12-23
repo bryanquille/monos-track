@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { sileo } from 'sileo'
+import { toast } from '../../../shared/stores/toastStore'
 import {
   updateMovementInSupabase,
   type updateMovementInSupabasePropsTypes,
@@ -23,10 +23,10 @@ export const useUpdateMovement = () => {
       queryClient.invalidateQueries({
         queryKey: userId ? financialDataKeys.user(userId) : financialDataKeys.all,
       })
-      sileo.success({ title: '¡Movimiento actualizado con éxito!' })
+      toast.success({ title: '¡Movimiento actualizado con éxito!' })
     },
     onError: (error) => {
-      sileo.error({ title: 'Error al actualizar el movimiento', description: error.message })
+      toast.error({ title: 'Error al actualizar el movimiento', description: error.message })
     },
   })
 }

@@ -1,6 +1,6 @@
 import { LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
-import { sileo } from 'sileo'
+import { toast } from '../../../shared/stores/toastStore'
 import { cn } from '../../../shared/utils/cn'
 import { useAuthStore } from '../../auth/store/authStore'
 import { useUpdatePreferences } from '../hooks/useUpdatePreferences'
@@ -22,12 +22,12 @@ function AutoBalancePreference() {
       await updatePreferences.mutateAsync({
         auto_balance_carry_over: nextValue,
       })
-      sileo.success({
+      toast.success({
         title: 'Preferencia guardada',
         description: 'La automatización se activará próximamente.',
       })
     } catch (error) {
-      sileo.error({
+      toast.error({
         title: 'No se pudo guardar la preferencia',
         description: getErrorMessage(error, 'Inténtalo de nuevo.'),
       })

@@ -27,8 +27,8 @@ vi.mock('../hooks/useUpdateCustomCategory', () => ({
 vi.mock('../hooks/useArchiveCustomCategory', () => ({
   useArchiveCustomCategory: () => ({ mutateAsync: mocks.archive, isPending: false }),
 }))
-vi.mock('sileo', () => ({
-  sileo: {
+vi.mock('../../../shared/stores/toastStore', () => ({
+  toast: {
     success: mocks.success,
     error: mocks.error,
   },

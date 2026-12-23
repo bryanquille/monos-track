@@ -33,8 +33,8 @@ vi.mock('../../../shared/lib/supabase', () => ({
   supabase: { auth: { signOut: mocks.signOut } },
 }))
 
-vi.mock('sileo', () => ({
-  sileo: { success: mocks.success, warning: mocks.warning, error: vi.fn() },
+vi.mock('../../../shared/stores/toastStore', () => ({
+  toast: { success: mocks.success, warning: mocks.warning, error: vi.fn() },
 }))
 
 const user = { id: 'user-1' } as User

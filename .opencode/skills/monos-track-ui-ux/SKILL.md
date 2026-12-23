@@ -77,7 +77,7 @@ Cuando trabajes en componentes de `shared` o `features`, converge hacia un únic
   - Mensaje de error con `role="alert"` debajo del campo.
 - **Comportamiento de mutaciones:**
   - **Nunca** llames `reset()` inmediatamente tras `mutate()`; hazlo únicamente dentro de `onSuccess` para no borrar lo que escribió el usuario si hay un error de red o validación.
-  - Usa **siempre** toasts (`sileo`) para feedback global; jamás uses `alert()` nativo (como ocurría en registro).
+  - Usa **siempre** los toasts propios (`toast`) para feedback global; jamás uses `alert()` nativo (como ocurría en registro).
   - Deshabilita el botón de envío durante `isPending` y muestra un spinner inline limpio junto a un verbo en gerundio ("Guardando...", "Iniciando sesión..."). Nunca desmontes el formulario entero para reemplazarlo por un loader gigante si solo se está enviando una petición.
 
 ### 3.2 Modales (Estándar único con `<dialog>`)

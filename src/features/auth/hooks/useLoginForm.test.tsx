@@ -21,8 +21,8 @@ vi.mock('../../../shared/lib/supabase', () => ({
   supabase: { auth: { signInWithPassword: mocks.signInWithPassword } },
 }))
 
-vi.mock('sileo', () => ({
-  sileo: { success: mocks.success, error: mocks.error },
+vi.mock('../../../shared/stores/toastStore', () => ({
+  toast: { success: mocks.success, error: mocks.error },
 }))
 
 const credentials: LoginData = {

@@ -15,8 +15,8 @@ vi.mock('../api/movements.api', () => ({
   deleteMovementFromSupabase: mocks.deleteMovementFromSupabase,
 }))
 
-vi.mock('sileo', () => ({
-  sileo: {
+vi.mock('../../../shared/stores/toastStore', () => ({
+  toast: {
     success: mocks.success,
     error: mocks.error,
   },

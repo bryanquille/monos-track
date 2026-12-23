@@ -2,7 +2,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import type { LoginData } from '../schemas/loginSchema'
 import { supabase } from '../../../shared/lib/supabase'
-import { sileo } from 'sileo'
+import { toast } from '../../../shared/stores/toastStore'
 import { getAuthErrorMessage } from '../utils/authErrors'
 
 export const useLoginForm = () => {
@@ -21,7 +21,7 @@ export const useLoginForm = () => {
       navigate({ href: redirect ?? '/dashboard', replace: true })
     },
     onError: (error: Error) => {
-      sileo.error({
+      toast.error({
         title: 'Error al iniciar sesión.',
         description: getAuthErrorMessage(error, 'No se pudo iniciar sesión. Inténtalo de nuevo.'),
       })

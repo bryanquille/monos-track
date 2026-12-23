@@ -17,8 +17,8 @@ vi.mock('../hooks/useUpdateProfile', () => ({
   }),
 }))
 
-vi.mock('sileo', () => ({
-  sileo: {
+vi.mock('../../../shared/stores/toastStore', () => ({
+  toast: {
     success: mocks.success,
     error: mocks.error,
   },

@@ -16,8 +16,8 @@ vi.mock('../api/movements.api', () => ({
   submitMovementToSupabase: mocks.submitMovementToSupabase,
 }))
 
-vi.mock('sileo', () => ({
-  sileo: {
+vi.mock('../../../shared/stores/toastStore', () => ({
+  toast: {
     success: mocks.success,
     error: mocks.error,
   },
