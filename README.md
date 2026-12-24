@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-22.
+Last updated: 2026-12-24.
 
 ## Latest updates
 
@@ -38,6 +38,8 @@ Last updated: 2026-12-22.
 - Sticky header: the app header now stays 10px from the top while scrolling across all breakpoints, with a soft shadow (light) and subtle inset ring (dark) to separate it from cards and the page background, while `body`/`#root` use `overflow-x-clip` to preserve horizontal clipping without breaking sticky positioning. Mobile menu offsets, backdrop layers and auth pages remain unchanged.
 - Movements page: floating "back to top" button appears after scrolling past 600px once the movements list has started (so it does not overlap the registration form), stays 16px from the bottom/right safe areas at every breakpoint, uses z-30 below the backdrop/header/toasts, respects reduced motion, and moves focus to the page heading on activation.
 - Settings custom categories: rows use a compact single-line layout on mobile (emoji, name/slug and actions side by side, 54px tall), with 36×36px touch targets, truncation for long names and badges wrapping inside the text column.
+- Local seed data (`supabase/seed.sql`) is enabled: a demo account (`demo@monos-track.dev` / `MonosDemo123!`), three custom categories (one archived) and 12 movements for local development; `pnpm db:local` keeps the seed active.
+- `delete-account` Edge Function logic extracted into a testable handler with 26 Vitest tests covering CORS, auth, confirmation, account deletion, Storage cleanup, and legacy API key fallback.
 
 > The `delete-account` Edge Function is deployed and verified with a local e2e run and a remote disposable account (2026-12-14).
 
@@ -156,9 +158,11 @@ pnpm run db:local -- --help
 
 The local helper uses a temporary work directory and requires Docker.
 
+Local resets load `supabase/seed.sql` with the demo account `demo@monos-track.dev` / `MonosDemo123!`, three custom categories (one archived) and 12 movements. The seed is intended only for the local stack and must never be run against the remote project.
+
 ## Testing
 
-Vitest and React Testing Library run in jsdom and mock Supabase at the boundary, so the suite never hits the network. Tests live next to the code as `*.test.ts(x)`.
+Vitest and React Testing Library run in jsdom and mock Supabase at the boundary, so the suite never hits the network. Tests live next to the code as `*.test.ts(x)`. The `delete-account` Edge Function handler is also covered by Vitest (`supabase/functions/delete-account/handler.test.ts`).
 
 CI runs `pnpm run test:coverage`; the thresholds in `vitest.config.ts` make CI fail if coverage drops. Coverage is measured over `src/features/**` and `src/shared/{hooks,lib,stores,schemas,utils}/**`. `src/app/**`, `src/routes/**`, type-only files, and generated files are excluded because they are thin wiring already covered by the guard/session tests.
 
@@ -225,7 +229,7 @@ Released under the [MIT License](LICENSE).
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-22.
+Última actualización: 2026-12-24.
 
 ## Últimos cambios
 
@@ -261,6 +265,8 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Header sticky: la cabecera se mantiene a 10 px del borde superior al hacer scroll en todos los breakpoints, con una sombra suave (claro) y un anillo interior sutil (oscuro) para diferenciarla de las cards y del fondo; `body`/`#root` usan `overflow-x-clip` para conservar el recorte horizontal sin romper el sticky. Los offsets del menú móvil, las capas del backdrop y las pantallas de acceso no cambian.
 - Página de movimientos: botón flotante «Volver arriba» que aparece tras superar 600 px de scroll una vez iniciada la lista de movimientos (para no solaparse con el formulario de registro), queda a 16 px de las safe areas inferior/derecha en todos los breakpoints, usa `z-30` por debajo del backdrop/header/toasts, respeta `prefers-reduced-motion` y mueve el foco al título de la página al pulsarlo.
 - Categorías personalizadas en Configuración: filas compactas en una sola línea en móvil (emoji, nombre/slug y acciones al lado, 54 px de alto), con objetivos táctiles de 36×36 px, truncado de nombres largos y badges que envuelven dentro de la columna de texto.
+- Datos de seed local (`supabase/seed.sql`) activados: cuenta demo (`demo@monos-track.dev` / `MonosDemo123!`), tres categorías personalizadas (una archivada) y 12 movimientos para desarrollo; `pnpm db:local` mantiene el seed activo.
+- Lógica de la Edge Function `delete-account` extraída a un handler testeable con 26 tests Vitest que cubren CORS, auth, confirmación, borrado de cuenta, limpieza de Storage y fallback de API keys legacy.
 
 > La Edge Function `delete-account` está desplegada y verificada con e2e local y con una cuenta desechable en remoto (2026-12-14).
 
@@ -379,9 +385,11 @@ pnpm run db:local -- --help
 
 El ayudante usa un directorio temporal y requiere Docker.
 
+Los resets locales cargan `supabase/seed.sql` con la cuenta demo `demo@monos-track.dev` / `MonosDemo123!`, tres categorías personalizadas (una archivada) y 12 movimientos. El seed es solo para el stack local y nunca debe ejecutarse contra el proyecto remoto.
+
 ## Testing
 
-Vitest y React Testing Library se ejecutan en jsdom y mockean Supabase en el borde, así que la suite nunca hace peticiones de red. Los tests viven junto al código como `*.test.ts(x)`.
+Vitest y React Testing Library se ejecutan en jsdom y mockean Supabase en el borde, así que la suite nunca hace peticiones de red. Los tests viven junto al código como `*.test.ts(x)`. El handler de la Edge Function `delete-account` también está cubierto con Vitest (`supabase/functions/delete-account/handler.test.ts`).
 
 CI ejecuta `pnpm run test:coverage`; los umbrales de `vitest.config.ts` hacen fallar CI si la cobertura baja. La cobertura se mide sobre `src/features/**` y `src/shared/{hooks,lib,stores,schemas,utils}/**`. Quedan fuera `src/app/**`, `src/routes/**`, los tipos y los archivos generados porque son wiring fino ya cubierto por los tests de guardas y sesión.
 

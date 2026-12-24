@@ -12,8 +12,8 @@
 - Categorías custom: alta con emoji, edición, archivado, aviso de emoji faltante e integración con movimientos y dashboard (S-10, 2026-12-13).
 - Refactors compartidos: `passwordSchema`, `PasswordStrength` y `useShowPassword` movidos a `src/shared/`; `queryClient` singleton con limpieza al cerrar sesión.
 - Migraciones: `supabase/migrations/20261130041857_user_categories.sql` (2026-11-30) y `supabase/migrations/20261213043627_custom_categories_archive_emoji.sql` (2026-12-13), aplicadas en remoto; RLS/grants, índices y constraints verificados.
-- Edge Function: `supabase/functions/delete-account/index.ts`, desplegada en remoto el 2026-12-12 y verificada con un e2e local (frase incorrecta, borrado completo y limpieza de Storage).
-- Entorno local: `pnpm db:local` (workaround storage v1.80.0 en Windows/WSL por Node 26/Alpine); `.env` apunta al proyecto remoto.
+- Edge Function: `supabase/functions/delete-account/index.ts` (lógica en `handler.ts`), desplegada en remoto el 2026-12-12, verificada con un e2e local y cubierta con tests Vitest del handler (2026-12-24).
+- Entorno local: `pnpm db:local` (workaround storage v1.80.0 en Windows/WSL por Node 26/Alpine); `.env` apunta al proyecto remoto. El seed local (`supabase/seed.sql`) carga el usuario `demo@monos-track.dev` / `MonosDemo123!`, categorías custom y movimientos de ejemplo.
 - Borrado de cuenta: sin feature flag. La función borra primero la cuenta (cascada DB), limpia Storage después y devuelve `storageCleanup`; si la función no está disponible, el cliente muestra un error controlado.
 - Auto-balance: solo persiste la preferencia; la UI muestra el badge “Próximamente” y no automatiza movimientos.
 - Tests: Vitest + React Testing Library cubre página, componentes, hooks, API, esquemas y utilidades de Settings; la suite completa y sus umbrales se documentan en [P1-7](../backlog.md) y en el README. Además hay e2e de navegador contra el stack remoto.
@@ -38,7 +38,7 @@ pnpm exec supabase functions deploy delete-account --yes
 - Linux nativo: usa la versión de storage del repo (`v1.100.0` si `.temp` está disponible; si no, el default del CLI). Si también falla, `pnpm db:local --legacy-storage`.
 - Flags: `--reset`, `--stop`, `--help`.
 - Requiere Docker y `pnpm install`; no ejecutar junto a `pnpm db:start` (mismos puertos).
-- `secure_password_change` y requisitos letters+digits están activos en `supabase/config.jsonc` para el stack local y en el proyecto remoto (P1-15/P1-16, 2026-12-12). No usar `supabase config push`: el config local apunta a `localhost` y desactiva seed/realtime.
+- `secure_password_change` y requisitos letters+digits están activos en `supabase/config.jsonc` para el stack local y en el proyecto remoto (P1-15/P1-16, 2026-12-12). No usar `supabase config push`: el config local apunta a `localhost`, usa el seed local y desactiva realtime.
 
 ## 1. Objetivo
 
@@ -142,7 +142,7 @@ La página debe ser funcional, accesible y segura. Las funcionalidades que depen
 - Si se aprueba infraestructura de tests: Vitest + React Testing Library.
 - No usar Jest.
 - Mockear `supabase` y el módulo `toastStore` en tests de hooks/componentes.
-- La Edge Function se prueba con Deno test o checklist manual.
+- La lógica de la Edge Function se prueba con Vitest (`supabase/functions/delete-account/handler.test.ts`); el despliegue se valida con el checklist manual/e2e.
 
 ## 5. UX general
 
@@ -590,7 +590,7 @@ grant select, insert, update, delete on public.user_categories to authenticated;
 - Vitest + React Testing Library + `@testing-library/user-event`.
 - Mock de `src/shared/lib/supabase.ts`.
 - Mock de `toastStore`.
-- Edge Function: Deno test o checklist manual.
+- Edge Function: Vitest del handler + checklist manual/e2e.
 
 ## 16. Rollout
 

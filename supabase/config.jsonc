@@ -82,8 +82,8 @@
 
     "seed": {
       // If enabled, seeds the database after migrations during a db reset.
-      // Disabled until a seed.sql file is defined.
-      "enabled": false,
+      // Loads local demo data from ./seed.sql (never run the seed remotely).
+      "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
       "sql_paths": ["./seed.sql"],

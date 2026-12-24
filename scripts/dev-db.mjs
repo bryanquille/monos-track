@@ -150,44 +150,28 @@ function main() {
   }
 
   const lines = readFileSync(dstConfig, 'utf8').split(/\r?\n/)
-  let inSeed = false
   let inRealtime = false
-  let seedChanged = false
   let realtimeChanged = false
 
   for (let i = 0; i < lines.length; i += 1) {
-    if (/^\s*"seed"\s*:\s*\{/.test(lines[i])) {
-      inSeed = true
-      inRealtime = false
-      continue
-    }
-
     if (/^\s*"realtime"\s*:\s*\{/.test(lines[i])) {
       inRealtime = true
-      inSeed = false
       continue
     }
 
-    if (inSeed && /^(\s*"enabled"\s*:\s*)(true|false)/.test(lines[i])) {
-      if (lines[i].includes('true')) {
-        lines[i] = lines[i].replace('true', 'false')
-      }
-      inSeed = false
-      seedChanged = true
-    } else if (inRealtime && /^(\s*"enabled"\s*:\s*)true/.test(lines[i])) {
+    if (inRealtime && /^\s*"enabled"\s*:\s*true/.test(lines[i])) {
       lines[i] = lines[i].replace('true', 'false')
       inRealtime = false
       realtimeChanged = true
     }
   }
 
-  if (!seedChanged) throw new Error(`No se pudo desactivar seed en ${dstConfig}.`)
   if (!realtimeChanged) throw new Error(`No se pudo desactivar realtime en ${dstConfig}.`)
   writeFileSync(dstConfig, lines.join('\n'), 'utf8')
 
   console.log(`Workdir temporal: ${workdir}`)
   console.log(legacyStorage ? `Storage: ${STORAGE_VERSION} (legacy)` : 'Storage: version del repo')
-  console.log('Realtime/seed: desactivados solo en el workdir temporal')
+  console.log('Realtime: desactivado solo en el workdir temporal; seed local activo')
   console.log('Iniciando Supabase local...')
   runSupabase(['start', '--workdir', workdir, '-x', EXCLUDE])
 
