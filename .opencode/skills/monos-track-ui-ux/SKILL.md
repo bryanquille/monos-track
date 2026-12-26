@@ -62,14 +62,13 @@ Respeta los tokens definidos en `@theme` y la variante `.dark` (`@custom-variant
 
 ## 3. Estándares de Componentes y Patrones UI
 
-Cuando trabajes en componentes de `shared` o `features`, converge hacia un único sistema coherente. Los primitivos de `src/shared/components/ui` son la fuente de verdad; si una rama aún no los tiene (por ejemplo, `main` antes del merge de `ui-ux-experiments`), aplica el mismo criterio con los componentes existentes hasta integrarlos.
+Cuando trabajes en componentes de `shared` o `features`, converge hacia un único sistema coherente con los patrones reales del repo: `Modal` sobre `<dialog>` nativo, `Select` compartido, toasts propios, tokens de `src/index.css` y clases Tailwind del proyecto. No existen primitivos genéricos `Field`/`Input`/`Button`/`Dialog` en `src/shared/components/ui`; reutiliza los componentes reales de `src/shared/components` y las utilidades existentes, sin inventar imports.
 
 ### 3.1 Formularios (Un solo estilo en Auth, Movimientos y Settings)
 
-- Usa los primitivos compartidos de `src/shared/components/ui`:
-  - `Field` + `Input` / `Select` / `Textarea` para labels, ayudas, errores y estados `aria-*`.
-  - `Button` / `IconButton` para acciones; no dupliques clases de botón a mano.
-- El campo estándar mantiene altura `h-11`, `px-3.5`, `rounded-lg`, borde `1px` y transición suave de foco con anillo visible (`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary`).
+- No hay un componente `Field`/`Input`/`Textarea` compartido: usa `<label htmlFor>` + `input`/`textarea` con las clases Tailwind del proyecto, y `Select` (`src/shared/components/Select.tsx`) para los selects nativos con tema y flecha animada.
+- En Settings, reutiliza las clases de `src/features/settings/utils/settingsStyles.ts` (`settingsLabelClassName`, `settingsInputClassName`, `settingsErrorClassName`, `settingsHelperClassName`, `settingsPrimaryButtonClassName`, `settingsSecondaryButtonClassName`).
+- Los campos mantienen altura y espaciado coherentes (`h-11`/`px-4 py-3`), `rounded-lg`, borde visible y un foco claro (`border-primary` o anillo `focus-visible:ring-2 focus-visible:ring-primary/30`, sin `outline` por defecto).
 - **Accesibilidad obligatoria en todo campo:**
   - `<label htmlFor={id}>` visible y claro.
   - `aria-invalid={Boolean(error)}`
@@ -83,21 +82,21 @@ Cuando trabajes en componentes de `shared` o `features`, converge hacia un únic
 ### 3.2 Modales (Estándar único con `<dialog>`)
 
 - **Prohibido** crear modales con `<section className="fixed ...">`, backdrops separados o bloqueos manuales de `document.body`.
-- Usa el primitivo `Dialog` de `src/shared/components/ui/Dialog.tsx`:
-  - Ya gestiona `<dialog>`, `.showModal()`, `::backdrop`, cierre con `Escape`, foco, restauración del foco, `aria-labelledby` y `aria-describedby`.
-  - Pasa `title`, `description`, `children` y `footer`; para enviar un formulario desde el footer usa `form="id-del-formulario"` en el botón.
-  - Para acciones destructivas, combina `Dialog` con `Button variant="danger"` y deshabilita el submit hasta que la confirmación sea exacta.
+- Usa el componente compartido `Modal` (`src/shared/components/Modal.tsx`), basado en `<dialog>` nativo:
+  - Gestiona `.showModal()`, `::backdrop`, cierre con `Escape` y clic en backdrop, bloqueo de scroll del body, focus trap y restauración del foco.
+  - Pasa `isOpen`, `onClose`, `labelledBy` (id del título visible) y, si aplica, `describedBy`; el contenido y los estilos de tamaño van como `children` y `className`.
+  - Para acciones destructivas, deshabilita el submit hasta que la confirmación sea exacta y muestra un spinner inline con el texto en gerundio (`Eliminando...`).
   - No añadas listeners manuales de scroll del body ni botones de cierre duplicados.
-  - En móvil, evita pantallas completas sin cabecera fija: usa márgenes respirables o un _bottom-sheet_ limpio con cabecera fija y scroll interno.
+  - En móvil, evita pantallas completas sin cabecera fija: usa márgenes respirables o scroll interno con `max-h-[calc(100dvh-2rem)] overflow-y-auto`.
 
 ### 3.3 Botones y Navegación
 
-- Usa `Button` con las variantes compartidas `primary | secondary | ghost | danger` y tamaños `sm | md | lg | icon`:
-  1. **Primario:** una sola acción principal por vista/modal.
-  2. **Secundario:** acciones alternativas y cancelaciones.
-  3. **Ghost / IconButton:** usa `IconButton` para acciones de solo icono; exige `label` y ya aplica `aria-label`/`title` con tamaño táctil `size-9`.
-  4. **Peligro:** solo para acciones destructivas confirmadas.
-- No recrees botones con clases sueltas; si necesitas una excepción visual, pásala por `className` sin duplicar la base.
+- No existe un componente `Button`/`IconButton` compartido: sigue los patrones Tailwind existentes sin duplicar variantes innecesariamente:
+  1. **Primario:** `bg-primary text-white`, una sola acción principal por vista/modal; en Settings usa `settingsPrimaryButtonClassName`.
+  2. **Secundario:** borde y fondo neutro para acciones alternativas y cancelaciones; en Settings usa `settingsSecondaryButtonClassName`.
+  3. **Icono:** exige `aria-label` y `title`; tamaño táctil de `h-9 w-9` a `h-10 w-10` y `focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none`.
+  4. **Peligro:** `bg-red-600 hover:bg-red-700 text-white`, solo para acciones destructivas confirmadas; deshabilita y atenúa mientras `isPending`.
+- Aplica siempre `disabled:cursor-not-allowed` y un estado deshabilitado visible; no ocultes el botón durante una mutación.
 - **Navegación (`Header` / `Navbar`):**
   - Marca siempre la ruta activa con estilo visual claro y `aria-current="page"`.
   - Añade `aria-label`, `aria-expanded` y `aria-controls` al botón de menú móvil (`HamburguerMenuButton`) y `aria-label` dinámico al selector de tema (`DarkThemeButton`).
@@ -106,9 +105,9 @@ Cuando trabajes en componentes de `shared` o `features`, converge hacia un únic
 ### 3.4 Gráficos y Visualización de Datos (Chart.js)
 
 - Diseño limpio: sin bordes gruesos en barras, rejilla horizontal muy tenue (`1px`), sin líneas verticales de rejilla innecesarias y tooltips claros con cifras formateadas.
-- Formatea montos con `Money` o `formatCurrency`; porcentajes con `formatPercentage`; números con `formatNumber`. No uses `$${amount.toFixed(2)}`.
+- Formatea montos con `$` y dos decimales (`toFixed(2)`) usando `font-Geist-Mono`; no existe un helper compartido de moneda, así que si añades uno usa `Intl.NumberFormat` y reemplaza los usos existentes de forma consistente.
 - Mantén un resumen textual o tabla accesible (`sr-only` o visible) que acompañe a los `<canvas>` de `BarsChart` y `DoughnutChart`.
-- Integra las categorías personalizadas del usuario con `getAvailableCategories` / `getCategoryLabel` tanto en el formulario de movimientos como en los colores/etiquetas de gráficos y rankings.
+- Integra las categorías personalizadas del usuario con `getAvailableCategories(kind, categories)` para selects y `getCategoryInfo(kind, value, categories)` para label/color/emoji en listados, detalles, gráficos y rankings; ambas viven en `src/features/settings/utils/categorySlug.ts`.
 
 ---
 
@@ -116,10 +115,10 @@ Cuando trabajes en componentes de `shared` o `features`, converge hacia un únic
 
 Ninguna vista o widget de datos está terminado si no contempla los 4 estados:
 
-1. **Loading (Carga):** Usa `Skeleton` con las mismas dimensiones que las tarjetas, filas o gráficos finales (evita saltos de layout _CLS_). Reserva `FullScreenLoader` exclusivamente para la resolución inicial de sesión.
-2. **Empty (Vacío):** Usa `EmptyState` con un mensaje claro, empático y accionable (ej. _"Aún no tienes gastos registrados en este período"_ + botón directo a registrar movimiento), nunca un contenedor en blanco ni tarjetas con `--,--` sin contexto.
-3. **Error:** Usa `ErrorState` con el motivo del fallo y `onRetry` conectado a `refetch()` de TanStack Query.
-4. **Success / Populated:** Datos alineados, con jerarquía visual clara entre el dato principal (monto) y los metadatos secundarios (fecha, categoría, método de pago, variación porcentual). Usa `Surface` para tarjetas/secciones y `PageHeader` para cabeceras de página.
+1. **Loading (Carga):** Usa `Loader` (`src/shared/components/Loader.tsx`) dentro de la sección con un texto contextual (`Cargando movimientos...`); reserva `FullScreenLoader` exclusivamente para la resolución inicial de sesión (`isLoading` de auth). No hay un `Skeleton` compartido.
+2. **Empty (Vacío):** Muestra un mensaje claro y accionable (p. ej., `No hay movimientos registrados todavía.` en `MovementsList`, o estados vacíos en la dona y el Top 5 cuando el periodo no tiene gastos); nunca dejes un contenedor en blanco ni tarjetas con `--,--` sin contexto.
+3. **Error:** Muestra un bloque `role="alert"` con icono `TriangleAlert`, motivo del fallo y botón «Reintentar» conectado a `refetch()` de TanStack Query (Dashboard, movimientos y categorías); los errores de mutación/validación usan `role="alert"` o `toast.error`.
+4. **Success / Populated:** Datos alineados, con jerarquía visual clara entre el dato principal (monto) y los metadatos secundarios (fecha, categoría, método de pago, variación porcentual). Las secciones usan contenedores `<section>` con `border rounded-xl bg-white dark:bg-tertiary-dark` y cabeceras propias (`DashboardHeader`, header de `SettingsPage`); no hay `Surface`/`PageHeader` compartidos.
 
 ---
 
@@ -128,9 +127,9 @@ Ninguna vista o widget de datos está terminado si no contempla los 4 estados:
 Antes de dar por terminada cualquier tarea de interfaz en Monos Track, verifica:
 
 - [ ] ¿Se eliminó cualquier elemento puramente decorativo o cliché de IA?
-- [ ] ¿Todos los montos usan `Money` o `formatCurrency`, `font-Geist-Mono` y `tabular-nums`?
+- [ ] ¿Todos los montos usan `font-Geist-Mono` y dos decimales (`toFixed(2)`) de forma consistente?
 - [ ] ¿Se respetan los tokens de `src/index.css` y funciona correctamente tanto en claro como en `.dark`?
 - [ ] ¿Todos los botones de icono, toggles, menús y modales tienen atributos ARIA correctos y navegación por teclado?
-- [ ] ¿Están cubiertos los estados de carga (`Skeleton`), vacío (`EmptyState`) y error (`ErrorState`)?
-- [ ] ¿Las fechas se parsean con `parseLocalDate` / `formatDate` / `formatTimestamp`, sin desfase de zona horaria ni sumar días manualmente?
+- [ ] ¿Están cubiertos los estados de carga (`Loader`/`FullScreenLoader`), vacío y error (`role="alert"` + reintento)?
+- [ ] ¿Las fechas solo-fecha usan `formatDateOnly` (`src/shared/utils/formatDateOnly.ts`), sin desfase de zona horaria ni sumar días manualmente?
 - [ ] ¿El layout es fluido en móvil (`375px`), tablet (`768px`) y escritorio (`1280px`) sin desbordamientos horizontales ni alturas fijas que corten formularios (`min-h-dvh` en lugar de `h-screen`)?

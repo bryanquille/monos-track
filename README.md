@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-24.
+Last updated: 2026-12-25.
 
 ## Latest updates
 
@@ -94,7 +94,8 @@ Last updated: 2026-12-24.
 - `src/shared/` — reusable components, stores, constants, schemas, utilities, and Supabase setup
 - `src/routes/` — TanStack Router routes and auth guards
 - `supabase/migrations/` — database and RLS migrations
-- `supabase/functions/delete-account/` — account deletion Edge Function
+- `supabase/seed.sql` — local demo seed data (never run against the remote project)
+- `supabase/functions/delete-account/` — account deletion Edge Function (`index.ts` wiring, `handler.ts` testable logic, and `handler.test.ts`)
 - `scripts/dev-db.mjs` — cross-platform local Supabase launcher
 
 ## Documentation
@@ -146,6 +147,7 @@ The Vite development server runs at `http://localhost:5173` by default.
 | `pnpm run db:push`          | Push local database changes                             |
 | `pnpm run db:diff`          | Compare local and remote database schemas               |
 | `pnpm run db:new -- <name>` | Create a new Supabase migration                         |
+| `pnpm run db:local`         | Start Supabase locally with a temporary work directory  |
 
 Cross-platform local database helper:
 
@@ -229,7 +231,7 @@ Released under the [MIT License](LICENSE).
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-24.
+Última actualización: 2026-12-25.
 
 ## Últimos cambios
 
@@ -321,7 +323,8 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - `src/shared/` — componentes reutilizables, stores, constantes, schemas, utilidades y Supabase
 - `src/routes/` — rutas de TanStack Router y guardas de autenticación
 - `supabase/migrations/` — migraciones de base de datos y RLS
-- `supabase/functions/delete-account/` — Edge Function para eliminar cuentas
+- `supabase/seed.sql` — datos demo locales (nunca ejecutar contra el proyecto remoto)
+- `supabase/functions/delete-account/` — Edge Function para eliminar cuentas (`index.ts` de wiring, `handler.ts` con lógica testeable y `handler.test.ts`)
 - `scripts/dev-db.mjs` — lanzador multiplataforma de Supabase local
 
 ## Documentación
@@ -373,6 +376,7 @@ El servidor de desarrollo de Vite estará disponible en `http://localhost:5173` 
 | `pnpm run db:push`          | Envía cambios locales de la base de datos                       |
 | `pnpm run db:diff`          | Compara los schemas local y remoto                              |
 | `pnpm run db:new -- <name>` | Crea una nueva migración de Supabase                            |
+| `pnpm run db:local`         | Inicia Supabase local con un directorio temporal                |
 
 Ayudante local multiplataforma:
 
