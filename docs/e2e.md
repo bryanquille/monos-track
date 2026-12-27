@@ -1,6 +1,6 @@
 # E2E en CI — P1-21 (plan y seguimiento)
 
-- Estado global: `En curso` — T1–T5 `Hecho`; T6–T13 `Pendiente`
+- Estado global: `En curso` — T1–T6 `Hecho`; T7–T13 `Pendiente`
 - Última actualización: 2026-12-27
 - Origen: [Backlog](backlog.md) (P1-21)
 - Objetivo: automatizar los E2E de navegador con Playwright en CI sobre un Supabase local efímero, ejecutados en cada PR, con seed E2E mínimo propio y cobertura de los flujos críticos.
@@ -45,21 +45,21 @@
 
 ## Progreso
 
-| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                   | Notas                                        |
-| --- | ------------------------------------------------ | ---------- | --------- | ------------------------------- | -------------------------------------------- |
-| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`) | Fusionado; rama eliminada                    |
-| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`) | Fusionado; rama eliminada; validado en local |
-| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`) | Fusionado; rama eliminada                    |
-| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Hecho     | `main` (PR #6, merge `1d56208`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T5  | Spec movimientos sin recibo                      | T4         | Hecho     | `main` (PR #8, merge `21ce55c`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T6  | Spec movimientos con recibo                      | T5         | Pendiente | —                               |                                              |
-| T7  | Spec dashboard                                   | T4         | Pendiente | —                               |                                              |
-| T8  | Spec settings: perfil y preferencias             | T4         | Pendiente | —                               |                                              |
-| T9  | Spec categorías personalizadas                   | T4         | Pendiente | —                               | Se puede partir en T9a/T9b si crece          |
-| T10 | Spec cambio de contraseña                        | T4         | Pendiente | —                               |                                              |
-| T11 | Spec borrado de cuenta                           | T4, T10    | Pendiente | —                               |                                              |
-| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Pendiente | —                               |                                              |
-| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                               | Paso manual de branch protection en GitHub   |
+| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                             | Notas                                        |
+| --- | ------------------------------------------------ | ---------- | --------- | ----------------------------------------- | -------------------------------------------- |
+| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`)           | Fusionado; rama eliminada                    |
+| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`)           | Fusionado; rama eliminada; validado en local |
+| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`)           | Fusionado; rama eliminada                    |
+| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Hecho     | `main` (PR #6, merge `1d56208`)           | Fusionado; rama eliminada; CI/E2E en verde   |
+| T5  | Spec movimientos sin recibo                      | T4         | Hecho     | `main` (PR #8, merge `21ce55c`)           | Fusionado; rama eliminada; CI/E2E en verde   |
+| T6  | Spec movimientos con recibo                      | T5         | Hecho     | `chore/p1-21-t6-e2e-receipts` @ `32465f7` | PR pendiente de abrir; E2E CI pendiente      |
+| T7  | Spec dashboard                                   | T4         | Pendiente | —                                         |                                              |
+| T8  | Spec settings: perfil y preferencias             | T4         | Pendiente | —                                         |                                              |
+| T9  | Spec categorías personalizadas                   | T4         | Pendiente | —                                         | Se puede partir en T9a/T9b si crece          |
+| T10 | Spec cambio de contraseña                        | T4         | Pendiente | —                                         |                                              |
+| T11 | Spec borrado de cuenta                           | T4, T10    | Pendiente | —                                         |                                              |
+| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Pendiente | —                                         |                                              |
+| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                         | Paso manual de branch protection en GitHub   |
 
 ## Detalle de tareas
 
@@ -130,11 +130,15 @@
 - **Verificación CI (2026-12-27, PR #8)**: `Lint, types, tests and build` en verde (58s); job `Playwright E2E (non-blocking)` en verde (2m02s). Tras el merge, push a `main`: CI (1m08s) y E2E (1m57s) en verde.
 - **Estado**: fusionado en `main` (PR #8, merge `21ce55c`); rama eliminada.
 
-### T6 — Spec movimientos con recibo (`Pendiente`)
+### T6 — Spec movimientos con recibo (`Hecho`)
 
-- **Entregables**: fixture de imagen pequeña válida en `e2e/fixtures/` y casos con recibo.
-- **Casos**: alta con recibo, preview/detalle con imagen firmada, edición conservando el recibo y borrado del movimiento con recibo.
-- **Verificación**: spec en verde en local/CI.
+- **Objetivo**: cubrir movimientos con recibo y su integración con Supabase Storage.
+- **Implementado (2026-12-27, rama `chore/p1-21-t6-e2e-receipts`, commit `32465f7`)**:
+  - `e2e/fixtures/receipt.png`: PNG válido pequeño (32×32) usado como recibo en los tests.
+  - `e2e/movements.spec.ts`: bloque `Movimientos con recibo` con 4 casos: alta con recibo y previsualización del archivo, detalle con imagen firmada (URL firmada del usuario y carga real de la imagen), edición conservando el recibo (aviso de recibo existente, recarga y detalle posterior) y borrado con recibo comprobando el modal y que la URL firmada del archivo deja de responder tras eliminar.
+  - Usuarios desechables por test; los helpers del spec adjuntan el fixture y validan la imagen firmada.
+- **Verificación local (2026-12-27)**: `pnpm exec playwright test e2e/movements.spec.ts --project=chromium` en verde (8 tests, 30,0 s con build + preview); suite completa `pnpm test:e2e` en verde (11 tests, 33,6 s). `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
+- **Estado**: push OK; PR pendiente de abrir y E2E CI pendiente de validar/anotar duración.
 
 ### T7 — Spec dashboard (`Pendiente`)
 
