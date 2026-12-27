@@ -1,0 +1,162 @@
+name: E2E
+
+# Job E2E no bloqueante hasta T13: no es required check en branch protection.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Playwright E2E (non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Start E2E Supabase stack
+        run: |
+          pnpm e2e:stack:start
+          set -a
+          source .e2e/stack.env
+          set +a
+          {
+            echo "E2E_WORKDIR=$E2E_WORKDIR"
+            echo "E2E_API_URL=$E2E_API_URL"
+            echo "E2E_PUBLISHABLE_KEY=$E2E_PUBLISHABLE_KEY"
+            echo "E2E_SECRET_KEY=$E2E_SECRET_KEY"
+            echo "VITE_SUPABASE_URL=$VITE_SUPABASE_URL"
+            echo "VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY"
+            echo "E2E_BASE_URL=http://127.0.0.1:5173"
+          } >> "$GITHUB_ENV"
+
+      - name: Serve and verify delete-account
+        env:
+          FUNCTIONS_LOG: ${{ runner.temp }}/delete-account.log
+        run: |
+          # Supabase CLI 3.4.0 ignora variables SUPABASE_* en --env-file; el runtime
+          # local inyecta SUPABASE_URL y las claves publishable/secret (o legacy).
+          nohup pnpm exec supabase functions serve delete-account \
+            --workdir "$E2E_WORKDIR" \
+            --env-file /dev/null \
+            > "$FUNCTIONS_LOG" 2>&1 < /dev/null &
+
+          ready=false
+          for attempt in {1..60}; do
+            if curl -fsS -X OPTIONS "$E2E_API_URL/functions/v1/delete-account" > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$ready" != "true" ]; then
+            echo "delete-account no arrancó a tiempo"
+            cat "$FUNCTIONS_LOG"
+            exit 1
+          fi
+
+          TOKEN=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 2 \
+            -X POST "$E2E_API_URL/auth/v1/token?grant_type=password" \
+            -H "apikey: $E2E_PUBLISHABLE_KEY" \
+            -H 'Content-Type: application/json' \
+            --data '{"email":"e2e@monos-track.test","password":"E2ePassword123!"}' \
+            | node -e "let raw = ''; process.stdin.on('data', (chunk) => (raw += chunk)).on('end', () => process.stdout.write(JSON.parse(raw).access_token))")
+          RESPONSE_FILE="${RUNNER_TEMP}/delete-account-smoke.json"
+          STATUS=$(curl -sS -o "$RESPONSE_FILE" -w '%{http_code}' \
+            -X POST "$E2E_API_URL/functions/v1/delete-account" \
+            -H "apikey: $E2E_PUBLISHABLE_KEY" \
+            -H "Authorization: Bearer $TOKEN" \
+            -H 'Content-Type: application/json' \
+            --data '{"confirmation":"frase incorrecta"}')
+
+          if [ "$STATUS" != "400" ] || ! grep -q 'Frase de confirmación inválida' "$RESPONSE_FILE"; then
+            echo "delete-account respondió HTTP $STATUS en vez de 400 con configuración completa"
+            cat "$RESPONSE_FILE"
+            cat "$FUNCTIONS_LOG"
+            exit 1
+          fi
+
+          cat "$FUNCTIONS_LOG"
+
+      - name: Build app
+        run: pnpm run build
+
+      - name: Start app preview
+        env:
+          PREVIEW_LOG: ${{ runner.temp }}/vite-preview.log
+        run: |
+          nohup pnpm exec vite preview --host 127.0.0.1 --port 5173 --strictPort \
+            > "$PREVIEW_LOG" 2>&1 < /dev/null &
+
+          for attempt in {1..60}; do
+            if curl -fsS http://127.0.0.1:5173 > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "La preview de la app no arrancó a tiempo"
+          cat "$PREVIEW_LOG"
+          exit 1
+
+      - name: Run Playwright tests
+        run: pnpm exec playwright test
+
+      - name: Show service logs on failure
+        if: failure()
+        env:
+          FUNCTIONS_LOG: ${{ runner.temp }}/delete-account.log
+          PREVIEW_LOG: ${{ runner.temp }}/vite-preview.log
+        run: |
+          for log in "$FUNCTIONS_LOG" "$PREVIEW_LOG"; do
+            if [ -f "$log" ]; then
+              echo "::group::$log"
+              cat "$log"
+              echo "::endgroup::"
+            fi
+          done
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload Playwright test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
