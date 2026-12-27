@@ -16,6 +16,10 @@ coverage
 .env.local
 
 
+# Playwright
+playwright-report/
+test-results/
+
 # Supabase CLI
 supabase/.temp/
 
