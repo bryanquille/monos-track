@@ -43,21 +43,21 @@
 
 ## Progreso
 
-| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                                 | Notas                                               |
-| --- | ------------------------------------------------ | ---------- | --------- | --------------------------------------------- | --------------------------------------------------- |
-| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `chore/p1-21-t1-playwright-setup` @ `2bc8862` | Push OK; falta abrir PR desde el enlace de GitHub   |
-| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `chore/p1-21-t2-e2e-stack` @ `101c75e`        | Rama apilada sobre T1; validado en local con Docker |
-| T3  | Wiring de app + helpers + spec de auth           | T2         | Pendiente | —                                             |                                                     |
-| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Pendiente | —                                             | Incluye servir `delete-account` en CI               |
-| T5  | Spec movimientos sin recibo                      | T4         | Pendiente | —                                             |                                                     |
-| T6  | Spec movimientos con recibo                      | T5         | Pendiente | —                                             |                                                     |
-| T7  | Spec dashboard                                   | T4         | Pendiente | —                                             |                                                     |
-| T8  | Spec settings: perfil y preferencias             | T4         | Pendiente | —                                             |                                                     |
-| T9  | Spec categorías personalizadas                   | T4         | Pendiente | —                                             | Se puede partir en T9a/T9b si crece                 |
-| T10 | Spec cambio de contraseña                        | T4         | Pendiente | —                                             |                                                     |
-| T11 | Spec borrado de cuenta                           | T4, T10    | Pendiente | —                                             |                                                     |
-| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Pendiente | —                                             |                                                     |
-| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                             | Paso manual de branch protection en GitHub          |
+| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                   | Notas                                        |
+| --- | ------------------------------------------------ | ---------- | --------- | ------------------------------- | -------------------------------------------- |
+| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`) | Fusionado; rama eliminada                    |
+| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`) | Fusionado; rama eliminada; validado en local |
+| T3  | Wiring de app + helpers + spec de auth           | T2         | Pendiente | —                               |                                              |
+| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Pendiente | —                               | Incluye servir `delete-account` en CI        |
+| T5  | Spec movimientos sin recibo                      | T4         | Pendiente | —                               |                                              |
+| T6  | Spec movimientos con recibo                      | T5         | Pendiente | —                               |                                              |
+| T7  | Spec dashboard                                   | T4         | Pendiente | —                               |                                              |
+| T8  | Spec settings: perfil y preferencias             | T4         | Pendiente | —                               |                                              |
+| T9  | Spec categorías personalizadas                   | T4         | Pendiente | —                               | Se puede partir en T9a/T9b si crece          |
+| T10 | Spec cambio de contraseña                        | T4         | Pendiente | —                               |                                              |
+| T11 | Spec borrado de cuenta                           | T4, T10    | Pendiente | —                               |                                              |
+| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Pendiente | —                               |                                              |
+| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                               | Paso manual de branch protection en GitHub   |
 
 ## Detalle de tareas
 
@@ -72,7 +72,7 @@
   - `e2e/.gitkeep` como placeholder hasta T3; P1-21 marcado `En curso` en `docs/backlog.md`.
 - **Verificación**: `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK. Config comprobada con specs temporales (eliminados): `chromium` lista escritorio y `mobile-chromium` solo `*.mobile.spec.ts`.
 - **Fix de despliegue (commit `42746fb`)**: Cloudflare Workers Builds fallaba en ramas por falta de bloque `previews` al ejecutar `npx wrangler preview`; añadido `"previews": {}` a `wrangler.jsonc` y validado con `wrangler deploy --dry-run`. Para no generar previews, desactivar **Enable Preview Builds** en Cloudflare (Branch control); no se puede configurar desde el repo.
-- **Pendiente de T1**: abrir el PR en GitHub (https://github.com/bryanquille/monos-track/pull/new/chore/p1-21-t1-playwright-setup) y fusionarlo cuando el check `Lint, types, tests and build` esté verde.
+- **Estado**: fusionado en `main` (PR #1, merge `63638b7`); rama eliminada.
 
 ### T2 — Seed E2E mínimo y stack local E2E (`Hecho`)
 
@@ -87,7 +87,7 @@
   - REST autenticado: `movements` 0 filas y `user_categories` 0 filas.
   - `pnpm e2e:stack:stop` → contenedores detenidos, workdir `/tmp/monos-track-e2e` y `.e2e/stack.env` eliminados.
   - `format:check`, `lint`, `typecheck`, `test:coverage` y `build` OK.
-- **Notas de rama**: T2 se creó sobre `chore/p1-21-t1-playwright-setup` porque T1 aún no estaba fusionado; si T1 entra en `main` antes, rebasar `chore/p1-21-t2-e2e-stack` sobre `main`.
+- **Estado**: fusionado en `main` (PR #2, merge `9967219`); rama eliminada.
 - **Nota para T4**: el stack E2E excluye `edge-runtime`; `supabase functions serve delete-account --workdir "$E2E_WORKDIR"` debe arrancar su propio contenedor (validar en T4).
 
 ### T3 — Wiring de app, helpers y spec de auth (`Pendiente`)
@@ -170,7 +170,7 @@
 ## Pendientes relacionados
 
 - **P2-31 (nuevo, en `docs/backlog.md`)**: corregir `node-domexception@1.0.0` deprecado detectado con `pnpm audit deprecations` al añadir Playwright; viene de `wrangler > cloudflare > formdata-node`, no de Playwright. Dejarlo para después; no bloquea CI.
-- **T1**: abrir y fusionar el PR de la rama `chore/p1-21-t1-playwright-setup`.
+- **Cloudflare (manual)**: si no se quieren previews por rama, desactivar **Enable Preview Builds** en Cloudflare (Settings → Build → Branch control); no se puede configurar desde el repo.
 - **P1-21**: marcar el check E2E como required solo cuando esté estable (T13).
 
 ## Entorno y notas útiles
@@ -179,4 +179,4 @@
 - `gh` no está instalado; el remoto es SSH (`git@github.com:bryanquille/monos-track.git`). Tras `git push -u origin HEAD`, GitHub imprime el enlace para crear el PR.
 - `pnpm exec playwright test --list` devuelve código 1 con “No tests found” mientras no existan specs; es esperado hasta T3.
 - `pnpm audit deprecations` reporta 1 paquete deprecado (`node-domexception` vía `wrangler`), registrado como P2-31.
-- Según el backlog (2026-12-17), el daemon de Docker no estaba disponible en un entorno anterior; verificar disponibilidad antes de T2/T3 o validar en CI desde T4.
+- Docker 29.10.2 validado en local el 2026-12-26; `pnpm e2e:stack:start` requiere Docker y deja el stack en `/tmp/monos-track-e2e`.
