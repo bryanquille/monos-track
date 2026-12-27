@@ -16,7 +16,8 @@ coverage
 .env.local
 
 
-# Playwright
+# Playwright / E2E
+.e2e/
 playwright-report/
 test-results/
 
