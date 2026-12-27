@@ -15,7 +15,7 @@
 - Remote migrations: `pnpm exec supabase db push --remote` after linking; in CLI 3.4.0 plain `db push` targets the local database.
 - Supabase local workaround (temp workdir, Windows/WSL legacy storage): `pnpm db:local [--reset|--stop]` (see `docs/features/settings.md`)
 
-CI runs in `.github/workflows/ci.yml` (install, format:check, lint, typecheck, test:coverage, build) on PRs and pushes to `main`. Verify changes locally with `pnpm run lint`, `pnpm run typecheck`, `pnpm run test:coverage`, `pnpm run build`, and `pnpm run format:check`.
+CI runs in `.github/workflows/ci.yml` (install, format:check, lint, typecheck, test:coverage, build) on PRs and pushes to `main`. Public `main` is branch-protected: it requires a pull request and the green `Lint, types, tests and build` check (no approvals required). Verify changes locally with `pnpm run lint`, `pnpm run typecheck`, `pnpm run test:coverage`, `pnpm run build`, and `pnpm run format:check`.
 
 ## Environment / Services
 

@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-25.
+Last updated: 2026-12-26.
 
 ## Latest updates
 
@@ -168,6 +168,8 @@ Vitest and React Testing Library run in jsdom and mock Supabase at the boundary,
 
 CI runs `pnpm run test:coverage`; the thresholds in `vitest.config.ts` make CI fail if coverage drops. Coverage is measured over `src/features/**` and `src/shared/{hooks,lib,stores,schemas,utils}/**`. `src/app/**`, `src/routes/**`, type-only files, and generated files are excluded because they are thin wiring already covered by the guard/session tests.
 
+Branch protection on public `main` requires a pull request and a green `Lint, types, tests and build` CI check before merging (approvals are not required for solo work).
+
 The thresholds were set on 2026-12-15 from the measured baseline: 90% statements, lines, and functions and 75% branches globally, with higher per-domain values. They only move up; lowering one requires an explicit decision recorded in the backlog.
 
 ## Supabase setup
@@ -231,7 +233,7 @@ Released under the [MIT License](LICENSE).
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-25.
+Última actualización: 2026-12-26.
 
 ## Últimos cambios
 
@@ -396,6 +398,8 @@ Los resets locales cargan `supabase/seed.sql` con la cuenta demo `demo@monos-tra
 Vitest y React Testing Library se ejecutan en jsdom y mockean Supabase en el borde, así que la suite nunca hace peticiones de red. Los tests viven junto al código como `*.test.ts(x)`. El handler de la Edge Function `delete-account` también está cubierto con Vitest (`supabase/functions/delete-account/handler.test.ts`).
 
 CI ejecuta `pnpm run test:coverage`; los umbrales de `vitest.config.ts` hacen fallar CI si la cobertura baja. La cobertura se mide sobre `src/features/**` y `src/shared/{hooks,lib,stores,schemas,utils}/**`. Quedan fuera `src/app/**`, `src/routes/**`, los tipos y los archivos generados porque son wiring fino ya cubierto por los tests de guardas y sesión.
+
+La branch protection de `main` (repo público) exige pull request y el check `Lint, types, tests and build` de CI en verde antes del merge; no requiere aprobaciones para trabajar en solitario.
 
 Los umbrales se fijaron el 2026-12-15 sobre la cobertura medida: 90 % de sentencias, líneas y funciones y 75 % de ramas a nivel global, con valores más altos por dominio. Solo se suben; bajarlos exige una decisión explícita registrada en el backlog.
 

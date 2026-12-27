@@ -1,6 +1,6 @@
 # Backlog
 
-Última actualización: 2026-12-25
+Última actualización: 2026-12-26
 Origen: [Auditoría 2026-11-29](audits/2026-11-29-app-review.md)
 
 Estados: `Pendiente` | `En curso` | `Hecho` | `Descartado`
@@ -314,7 +314,7 @@ alter table public.user_categories
 
 - `pnpm run test:coverage` — OK, 359 tests en 70 archivos; cobertura: 91,61 % sentencias, 92,5 % líneas, 90,17 % funciones y 79,11 % ramas.
 - Umbrales activos en `vitest.config.ts` (sentencias/líneas/funciones/ramas): global 90/90/90/75; `movements/{api,hooks}` 91/91/99/78, `dashboard/{hooks,utils}` 99/99/99/88, `auth/{hooks,utils}` 97/99/99/89 y `settings/{api,hooks,utils}` 96/97/97/90. Comprobado que un umbral incumplido hace fallar el comando.
-- `.github/workflows/ci.yml` ejecuta `pnpm run test:coverage` en lugar de `pnpm run test`, así que una bajada de cobertura hace fallar CI. Bloqueará el merge cuando se active `Require status checks to pass` en `main` (ajuste pendiente en los settings del repo).
+- `.github/workflows/ci.yml` ejecuta `pnpm run test:coverage` en lugar de `pnpm run test`, así que una bajada de cobertura hace fallar CI. Desde 2026-12-26 la branch protection de `main` exige pull request y el check `Lint, types, tests and build` en verde; no requiere aprobaciones para trabajar en solitario.
 - CI en verde en el primer run tras el push a `main` (2026-12-15): install, format:check, lint, typecheck, test:coverage y build en Ubuntu/Node 24.
 - `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck` y `pnpm run build` — OK.
 - Nuevos helpers de test: `src/test/utils/queryClient.tsx`, `src/test/factories/{movements,dashboard}.ts` y `src/test/mocks/supabase.ts`; `src/test/setup.ts` añade `URL.createObjectURL`, `URL.revokeObjectURL` y `ResizeObserver`.
@@ -408,3 +408,8 @@ alter table public.user_categories
 - Seed local (`supabase/seed.sql`): usuario `demo@monos-track.dev` / `MonosDemo123!` con login verificado, 3 categorías custom (una archivada) y 12 movimientos; `pnpm db:local --reset` aplica el seed sin errores y `db:local` lo conserva en el workdir temporal (solo desactiva realtime). El seed es solo para el stack local y nunca debe ejecutarse en remoto.
 - Edge Function `delete-account`: lógica extraída a `handler.ts` con dependencias inyectadas e `index.ts` como wiring mínimo; 26 tests Vitest nuevos (CORS, auth, confirmación, borrado de cuenta, limpieza de Storage y fallback de API keys legacy). E2E local con el handler refactorizado: 200 `{ok:true, storageCleanup:true}` y filas de usuario/categorías/movimientos a 0.
 - `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck`, `pnpm run test:coverage` (445 tests en 81 archivos; cobertura 93,97 % sentencias / 94,57 % líneas / 94,03 % funciones / 82,19 % ramas) y `pnpm run build` — OK. Prettier no tiene parser SQL, así que `supabase/seed.sql` queda fuera de `format:check`.
+
+## Verificación 2026-12-26
+
+- Branch protection activada en `main` (repo público, GitHub Free): pull request obligatoria sin aprobaciones y check `Lint, types, tests and build` de `.github/workflows/ci.yml` requerido antes del merge; force pushes y borrados bloqueados por defecto.
+- Documentación sincronizada: skill de UI corregida con los componentes/utilidades reales de `main`, README (EN/ES), `AGENTS.md` y este backlog actualizados.
