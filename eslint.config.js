@@ -10,6 +10,7 @@ export default defineConfig([
   globalIgnores([
     'dist',
     'coverage',
+    '.e2e',
     'playwright-report',
     'test-results',
     'supabase/.temp',

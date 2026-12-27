@@ -3,6 +3,7 @@ dist
 dist-ssr
 pnpm-lock.yaml
 src/routeTree.gen.ts
+.e2e
 playwright-report
 test-results
 supabase/.temp
