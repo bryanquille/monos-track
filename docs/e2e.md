@@ -44,21 +44,21 @@
 
 ## Progreso
 
-| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                         | Notas                                        |
-| --- | ------------------------------------------------ | ---------- | --------- | ------------------------------------- | -------------------------------------------- |
-| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`)       | Fusionado; rama eliminada                    |
-| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`)       | Fusionado; rama eliminada; validado en local |
-| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `chore/p1-21-t3-e2e-auth` @ `0a903c5` | Push OK; PR pendiente de abrir               |
-| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Pendiente | —                                     | Incluye servir `delete-account` en CI        |
-| T5  | Spec movimientos sin recibo                      | T4         | Pendiente | —                                     |                                              |
-| T6  | Spec movimientos con recibo                      | T5         | Pendiente | —                                     |                                              |
-| T7  | Spec dashboard                                   | T4         | Pendiente | —                                     |                                              |
-| T8  | Spec settings: perfil y preferencias             | T4         | Pendiente | —                                     |                                              |
-| T9  | Spec categorías personalizadas                   | T4         | Pendiente | —                                     | Se puede partir en T9a/T9b si crece          |
-| T10 | Spec cambio de contraseña                        | T4         | Pendiente | —                                     |                                              |
-| T11 | Spec borrado de cuenta                           | T4, T10    | Pendiente | —                                     |                                              |
-| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Pendiente | —                                     |                                              |
-| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                     | Paso manual de branch protection en GitHub   |
+| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                   | Notas                                        |
+| --- | ------------------------------------------------ | ---------- | --------- | ------------------------------- | -------------------------------------------- |
+| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`) | Fusionado; rama eliminada                    |
+| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`) | Fusionado; rama eliminada; validado en local |
+| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`) | Fusionado; rama eliminada                    |
+| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Pendiente | —                               | Incluye servir `delete-account` en CI        |
+| T5  | Spec movimientos sin recibo                      | T4         | Pendiente | —                               |                                              |
+| T6  | Spec movimientos con recibo                      | T5         | Pendiente | —                               |                                              |
+| T7  | Spec dashboard                                   | T4         | Pendiente | —                               |                                              |
+| T8  | Spec settings: perfil y preferencias             | T4         | Pendiente | —                               |                                              |
+| T9  | Spec categorías personalizadas                   | T4         | Pendiente | —                               | Se puede partir en T9a/T9b si crece          |
+| T10 | Spec cambio de contraseña                        | T4         | Pendiente | —                               |                                              |
+| T11 | Spec borrado de cuenta                           | T4, T10    | Pendiente | —                               |                                              |
+| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Pendiente | —                               |                                              |
+| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                               | Paso manual de branch protection en GitHub   |
 
 ## Detalle de tareas
 
@@ -102,7 +102,7 @@
   - `e2e/auth.spec.ts`: login correcto con usuario seed, credenciales incorrectas con toast de error y ruta protegida (`/dashboard/settings`) que redirige a login y vuelve tras autenticar con un usuario desechable.
 - **Verificación**: `pnpm test:e2e --project=chromium` en verde (3 tests, ~14 s) y `pnpm test:e2e` sin `--project` también en verde; `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
 - **Nota para T4**: el `webServer` de Playwright ya hace build + preview; el workflow puede dejar que Playwright lo arranque o levantar la app antes y definir `E2E_BASE_URL`.
-- **Estado**: pendiente de abrir PR (https://github.com/bryanquille/monos-track/pull/new/chore/p1-21-t3-e2e-auth) y fusionar.
+- **Estado**: fusionado en `main` (PR #4, merge `f3ba140`); rama eliminada.
 
 ### T4 — Workflow CI E2E no bloqueante (`Pendiente`)
 
