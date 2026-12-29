@@ -30,7 +30,7 @@ export const SEED_USER = {
 export async function createDisposableUser(
   request: APIRequestContext,
   overrides: Partial<TestUser> = {},
-): Promise<TestUser & { id: string }> {
+): Promise<TestUser & { id: string; accessToken: string }> {
   const stack = getStackEnv()
   const suffix = randomUUID()
   const user: TestUser = {
@@ -77,7 +77,7 @@ export async function createDisposableUser(
     )
   }
 
-  return { ...user, id: body.user.id }
+  return { ...user, id: body.user.id, accessToken }
 }
 
 /** Completa y envía el formulario de login usando selectores accesibles. */
