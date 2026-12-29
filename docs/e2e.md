@@ -1,7 +1,7 @@
 # E2E en CI — P1-21 (plan y seguimiento)
 
-- Estado global: `En curso` — T1–T6 `Hecho`; T7–T13 `Pendiente`
-- Última actualización: 2026-12-27
+- Estado global: `En curso` — T1–T7 `Hecho`; T8–T13 `Pendiente`
+- Última actualización: 2026-12-28
 - Origen: [Backlog](backlog.md) (P1-21)
 - Objetivo: automatizar los E2E de navegador con Playwright en CI sobre un Supabase local efímero, ejecutados en cada PR, con seed E2E mínimo propio y cobertura de los flujos críticos.
 
@@ -45,21 +45,21 @@
 
 ## Progreso
 
-| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                    | Notas                                        |
-| --- | ------------------------------------------------ | ---------- | --------- | -------------------------------- | -------------------------------------------- |
-| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`)  | Fusionado; rama eliminada                    |
-| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`)  | Fusionado; rama eliminada; validado en local |
-| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`)  | Fusionado; rama eliminada                    |
-| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Hecho     | `main` (PR #6, merge `1d56208`)  | Fusionado; rama eliminada; CI/E2E en verde   |
-| T5  | Spec movimientos sin recibo                      | T4         | Hecho     | `main` (PR #8, merge `21ce55c`)  | Fusionado; rama eliminada; CI/E2E en verde   |
-| T6  | Spec movimientos con recibo                      | T5         | Hecho     | `main` (PR #10, merge `7012589`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T7  | Spec dashboard                                   | T4         | Pendiente | —                                |                                              |
-| T8  | Spec settings: perfil y preferencias             | T4         | Pendiente | —                                |                                              |
-| T9  | Spec categorías personalizadas                   | T4         | Pendiente | —                                | Se puede partir en T9a/T9b si crece          |
-| T10 | Spec cambio de contraseña                        | T4         | Pendiente | —                                |                                              |
-| T11 | Spec borrado de cuenta                           | T4, T10    | Pendiente | —                                |                                              |
-| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Pendiente | —                                |                                              |
-| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                | Paso manual de branch protection en GitHub   |
+| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                              | Notas                                        |
+| --- | ------------------------------------------------ | ---------- | --------- | ------------------------------------------ | -------------------------------------------- |
+| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`)            | Fusionado; rama eliminada                    |
+| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`)            | Fusionado; rama eliminada; validado en local |
+| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`)            | Fusionado; rama eliminada                    |
+| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Hecho     | `main` (PR #6, merge `1d56208`)            | Fusionado; rama eliminada; CI/E2E en verde   |
+| T5  | Spec movimientos sin recibo                      | T4         | Hecho     | `main` (PR #8, merge `21ce55c`)            | Fusionado; rama eliminada; CI/E2E en verde   |
+| T6  | Spec movimientos con recibo                      | T5         | Hecho     | `main` (PR #10, merge `7012589`)           | Fusionado; rama eliminada; CI/E2E en verde   |
+| T7  | Spec dashboard                                   | T4         | Hecho     | `chore/p1-21-t7-e2e-dashboard` @ `b029d6a` | PR pendiente de abrir; E2E CI pendiente      |
+| T8  | Spec settings: perfil y preferencias             | T4         | Pendiente | —                                          |                                              |
+| T9  | Spec categorías personalizadas                   | T4         | Pendiente | —                                          | Se puede partir en T9a/T9b si crece          |
+| T10 | Spec cambio de contraseña                        | T4         | Pendiente | —                                          |                                              |
+| T11 | Spec borrado de cuenta                           | T4, T10    | Pendiente | —                                          |                                              |
+| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Pendiente | —                                          |                                              |
+| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                          | Paso manual de branch protection en GitHub   |
 
 ## Detalle de tareas
 
@@ -141,12 +141,15 @@
 - **Verificación CI (2026-12-27, PR #10)**: `Lint, types, tests and build` en verde (1m27s); job `Playwright E2E (non-blocking)` en verde (2m42s). Tras el merge, push a `main`: CI (1m08s) y E2E (2m02s) en verde.
 - **Estado**: fusionado en `main` (PR #10, merge `7012589`); rama eliminada.
 
-### T7 — Spec dashboard (`Pendiente`)
+### T7 — Spec dashboard (`Hecho`)
 
-- **Entregables**: `e2e/dashboard.spec.ts`.
-- **Casos**: datos preparados para el usuario del test (preferible helper API para no hacerlo todo por UI), resumen, gráficos, filtros mes/año y estado vacío.
-- **Notas**: fechas relativas al mes/año actual para evitar fallos en cambios de mes.
-- **Verificación**: spec en verde en local/CI.
+- **Objetivo**: cubrir el resumen, los gráficos, los filtros y el estado vacío del dashboard con datos aislados por usuario.
+- **Implementado (2026-12-28, rama `chore/p1-21-t7-e2e-dashboard`, commit `b029d6a`)**:
+  - `e2e/support/movements.ts`: helper `seedMovements` que inserta movimientos por API REST local usando el token del usuario desechable; `createDisposableUser` ahora devuelve `accessToken`.
+  - `e2e/dashboard.spec.ts` con 3 casos: estado vacío para usuario sin movimientos (tarjetas en `$0.00`, mensajes de periodo sin gastos, filtros por defecto y gráfico de barras), resumen con datos del mes actual (tarjetas, tendencias, gráfico de dona con leyenda y porcentajes, Top 5 con comparativa y ambos canvases renderizados, más recarga) y filtros por mes/año (mes anterior, mismo mes del año anterior, vista anual `Escoge un mes` y estado `Escoger un año`).
+  - Fechas y periodos se calculan relativos al día actual; los usuarios desechables aíslan los datos de cada test.
+- **Verificación local (2026-12-28)**: `pnpm exec playwright test e2e/dashboard.spec.ts --project=chromium` en verde (3 tests, 31,1 s con build + preview); suite completa `pnpm test:e2e` en verde (14 tests, 33,2 s). `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
+- **Estado**: push OK; PR pendiente de abrir y E2E CI pendiente de validar/anotar duración.
 
 ### T8 — Spec settings: perfil y preferencias (`Pendiente`)
 
