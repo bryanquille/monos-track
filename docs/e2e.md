@@ -45,21 +45,21 @@
 
 ## Progreso
 
-| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                                    | Notas                                        |
-| --- | ------------------------------------------------ | ---------- | --------- | ------------------------------------------------ | -------------------------------------------- |
-| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`)                  | Fusionado; rama eliminada                    |
-| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`)                  | Fusionado; rama eliminada; validado en local |
-| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`)                  | Fusionado; rama eliminada                    |
-| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Hecho     | `main` (PR #6, merge `1d56208`)                  | Fusionado; rama eliminada; CI/E2E en verde   |
-| T5  | Spec movimientos sin recibo                      | T4         | Hecho     | `main` (PR #8, merge `21ce55c`)                  | Fusionado; rama eliminada; CI/E2E en verde   |
-| T6  | Spec movimientos con recibo                      | T5         | Hecho     | `main` (PR #10, merge `7012589`)                 | Fusionado; rama eliminada; CI/E2E en verde   |
-| T7  | Spec dashboard                                   | T4         | Hecho     | `main` (PR #12, merge `bd70244`)                 | Fusionado; rama eliminada; CI/E2E en verde   |
-| T8  | Spec settings: perfil y preferencias             | T4         | Hecho     | `main` (PR #14, merge `9c4e14a`)                 | Fusionado; rama eliminada; CI/E2E en verde   |
-| T9  | Spec categorías personalizadas                   | T4         | Hecho     | `main` (PR #16, merge `33e5f8f`)                 | Fusionado; rama eliminada; CI/E2E en verde   |
-| T10 | Spec cambio de contraseña                        | T4         | Hecho     | `main` (PR #18, merge `5bae160`)                 | Fusionado; rama eliminada; CI/E2E en verde   |
-| T11 | Spec borrado de cuenta                           | T4, T10    | Hecho     | `chore/p1-21-t11-e2e-delete-account` @ `cfd929b` | PR pendiente de abrir; E2E CI pendiente      |
-| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Pendiente | —                                                |                                              |
-| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                                | Paso manual de branch protection en GitHub   |
+| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                    | Notas                                        |
+| --- | ------------------------------------------------ | ---------- | --------- | -------------------------------- | -------------------------------------------- |
+| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`)  | Fusionado; rama eliminada                    |
+| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`)  | Fusionado; rama eliminada; validado en local |
+| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`)  | Fusionado; rama eliminada                    |
+| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Hecho     | `main` (PR #6, merge `1d56208`)  | Fusionado; rama eliminada; CI/E2E en verde   |
+| T5  | Spec movimientos sin recibo                      | T4         | Hecho     | `main` (PR #8, merge `21ce55c`)  | Fusionado; rama eliminada; CI/E2E en verde   |
+| T6  | Spec movimientos con recibo                      | T5         | Hecho     | `main` (PR #10, merge `7012589`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T7  | Spec dashboard                                   | T4         | Hecho     | `main` (PR #12, merge `bd70244`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T8  | Spec settings: perfil y preferencias             | T4         | Hecho     | `main` (PR #14, merge `9c4e14a`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T9  | Spec categorías personalizadas                   | T4         | Hecho     | `main` (PR #16, merge `33e5f8f`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T10 | Spec cambio de contraseña                        | T4         | Hecho     | `main` (PR #18, merge `5bae160`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T11 | Spec borrado de cuenta                           | T4, T10    | Hecho     | `main` (PR #20, merge `5ec8276`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Pendiente | —                                |                                              |
+| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                | Paso manual de branch protection en GitHub   |
 
 ## Detalle de tareas
 
@@ -195,7 +195,8 @@
   - Frase incorrecta: la Edge Function local `delete-account` responde HTTP 400 (`Frase de confirmación inválida`) y la cuenta, el login y los datos propios siguen intactos; en UI el modal muestra la frase exacta, mantiene `Eliminar mi cuenta` deshabilitado con frase incorrecta o distinta capitalización, no muestra éxito y al cancelar conserva la sesión y los datos.
   - Frase correcta: el botón se habilita solo con la frase exacta, elimina la cuenta y sus datos (movimientos, categoría y recibo en Storage verificados con la clave secreta local), muestra el toast `Cuenta eliminada` con limpieza completa, redirige a `/`, cierra sesión y el login posterior con las credenciales borradas falla con `Correo o contraseña incorrectos.`.
 - **Verificación local (2026-12-31)**: Edge Function servida en local con `supabase functions serve delete-account --workdir "$E2E_WORKDIR" --env-file /dev/null`; `pnpm exec playwright test e2e/delete-account.spec.ts --project=chromium` en verde (2 tests, 38,8 s con build + preview); suite completa `pnpm test:e2e` en verde (24 tests, 59,2 s). `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Estado**: push OK; PR pendiente de abrir y E2E CI pendiente de validar/anotar duración.
+- **Verificación CI (2026-12-31, PR #20)**: `Lint, types, tests and build` en verde (1m11s); job `Playwright E2E (non-blocking)` en verde (2m38s). Tras el merge, push a `main`: CI (1m13s) y E2E (1m51s) en verde.
+- **Estado**: fusionado en `main` (PR #20, merge `5ec8276`); rama eliminada.
 
 ### T12 — Proyecto móvil Chromium 375 px (`Pendiente`)
 
