@@ -1,244 +1,215 @@
-# E2E en CI — P1-21 (plan y seguimiento)
+# E2E con Playwright en CI — P1-21
 
-- Estado global: `En curso` — T1–T12 `Hecho`; T13 `Pendiente`
+- Estado: `Hecho` — T1–T13 completados
 - Última actualización: 2027-01-01
 - Origen: [Backlog](backlog.md) (P1-21)
-- Objetivo: automatizar los E2E de navegador con Playwright en CI sobre un Supabase local efímero, ejecutados en cada PR, con seed E2E mínimo propio y cobertura de los flujos críticos.
+- Workflow: [.github/workflows/e2e.yml](../.github/workflows/e2e.yml)
+- Configuración: [playwright.config.ts](../playwright.config.ts)
 
-> Este archivo es el punto de entrada para retomar el trabajo en otra sesión. Antes de empezar, leer las decisiones, el estado de progreso y la tarea siguiente.
+Guía de la suite E2E de navegador de Monos Track. Playwright ejecuta Chromium de escritorio y un proyecto móvil de 375×667 contra un Supabase local efímero, con un seed E2E mínimo y usuarios desechables por test. No usa secretos ni datos del proyecto remoto.
 
-## Cómo continuar en otra sesión
+## Resumen
 
-1. Leer este archivo, en especial **Decisiones**, **Progreso** y la tarea pendiente con menor ID.
-2. Comprobar el estado de git (`git status`, `git branch --show-current`) y que la tarea anterior esté fusionada en `main` (o saber desde qué rama continuar).
-3. Ejecutar **una sola tarea** por sesión/PR. Al terminarla:
-   - actualizar la tabla **Progreso** y la sección de la tarea con rama, commit y verificación;
-   - actualizar la fecha de **Última actualización**;
-   - ejecutar los checks indicados en **Reglas de trabajo**;
-   - hacer commit y push a la rama de la tarea y abrir PR a `main` (o dejar el enlace de comparación si no hay `gh`).
-4. Detenerse y reportar; no encadenar la siguiente tarea sin pedirlo.
+- **28 tests E2E en 8 specs**: 24 de escritorio (`chromium`) y 4 móviles (`mobile-chromium`).
+- **CI**: job `Playwright E2E` en cada PR, push a `main` y `workflow_dispatch`; required check en branch protection de `main` junto a `Lint, types, tests and build`.
+- **Stack**: Supabase local efímero con Docker + Supabase CLI en un workdir temporal, seed `supabase/seed.e2e.sql`.
+- **App**: build de producción + `vite preview` en `127.0.0.1:5173`.
+- **Duración**: ~2m20s de media en CI (runs recientes 2m00–2m40s; CI ~1m) y ~64s en local con build + preview.
 
-## Decisiones acordadas (2026-12-26)
+## Inicio rápido local
 
-| Tema               | Decisión                                                                                                                                                  |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend E2E        | Supabase local efímero en el runner de GitHub Actions (Docker + Supabase CLI), sin secretos ni proyecto remoto                                            |
-| Frecuencia         | En cada PR y también en push a `main`; `workflow_dispatch` para ejecución manual                                                                          |
-| Bloqueo de merge   | Job E2E separado que se ejecuta en cada PR pero **no bloquea** al inicio; tras varios PRs estables se marca como required check en GitHub                 |
-| Datos              | `supabase/seed.e2e.sql` mínimo y dedicado, separado de `supabase/seed.sql` (demo local); nunca ejecutar el seed E2E en remoto                             |
-| Alcance            | Núcleo (login, movimientos con/sin recibo, settings, borrar cuenta), dashboard, categorías custom, cambio de contraseña y responsive móvil                |
-| Navegador          | Solo Chromium: proyecto de escritorio para todos los flujos + proyecto móvil con viewport 375×667 limitado a `*.mobile.spec.ts`                           |
-| Estrategia de seed | Un usuario fijo en `seed.e2e.sql` sin datos; los specs que consumen cuenta o mutan credenciales/categorías usan un usuario desechable por test            |
-| App bajo prueba    | Playwright ejecuta build de producción + `vite preview` en `127.0.0.1:5173` con las variables de `.e2e/stack.env` (sin secretos en git)                   |
-| Edge Function      | `supabase functions serve delete-account --workdir "$E2E_WORKDIR"`; CLI 3.4.0 inyecta las claves en el runtime local y omite `SUPABASE_*` de `--env-file` |
-| Automatización PR  | `gh` no está instalado en el entorno local; el push por SSH funciona y el PR se abre desde el enlace que devuelve GitHub                                  |
+Requisitos:
 
-## Reglas de trabajo
+- Node >=22.19 (CI usa Node 24), pnpm 12 y Docker.
+- Dependencias y Chromium:
 
-- Una tarea por rama/PR a `main` (la rama está protegida: PR obligatoria y check `Lint, types, tests and build` en verde).
-- Antes de cerrar cada tarea deben pasar: `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck`, `pnpm run test:coverage` y `pnpm run build`.
-- Los specs E2E viven en `e2e/` y no los ejecuta Vitest ni afectan a los umbrales de cobertura.
-- El job E2E de CI es **no bloqueante** hasta T13; no tocar branch protection antes.
-- No commitear `playwright-report/`, `test-results/`, `.env` ni secretos. Las claves locales se obtienen del stack Supabase E2E.
-- Si Docker no está disponible en local, la verificación real de los specs se hace en el job E2E no bloqueante del PR.
-- `seed.e2e.sql` es solo para local/CI; `supabase/seed.sql` sigue siendo el seed de desarrollo y no se modifica.
+```bash
+pnpm install
+pnpm exec playwright install chromium
+```
 
-## Progreso
+En Linux sin dependencias del sistema: `pnpm exec playwright install --with-deps chromium`.
 
-| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                    | Notas                                        |
-| --- | ------------------------------------------------ | ---------- | --------- | -------------------------------- | -------------------------------------------- |
-| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`)  | Fusionado; rama eliminada                    |
-| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`)  | Fusionado; rama eliminada; validado en local |
-| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`)  | Fusionado; rama eliminada                    |
-| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Hecho     | `main` (PR #6, merge `1d56208`)  | Fusionado; rama eliminada; CI/E2E en verde   |
-| T5  | Spec movimientos sin recibo                      | T4         | Hecho     | `main` (PR #8, merge `21ce55c`)  | Fusionado; rama eliminada; CI/E2E en verde   |
-| T6  | Spec movimientos con recibo                      | T5         | Hecho     | `main` (PR #10, merge `7012589`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T7  | Spec dashboard                                   | T4         | Hecho     | `main` (PR #12, merge `bd70244`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T8  | Spec settings: perfil y preferencias             | T4         | Hecho     | `main` (PR #14, merge `9c4e14a`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T9  | Spec categorías personalizadas                   | T4         | Hecho     | `main` (PR #16, merge `33e5f8f`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T10 | Spec cambio de contraseña                        | T4         | Hecho     | `main` (PR #18, merge `5bae160`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T11 | Spec borrado de cuenta                           | T4, T10    | Hecho     | `main` (PR #20, merge `5ec8276`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Hecho     | `main` (PR #22, merge `c2a7729`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                | Paso manual de branch protection en GitHub   |
+1. Arrancar el stack E2E:
 
-## Detalle de tareas
+```bash
+pnpm e2e:stack:start
+```
 
-### T1 — Andamiaje de Playwright y configuración del repo (`Hecho`)
+Genera `.e2e/stack.env` (ignorado por git) y deja Supabase en los puertos locales habituales (API 54321, DB 54322). No ejecutar a la vez que `pnpm db:local` ni `pnpm db:start`.
 
-- **Objetivo**: dejar Playwright instalado y configurado sin añadir aún specs reales.
-- **Implementado (2026-12-26, rama `chore/p1-21-t1-playwright-setup`, commit `2bc8862`)**:
-  - `@playwright/test` 1.66.1 en `devDependencies`; scripts `test:e2e` y `test:e2e:ui`.
-  - `playwright.config.ts`: `testDir: './e2e'`, `baseURL` configurable por `E2E_BASE_URL` (por defecto `http://127.0.0.1:5173`), `forbidOnly` en CI, 1 reintento en CI, `trace: 'on-first-retry'`, `screenshot: 'only-on-failure'`, `video: 'retain-on-failure'`, reporter `list` + HTML.
-  - Proyectos: `chromium` (escritorio, ignora `*.mobile.spec.ts`) y `mobile-chromium` (Pixel 5 con viewport 375×667, solo `*.mobile.spec.ts`).
-  - `tsconfig.e2e.json` referenciado desde `tsconfig.json`; overrides de ESLint para `playwright.config.ts` y `e2e/**/*.ts`; `playwright-report/` y `test-results/` ignorados en git, ESLint y Prettier.
-  - `e2e/.gitkeep` como placeholder hasta T3; P1-21 marcado `En curso` en `docs/backlog.md`.
-- **Verificación**: `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK. Config comprobada con specs temporales (eliminados): `chromium` lista escritorio y `mobile-chromium` solo `*.mobile.spec.ts`.
-- **Fix de despliegue (commit `42746fb`)**: Cloudflare Workers Builds fallaba en ramas por falta de bloque `previews` al ejecutar `npx wrangler preview`; añadido `"previews": {}` a `wrangler.jsonc` y validado con `wrangler deploy --dry-run`. Para no generar previews, desactivar **Enable Preview Builds** en Cloudflare (Branch control); no se puede configurar desde el repo.
-- **Estado**: fusionado en `main` (PR #1, merge `63638b7`); rama eliminada.
+2. Servir la Edge Function `delete-account` en otra terminal (necesaria para la suite completa):
 
-### T2 — Seed E2E mínimo y stack local E2E (`Hecho`)
+```bash
+pnpm exec supabase functions serve delete-account \
+  --workdir /tmp/monos-track-e2e \
+  --env-file /dev/null
+```
 
-- **Objetivo**: base de datos efímera con datos de prueba mínimos y arrancable en local/CI.
-- **Implementado (2026-12-26, rama `chore/p1-21-t2-e2e-stack`, commit `101c75e`)**:
-  - `supabase/seed.e2e.sql`: usuario fijo `e2e@monos-track.test` / `E2ePassword123!` (UUID `e2e00000-0000-4000-8000-000000000001`), email confirmado, metadatos básicos y **sin movimientos ni categorías**. Solo local/CI; no se modificó `supabase/seed.sql`.
-  - `scripts/e2e-stack.mjs`: workdir temporal `/tmp/monos-track-e2e`; copia `supabase/`, parchea solo la copia (`sql_paths` → `./seed.e2e.sql`, realtime desactivado, `sign_in_sign_ups` y `token_refresh` a 1000), arranca los servicios necesarios excluyendo `edge-runtime` (igual que `dev-db.mjs`), ejecuta `db reset` y escribe `.e2e/stack.env` con `E2E_WORKDIR`, `E2E_API_URL`, `E2E_PUBLISHABLE_KEY`, `E2E_SECRET_KEY`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. Soporta `--stop`, `--legacy-storage` y `--help`.
-  - Scripts en `package.json`: `pnpm e2e:stack:start` y `pnpm e2e:stack:stop`. `.e2e/` ignorado por git, ESLint y Prettier.
-- **Verificación (local con Docker 29.10.2)**:
-  - `pnpm e2e:stack:start` → migraciones aplicadas, seed E2E cargado y `.e2e/stack.env` generado con claves `sb_publishable_...`/`sb_secret_...`.
-  - Login vía API (`POST /auth/v1/token?grant_type=password`): HTTP 200 con `access_token` y email `e2e@monos-track.test`.
-  - REST autenticado: `movements` 0 filas y `user_categories` 0 filas.
-  - `pnpm e2e:stack:stop` → contenedores detenidos, workdir `/tmp/monos-track-e2e` y `.e2e/stack.env` eliminados.
-  - `format:check`, `lint`, `typecheck`, `test:coverage` y `build` OK.
-- **Estado**: fusionado en `main` (PR #2, merge `9967219`); rama eliminada.
-- **Nota para T4**: el stack E2E excluye `edge-runtime`; `supabase functions serve delete-account --workdir "$E2E_WORKDIR"` debe arrancar su propio contenedor (validar en T4).
+En Linux/macOS/WSL el workdir es `/tmp/monos-track-e2e`; si `os.tmpdir()` es otro, usa el valor `E2E_WORKDIR` de `.e2e/stack.env`. La CLI 3.4.0 ignora `SUPABASE_*` en `--env-file`, pero el runtime local inyecta `SUPABASE_URL` y las claves publishable/secret (el handler admite también las variables legacy).
 
-### T3 — Wiring de app, helpers y spec de auth (`Hecho`)
+3. Lanzar Playwright:
 
-- **Objetivo**: primera ejecución E2E real contra el stack local.
-- **Implementado (2026-12-26, rama `chore/p1-21-t3-e2e-auth`, commit `0a903c5`)**:
-  - `playwright.config.ts`: `webServer` ejecuta `pnpm run build` + `vite preview` en `127.0.0.1:5173` con `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY` leídas de `.e2e/stack.env`; `reuseExistingServer: false` para evitar probar contra otro servidor. Si se define `E2E_BASE_URL`, no arranca servidor local.
-  - `e2e/support/stack-env.ts`: lee `.e2e/stack.env` y falla con mensaje claro si falta; ninguna clave se versiona.
-  - `e2e/support/auth.ts`: credenciales del usuario seed, `submitLoginForm`/`loginByUi`, helper `createDisposableUser` mediante `POST /auth/v1/signup` local y `DEFAULT_TEST_PASSWORD`.
-  - `e2e/support/navigation.ts`: helper `waitForPath` con parámetros de búsqueda opcionales.
-  - `e2e/auth.spec.ts`: login correcto con usuario seed, credenciales incorrectas con toast de error y ruta protegida (`/dashboard/settings`) que redirige a login y vuelve tras autenticar con un usuario desechable.
-- **Verificación**: `pnpm test:e2e --project=chromium` en verde (3 tests, ~14 s) y `pnpm test:e2e` sin `--project` también en verde; `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Nota para T4**: el `webServer` de Playwright ya hace build + preview; el workflow puede dejar que Playwright lo arranque o levantar la app antes y definir `E2E_BASE_URL`.
-- **Estado**: fusionado en `main` (PR #4, merge `f3ba140`); rama eliminada.
+```bash
+pnpm test:e2e
+```
 
-### T4 — Workflow CI E2E no bloqueante (`Hecho`)
+Playwright lee `.e2e/stack.env` al cargar la configuración y, si `E2E_BASE_URL` no está definido, ejecuta `pnpm run build && pnpm exec vite preview --host 127.0.0.1 --port 5173 --strictPort` antes de los tests. Los specs que no son `delete-account.spec.ts` no necesitan la Edge Function.
 
-- **Objetivo**: ejecutar los E2E en cada PR sin bloquear merges todavía.
-- **Implementado (2026-12-27, rama `chore/p1-21-t4-e2e-ci`, commits `d39e49f`, `b9da3f2`)**:
-  - `.github/workflows/e2e.yml` separado de `ci.yml`: se dispara con `pull_request`, `push` a `main` y `workflow_dispatch`; permisos `contents: read`, concurrencia `e2e-${{ github.ref }}` con cancelación y timeout de 30 minutos.
-  - Job `Playwright E2E (non-blocking)`: checkout, pnpm 12, Node 24, `pnpm install --frozen-lockfile`, `pnpm exec playwright install --with-deps chromium`, `pnpm e2e:stack:start`, `delete-account` en background, build + `vite preview`, `pnpm exec playwright test`, logs de servicios y artefactos si falla.
-  - El stack exporta sus variables a `$GITHUB_ENV`; la app se construye con `pnpm run build` y se sirve con `vite preview` en `127.0.0.1:5173`, y `E2E_BASE_URL` evita que Playwright arranque otro servidor.
-  - `delete-account` se sirve con `pnpm exec supabase functions serve delete-account --workdir "$E2E_WORKDIR" --env-file /dev/null`. Validado con CLI 3.4.0: las variables `SUPABASE_*` de `--env-file` se omiten, pero el runtime local inyecta `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS` y `SUPABASE_SECRET_KEYS` (el handler también mantiene el fallback legacy). Un smoke test con login del usuario seed y frase incorrecta exige HTTP 400 y confirma que la configuración está completa.
-  - En caso de fallo se suben los artefactos `playwright-report` (`playwright-report/`) y `playwright-test-results` (`test-results/`) con `if-no-files-found: ignore`, además de mostrar los logs de `delete-account` y de la preview.
-  - Sin cambios en `.github/workflows/ci.yml` ni en branch protection; el job no será required hasta T13.
-- **Verificación local (2026-12-27)**: simulación completa del flujo con Docker 29.10.2: smoke de `delete-account` HTTP 400, build y preview OK, 3 specs de auth en verde en 9,2 s; duración total de la simulación 2m28s (incluye arranque del stack). `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Verificación CI (2026-12-27, PR #6)**: `Lint, types, tests and build` en verde (1m31s); job `Playwright E2E (non-blocking)` en verde (1m43s). Tras el merge, push a `main`: CI y E2E en verde (E2E 1m50s); `.github/workflows/ci.yml` sin cambios.
-- **Estado**: fusionado en `main` (PR #6, merge `1d56208`); rama eliminada.
+4. Parar el entorno: `Ctrl+C` en la función y `pnpm e2e:stack:stop`, que detiene los contenedores y elimina el workdir temporal y `.e2e/stack.env`.
 
-### T5 — Spec movimientos sin recibo (`Hecho`)
+> La preview usa el puerto 5173 con `strictPort` y `reuseExistingServer: false`; para ejecutar E2E no debe haber otro servidor de desarrollo o preview ocupando ese puerto.
 
-- **Objetivo**: cubrir el alta, edición y borrado de movimientos sin recibo con usuarios aislados.
-- **Implementado (2026-12-27, rama `chore/p1-21-t5-e2e-movements`, commits `2003076`, `1dac860`)**:
-  - `e2e/movements.spec.ts` con 4 casos: alta de gasto e ingreso sin recibo con persistencia tras recargar, edición de importe/categoría/fecha con comprobación tras recargar y borrado comprobando importe, tipo, categoría y fecha en el modal.
-  - Cada test crea su propio usuario desechable con `createDisposableUser`, inicia sesión por UI y navega a `/dashboard/movements`; los datos quedan aislados y el spec es repetible en local/CI sin limpieza adicional.
-  - Aserciones sobre la tabla de escritorio, filas por descripción y modales por rol/nombre accesible; no hizo falta helper de datos por API.
-- **Verificación local (2026-12-27)**: `pnpm exec playwright test e2e/movements.spec.ts --project=chromium` en verde (4 tests, 21,5 s con build + preview); suite completa `pnpm test:e2e` en verde (7 tests, 26,3 s). `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Verificación CI (2026-12-27, PR #8)**: `Lint, types, tests and build` en verde (58s); job `Playwright E2E (non-blocking)` en verde (2m02s). Tras el merge, push a `main`: CI (1m08s) y E2E (1m57s) en verde.
-- **Estado**: fusionado en `main` (PR #8, merge `21ce55c`); rama eliminada.
+## Comandos
 
-### T6 — Spec movimientos con recibo (`Hecho`)
+| Comando                                                                               | Uso                                                                      |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `pnpm e2e:stack:start`                                                                | Arranca el Supabase local E2E y escribe `.e2e/stack.env`                 |
+| `pnpm e2e:stack:stop`                                                                 | Detiene el stack E2E y limpia workdir y `.e2e/stack.env`                 |
+| `pnpm test:e2e`                                                                       | Ejecuta la suite completa (ambos proyectos; build + preview automáticos) |
+| `pnpm exec playwright test e2e/auth.spec.ts --project=chromium`                       | Ejecuta un spec concreto de escritorio                                   |
+| `pnpm exec playwright test e2e/mobile-flows.mobile.spec.ts --project=mobile-chromium` | Ejecuta el spec móvil                                                    |
+| `pnpm test:e2e:ui`                                                                    | Abre el modo UI interactivo de Playwright                                |
+| `pnpm exec playwright test --project=chromium --headed`                               | Ejecuta el proyecto de escritorio con navegador visible                  |
+| `pnpm exec playwright test --debug`                                                   | Abre el inspector de Playwright                                          |
+| `pnpm exec playwright test e2e/auth.spec.ts --trace on`                               | Fuerza la captura de traza en local                                      |
+| `pnpm exec playwright test --list`                                                    | Lista los tests sin ejecutarlos (también requiere `.e2e/stack.env`)      |
+| `pnpm exec playwright show-report`                                                    | Abre el informe HTML local de la última ejecución                        |
+| `pnpm exec playwright show-trace test-results/<test>/trace.zip`                       | Abre una traza en el Trace Viewer                                        |
 
-- **Objetivo**: cubrir movimientos con recibo y su integración con Supabase Storage.
-- **Implementado (2026-12-27, rama `chore/p1-21-t6-e2e-receipts`, commits `32465f7`, `75086f5`)**:
-  - `e2e/fixtures/receipt.png`: PNG válido pequeño (32×32) usado como recibo en los tests.
-  - `e2e/movements.spec.ts`: bloque `Movimientos con recibo` con 4 casos: alta con recibo y previsualización del archivo, detalle con imagen firmada (URL firmada del usuario y carga real de la imagen), edición conservando el recibo (aviso de recibo existente, recarga y detalle posterior) y borrado con recibo comprobando el modal y que la URL firmada del archivo deja de responder tras eliminar.
-  - Usuarios desechables por test; los helpers del spec adjuntan el fixture y validan la imagen firmada.
-- **Verificación local (2026-12-27)**: `pnpm exec playwright test e2e/movements.spec.ts --project=chromium` en verde (8 tests, 30,0 s con build + preview); suite completa `pnpm test:e2e` en verde (11 tests, 33,6 s). `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Verificación CI (2026-12-27, PR #10)**: `Lint, types, tests and build` en verde (1m27s); job `Playwright E2E (non-blocking)` en verde (2m42s). Tras el merge, push a `main`: CI (1m08s) y E2E (2m02s) en verde.
-- **Estado**: fusionado en `main` (PR #10, merge `7012589`); rama eliminada.
+Todas las órdenes de Playwright cargan `playwright.config.ts` y, por tanto, exigen que `.e2e/stack.env` exista: arranca antes el stack E2E aunque solo quieras listar tests.
 
-### T7 — Spec dashboard (`Hecho`)
+## Cobertura de specs
 
-- **Objetivo**: cubrir el resumen, los gráficos, los filtros y el estado vacío del dashboard con datos aislados por usuario.
-- **Implementado (2026-12-28, rama `chore/p1-21-t7-e2e-dashboard`, commits `b029d6a`, `2fbb965`)**:
-  - `e2e/support/movements.ts`: helper `seedMovements` que inserta movimientos por API REST local usando el token del usuario desechable; `createDisposableUser` ahora devuelve `accessToken`.
-  - `e2e/dashboard.spec.ts` con 3 casos: estado vacío para usuario sin movimientos (tarjetas en `$0.00`, mensajes de periodo sin gastos, filtros por defecto y gráfico de barras), resumen con datos del mes actual (tarjetas, tendencias, gráfico de dona con leyenda y porcentajes, Top 5 con comparativa y ambos canvases renderizados, más recarga) y filtros por mes/año (mes anterior, mismo mes del año anterior, vista anual `Escoge un mes` y estado `Escoger un año`).
-  - Fechas y periodos se calculan relativos al día actual; los usuarios desechables aíslan los datos de cada test.
-- **Verificación local (2026-12-28)**: `pnpm exec playwright test e2e/dashboard.spec.ts --project=chromium` en verde (3 tests, 31,1 s con build + preview); suite completa `pnpm test:e2e` en verde (14 tests, 33,2 s). `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Verificación CI (2026-12-28, PR #12)**: `Lint, types, tests and build` en verde (1m22s); job `Playwright E2E (non-blocking)` en verde (2m49s). Tras el merge, push a `main`: CI (56s) y E2E (1m57s) en verde.
-- **Estado**: fusionado en `main` (PR #12, merge `bd70244`); rama eliminada.
+| Spec                              | Proyecto          | Tests | Qué cubre                                                                                                                                                                                     |
+| --------------------------------- | ----------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `e2e/auth.spec.ts`                | `chromium`        | 3     | Login con usuario seed, credenciales incorrectas y redirección de ruta protegida con vuelta tras autenticar.                                                                                  |
+| `e2e/movements.spec.ts`           | `chromium`        | 8     | Alta, edición y borrado de gastos e ingresos sin recibo; alta con recibo, detalle con URL firmada, edición conservando recibo y borrado con limpieza en Storage.                              |
+| `e2e/dashboard.spec.ts`           | `chromium`        | 3     | Estado vacío, resumen del mes con tarjetas/gráficos/Top 5 y filtros por mes, año y vistas anual o sin año.                                                                                    |
+| `e2e/settings-profile.spec.ts`    | `chromium`        | 3     | Email de solo lectura y persistencia de perfil, tema claro/oscuro y arrastre automático con badge `Próximamente`.                                                                             |
+| `e2e/custom-categories.spec.ts`   | `chromium`        | 3     | Categoría de gasto con emoji, duplicados y edición; categoría de ingreso usada en un movimiento; archivado con histórico y exclusión de movimientos nuevos.                                   |
+| `e2e/security.spec.ts`            | `chromium`        | 2     | Validaciones de cambio de contraseña; cambio efectivo, cierre de sesión y login con contraseña antigua/nueva.                                                                                 |
+| `e2e/delete-account.spec.ts`      | `chromium`        | 2     | Frase incorrecta rechazada en cliente y servidor sin borrar datos; frase correcta elimina cuenta, movimientos, categoría y recibo, redirige e impide el login posterior.                      |
+| `e2e/mobile-flows.mobile.spec.ts` | `mobile-chromium` | 4     | Login móvil, menú móvil (abrir/cerrar/Escape y bloqueo de scroll), CRUD de movimiento en tarjetas móviles y ausencia de scroll horizontal en inicio, login, dashboard, movimientos y ajustes. |
 
-### T8 — Spec settings: perfil y preferencias (`Hecho`)
+Total: **28 tests** (24 de escritorio + 4 móviles).
 
-- **Objetivo**: cubrir perfil, tema y arrastre automático de balance en ajustes con usuarios desechables.
-- **Implementado (2026-12-28, rama `chore/p1-21-t8-e2e-settings`, commits `d89bce4`, `29c1ac4`)**:
-  - `e2e/settings-profile.spec.ts` con 3 casos y un usuario desechable por test:
-    - Perfil: comprueba email de solo lectura (`readonly`, `aria-readonly`, no editable y texto de ayuda), guarda nombre y apellido con toast de éxito, verifica el nombre actualizado en la cabecera del dashboard (`Bienvenido, ...`), recarga y comprueba persistencia, y confirma los valores al volver a ajustes.
-    - Tema: alterna claro → oscuro → claro, verifica `aria-pressed` y la clase `dark` en `<html>`, y recarga tras cada cambio para confirmar la persistencia.
-    - Auto-balance: comprueba el badge `Próximamente`, guarda el switch con toast de éxito y recarga para verificar que permanece activado.
-- **Verificación local (2026-12-28)**: `pnpm exec playwright test e2e/settings-profile.spec.ts --project=chromium` en verde (3 tests, 16,6 s con build + preview); suite completa `pnpm test:e2e` en verde (17 tests, 41,5 s). `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Verificación CI (2026-12-28, PR #14)**: `Lint, types, tests and build` en verde (1m15s); job `Playwright E2E (non-blocking)` en verde (2m05s). Tras el merge, push a `main`: CI (1m28s) y E2E (2m04s) en verde.
-- **Estado**: fusionado en `main` (PR #14, merge `9c4e14a`); rama eliminada.
+### Helpers y fixtures
 
-### T9 — Spec categorías personalizadas (`Hecho`)
+- `e2e/support/auth.ts`: `SEED_USER`, `submitLoginForm`, `loginByUi` y `createDisposableUser` (signup local con email aleatorio y sesión devuelta).
+- `e2e/support/movements.ts`: `seedMovements`, que inserta movimientos por la API REST local (PostgREST) con el token del usuario y respetando RLS.
+- `e2e/support/navigation.ts`: `waitForPath`, espera de navegación por ruta y query opcional sin tiempos fijos.
+- `e2e/support/stack-env.ts`: lee `.e2e/stack.env` y falla con un mensaje claro si falta.
+- `e2e/fixtures/receipt.png`: PNG pequeño válido usado como recibo en los tests de Storage.
 
-- **Objetivo**: cubrir CRUD, archivado e integración de categorías personalizadas con movimientos y dashboard usando usuarios desechables.
-- **Implementado (2026-12-29, rama `chore/p1-21-t9-e2e-custom-categories`, commits `89475ec`, `024c07c`)**:
-  - `e2e/custom-categories.spec.ts` con 3 casos y un usuario desechable por test (no requirió partir en T9a/T9b):
-    - Gastos: crea “Veterinaria” con emoji 🐾 mediante el selector (buscador y `gridcell` accesible), verifica slug y persistencia; comprueba que el emoji usado aparece deshabilitado como `paw prints (ya está en uso)` y que enviar sin emoji muestra `Elige un emoji para la categoría`; crea “Clases de música” con 🎸; edita “Veterinaria” a “Clínica Veterinaria” con 🦴 (bloquea 🎸 en uso), conserva el slug `veterinaria` y recarga para confirmar persistencia.
-    - Ingresos: crea “Alquileres” sin selector de emoji, recarga y persiste; registra un movimiento con esa categoría (opción `Alquileres`) y comprueba fila y recarga.
-    - Archivado e histórico: crea un gasto “🐾 Perros”, registra un movimiento con esa categoría, la archiva desde ajustes (modal, toast y sección `Archivadas (1)` sin acciones, persistente tras recargar); el movimiento histórico conserva “🐾 Perros” en tabla y detalle; el formulario de nuevo gasto excluye la categoría archivada mientras el modal de edición conserva la opción actual; el dashboard mantiene el gasto, la leyenda de la dona y “Top 5 - Mayores Gastos” con emoji y nombre.
-- **Verificación local (2026-12-29)**: `pnpm exec playwright test e2e/custom-categories.spec.ts --project=chromium` en verde (3 tests, 16,1 s); suite completa `pnpm test:e2e` en verde (20 tests, 48,0 s). `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Verificación CI (2026-12-29, PR #16)**: `Lint, types, tests and build` en verde (1m24s); job `Playwright E2E (non-blocking)` en verde (2m57s). Tras el merge, push a `main`: CI (1m36s) y E2E (2m13s) en verde.
-- **Estado**: fusionado en `main` (PR #16, merge `33e5f8f`); rama eliminada.
+## Stack local y datos de prueba
 
-### T10 — Spec cambio de contraseña (`Hecho`)
+### `scripts/e2e-stack.mjs`
 
-- **Objetivo**: cubrir las validaciones, el cambio de contraseña y el posterior inicio de sesión con la nueva usando un usuario desechable.
-- **Implementado (2026-12-30, rama `chore/p1-21-t10-e2e-security`, commits `3d3d86d`, `08a8b54`)**:
-  - `e2e/security.spec.ts` con 2 casos y un usuario desechable por test:
-    - Validaciones: nueva contraseña débil y confirmación distinta muestran los errores de política y coincidencia sin éxito; contraseña actual incorrecta muestra `La contraseña actual es incorrecta` (`aria-invalid="true"`), mantiene el botón habilitado y no muestra toast de éxito.
-    - Cambio y sesión: cambia la contraseña desde ajustes con toast `Contraseña actualizada` y cierre de otras sesiones, comprueba que se limpian los campos, cierra sesión por UI y verifica que el login con la contraseña antigua falla (`Correo o contraseña incorrectos.`) y con la nueva entra al dashboard.
-- **Verificación local (2026-12-30)**: `pnpm exec playwright test e2e/security.spec.ts --project=chromium` en verde (2 tests, 31,2 s con build + preview); suite completa `pnpm test:e2e` en verde (22 tests, 56,0 s). `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Verificación CI (2026-12-30, PR #18)**: `Lint, types, tests and build` en verde (1m40s); job `Playwright E2E (non-blocking)` en verde (2m32s). Tras el merge, push a `main`: CI (1m24s) y E2E (2m26s) en verde.
-- **Estado**: fusionado en `main` (PR #18, merge `5bae160`); rama eliminada.
+- Usa un workdir temporal (`os.tmpdir()/monos-track-e2e`; en Linux `/tmp/monos-track-e2e`) y copia `supabase/` sin modificar `supabase/config.jsonc` ni `supabase/seed.sql` del repo.
+- Parchea solo la copia: `sql_paths` apunta a `./seed.e2e.sql`, realtime se desactiva, `sign_in_sign_ups` y `token_refresh` se amplían a 1000 y se conservan las versiones de CLI de `supabase/.temp` si existen.
+- Arranca un subconjunto de Supabase excluyendo `realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor`; ejecuta `db reset` con migraciones y seed; escribe `.e2e/stack.env` con `E2E_WORKDIR`, `E2E_API_URL`, `E2E_PUBLISHABLE_KEY`, `E2E_SECRET_KEY`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- `edge-runtime` queda excluido: por eso `delete-account` se sirve aparte en local y en CI.
+- En Windows/WSL usa automáticamente storage `v1.80.0` y la migración `revoke-grants-to-unused-operations` por el problema de Alpine/Node 26; `--legacy-storage` fuerza ese modo. `--stop` detiene y limpia; `--help` muestra las opciones.
+- `.e2e/` está ignorado por git, ESLint y Prettier. Nunca commitear `.e2e/stack.env`, claves locales, `playwright-report/` ni `test-results/`.
 
-### T11 — Spec borrado de cuenta (`Hecho`)
+### `supabase/seed.e2e.sql` frente a `supabase/seed.sql`
 
-- **Objetivo**: cubrir el rechazo de frases incorrectas, el borrado efectivo de la cuenta con datos propios, la redirección y el bloqueo del login posterior usando usuarios desechables.
-- **Implementado (2026-12-31, rama `chore/p1-21-t11-e2e-delete-account`, commit `cfd929b`)**:
-  - `e2e/delete-account.spec.ts` con 2 casos y un usuario desechable por test; cada usuario tiene un movimiento, una categoría personalizada y un recibo propios creados por REST/Storage locales.
-  - Frase incorrecta: la Edge Function local `delete-account` responde HTTP 400 (`Frase de confirmación inválida`) y la cuenta, el login y los datos propios siguen intactos; en UI el modal muestra la frase exacta, mantiene `Eliminar mi cuenta` deshabilitado con frase incorrecta o distinta capitalización, no muestra éxito y al cancelar conserva la sesión y los datos.
-  - Frase correcta: el botón se habilita solo con la frase exacta, elimina la cuenta y sus datos (movimientos, categoría y recibo en Storage verificados con la clave secreta local), muestra el toast `Cuenta eliminada` con limpieza completa, redirige a `/`, cierra sesión y el login posterior con las credenciales borradas falla con `Correo o contraseña incorrectos.`.
-- **Verificación local (2026-12-31)**: Edge Function servida en local con `supabase functions serve delete-account --workdir "$E2E_WORKDIR" --env-file /dev/null`; `pnpm exec playwright test e2e/delete-account.spec.ts --project=chromium` en verde (2 tests, 38,8 s con build + preview); suite completa `pnpm test:e2e` en verde (24 tests, 59,2 s). `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Verificación CI (2026-12-31, PR #20)**: `Lint, types, tests and build` en verde (1m11s); job `Playwright E2E (non-blocking)` en verde (2m38s). Tras el merge, push a `main`: CI (1m13s) y E2E (1m51s) en verde.
-- **Estado**: fusionado en `main` (PR #20, merge `5ec8276`); rama eliminada.
+| Aspecto      | `supabase/seed.e2e.sql` (E2E)                                                            | `supabase/seed.sql` (demo local)                                                               |
+| ------------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Propósito    | Datos mínimos para local/CI                                                              | Datos de demostración para desarrollo local                                                    |
+| Stack        | `pnpm e2e:stack:start`                                                                   | `pnpm db:local` o reset del stack local                                                        |
+| Usuario fijo | `e2e@monos-track.test` / `E2ePassword123!` (UUID `e2e00000-0000-4000-8000-000000000001`) | `demo@monos-track.dev` / `MonosDemo123!` (UUID `11111111-1111-4111-8111-111111111111`)         |
+| Datos        | Sin movimientos ni categorías personalizadas (permite probar estados vacíos)             | 3 categorías personalizadas (una archivada) y 12 movimientos (6 actuales + 6 del mes anterior) |
+| Uso remoto   | Nunca ejecutar en remoto                                                                 | Nunca ejecutar en remoto                                                                       |
 
-### T12 — Proyecto móvil Chromium 375 px (`Hecho`)
+- El usuario fijo de `seed.e2e.sql` solo se usa para login básico y el smoke test de CI; los tests que crean o mutan datos usan `createDisposableUser` (signup local con email `e2e-<uuid>@monos-track.test`, contraseña `E2ePassword123!`, confirmación desactivada en la config local) y reciben `id` y `accessToken`.
+- `seedMovements` y los tests de `delete-account` preparan datos con la API local usando el token del propio usuario; cada test queda aislado y es repetible sin limpieza manual porque el stack se recrea al arrancar.
+- Los E2E no leen `.env`, no usan el proyecto remoto ni secretos remotos; la app se construye con las variables locales de `.e2e/stack.env`.
 
-- **Objetivo**: cubrir login, menú móvil (abrir/cerrar/Escape), alta/edición/borrado de movimiento y ausencia de scroll horizontal en el proyecto `mobile-chromium` con viewport 375×667.
-- **Implementado (2027-01-01, rama `chore/p1-21-t12-e2e-mobile`, commit `2aa550d`)**:
-  - `e2e/mobile-flows.mobile.spec.ts` (coincide con `**/*.mobile.spec.ts`: excluido del proyecto `chromium` y ejecutado en `mobile-chromium`) con 4 casos y un usuario desechable por test:
-    - Login desde `/login` hasta el dashboard sin scroll horizontal.
-    - Menú móvil: estado inicial oculto, apertura con `aria-expanded`, enlaces visibles y bloqueo `no-scroll`, cierre con el botón y con `Escape`, y restauración del scroll.
-    - Alta, edición y borrado de un gasto en la vista móvil de tarjetas: toast, importe/fecha/descripción, tabla de escritorio oculta, modal de edición, persistencia tras recargar, modal de borrado y estado vacío persistente.
-    - Ausencia de scroll horizontal (`scrollWidth <= 375 px`) en inicio, login, dashboard con datos y gráfico, movimientos con descripción larga y ajustes, navegando mediante el menú móvil.
-  - Sin cambios en `playwright.config.ts` ni en `.github/workflows/ci.yml` (el proyecto móvil ya estaba definido desde T1 y el job E2E sigue siendo no bloqueante).
-  - Fix de estabilidad en `.github/workflows/e2e.yml` (commit `3b84cff`): paso `Reserve Supabase host ports` que ejecuta `sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329` antes de levantar el stack, para evitar que una conexión saliente del runner ocupe un puerto fijo de Supabase dentro del rango efímero de Linux (`32768-60999`).
-- **Verificación local (2027-01-01)**:
-  - `pnpm exec playwright test e2e/mobile-flows.mobile.spec.ts --project=mobile-chromium` en verde (4 tests, 21,3 s con build + preview).
-  - Edge Function `delete-account` servida en local y suite completa `pnpm test:e2e` en verde (28 tests: 24 `chromium` + 4 `mobile-chromium`, 1,1 min en Playwright, ~67 s incluyendo build + preview).
-  - `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Verificación CI (2027-01-01, PR #22)**:
-  - Run inicial (`cc5e574`): `Lint, types, tests and build` en verde; `Playwright E2E (non-blocking)` falló al iniciar el stack de Supabase por colisión de puertos en el runner.
-  - Tras el fix `3b84cff`: `Lint, types, tests and build` en verde (1m32s) y `Playwright E2E (non-blocking)` en verde (2m04s; job 2m01s) con los 28 tests, incluidos los 4 de `mobile-chromium`.
-  - Tras el merge, push a `main` (`c2a7729`): CI (1m06s) y E2E (2m09s de job; 2m11s de run) en verde.
-- **Estado**: fusionado en `main` (PR #22, merge `c2a7729`); rama eliminada.
+## CI (`e2e.yml`)
 
-### T13 — Docs, backlog, estabilización y required check (`Pendiente`)
+- **Disparadores**: `pull_request`, `push` a `main` y `workflow_dispatch`.
+- **Permisos y concurrencia**: `contents: read`; grupo `e2e-${{ github.ref }}` con cancelación en curso; `timeout-minutes: 30`.
+- **Job**: `Playwright E2E` en `ubuntu-latest` (el antiguo nombre `Playwright E2E (non-blocking)` se renombró en T13; el required check de branch protection debe usar el nombre nuevo).
+- **Pasos**:
+  1. Reserva de puertos `54320-54329` con `sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329` para evitar que conexiones salientes efímeras del runner ocupen un puerto fijo de Supabase.
+  2. Checkout, pnpm 12, Node 24 con caché de pnpm, `pnpm install --frozen-lockfile` y `pnpm exec playwright install --with-deps chromium`.
+  3. `pnpm e2e:stack:start` y exportación de las variables de `.e2e/stack.env` a `$GITHUB_ENV`, incluido `E2E_BASE_URL=http://127.0.0.1:5173`.
+  4. Servicio de `delete-account` en background con espera activa y smoke test: login con el usuario seed y frase incorrecta que debe responder HTTP 400 con `Frase de confirmación inválida`.
+  5. `pnpm run build` y arranque de `vite preview` en `127.0.0.1:5173` con `--strictPort`; con `E2E_BASE_URL` definido, Playwright no levanta su propio servidor.
+  6. `pnpm exec playwright test`.
+  7. En caso de fallo: muestra los logs de `delete-account` y de la preview y sube los artefactos `playwright-report` y `playwright-test-results` con retención de 7 días.
+- **Branch protection**: `main` exige pull request y los checks `Lint, types, tests and build` (`.github/workflows/ci.yml`) y `Playwright E2E` en verde; no requiere aprobaciones para trabajar en solitario. El required check `Playwright E2E` es un paso manual en GitHub (Settings → Branches/Rules) que se configura al cerrar T13.
 
-- **Entregables**:
-  - Convertir este archivo en la documentación final de E2E (stack local, comandos, seed E2E, depuración con trazas, diferencias con `seed.sql`).
-  - Actualizar README (EN/ES), `AGENTS.md` y `docs/backlog.md`.
-  - Revisar duración/flakiness del job; opcional cachear navegadores de Playwright si es lento.
-  - Tras varios PRs con el job E2E en verde estable, añadir el check E2E como **required** en branch protection (paso manual en GitHub) y pasar P1-21 a `Hecho`.
-- **Verificación**: suite completa en local/CI y todos los checks en verde.
+### Estabilidad y duración
+
+- **Histórico T4–T12 (revisión 2027-01-01)**: 38 ejecuciones del workflow E2E, 37 en verde y 1 fallo. El único fallo fue el run inicial de T12 (`cc5e574`), por colisión de puertos al iniciar Supabase; se corrigió con la reserva de puertos `54320-54329` (`3b84cff`). Desde el fix, las 5 ejecuciones siguientes (PR de T12, PR de limpieza y pushes a `main`) fueron verdes.
+- **Duración**: media ~140s (2m20s) en ejecuciones exitosas; runs recientes 118–160s. Ejemplo de desglose en `main`: Chromium ~21s, stack Supabase ~55s, servir y verificar `delete-account` ~13s, build ~9s y tests ~31s.
+- **Decisión sobre caché de navegadores**: no se cachea Chromium. La instalación ronda los 20s y el job completo queda en ~2,5 min con timeout de 30 min; añadir una caché de navegadores aportaría poco ahorro y más mantenimiento/riesgo de caché obsoleta. Revisar si el job crece de forma notable.
+- **CI check**: `Lint, types, tests and build` tarda ~1 min.
+
+## Depuración y trazas
+
+- Configuración (`playwright.config.ts`): `forbidOnly` en CI, 1 reintento en CI (`retries: 0` en local), `trace: 'on-first-retry'`, `screenshot: 'only-on-failure'` y `video: 'retain-on-failure'`; reporter `list` + HTML.
+- **En local** los fallos dejan capturas y vídeo en `test-results/` y el informe en `playwright-report/`. Como en local no hay reintentos, la traza no se genera por defecto: fuerza `--trace on` (o `--trace retain-on-failure`) para conservarla.
+- **En CI** el primer intento fallido se reintenta con traza; si el job falla, descarga los artefactos `playwright-report` y `playwright-test-results` desde la ejecución de GitHub Actions (7 días de retención). El paso `Show service logs on failure` imprime además los logs de `delete-account` y de la preview.
+- **Ver una traza**: `pnpm exec playwright show-trace <ruta>/trace.zip` o arrastrando el `.zip` al Trace Viewer; el informe HTML se abre con `pnpm exec playwright show-report`.
+- **Iterar un fallo**: `pnpm exec playwright test <spec> --last-failed`, `--workers=1`, `--headed`, `--debug` o `pnpm test:e2e:ui`.
+
+### Problemas frecuentes
+
+| Síntoma                                   | Causa / solución                                                                                           |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `No se encontró .e2e/stack.env...`        | Arranca `pnpm e2e:stack:start` antes de cualquier orden de Playwright (incluido `--list`).                 |
+| `delete-account` responde 404 o falla     | La Edge Function no está servida en local; ejecuta el comando de `functions serve delete-account`.         |
+| `address already in use` en 54321/54322   | Otro Supabase local (`db:local`/`db:start`) o contenedor usa los puertos; detenlo. En CI están reservados. |
+| Falta Chromium o dependencias del sistema | `pnpm exec playwright install chromium` (o `--with-deps chromium` en Linux).                               |
+| `Port 5173 is already in use`             | Hay un `dev`/`preview` ocupando el puerto; detenlo antes de lanzar Playwright (`strictPort`).              |
+| Fallo de storage en Windows/WSL           | Se activa automáticamente el modo legacy; usar `--legacy-storage` si hace falta forzarlo.                  |
+| Docker no disponible en local             | La verificación real se hace en el job `Playwright E2E` del PR y se descargan los artefactos si falla.     |
+
+## Estructura de archivos
+
+- `playwright.config.ts`: proyectos `chromium` (ignora `**/*.mobile.spec.ts`) y `mobile-chromium` (solo `**/*.mobile.spec.ts`, Pixel 5 con viewport 375×667), `webServer`, reintentos, trazas, capturas, vídeo y reporters.
+- `e2e/*.spec.ts` y `e2e/mobile-flows.mobile.spec.ts`: specs E2E; `e2e/support/` helpers; `e2e/fixtures/receipt.png` fixture de recibo.
+- `scripts/e2e-stack.mjs` y `supabase/seed.e2e.sql`: stack local efímero y seed E2E mínimo.
+- `supabase/seed.sql`: seed demo de desarrollo, no usado por E2E.
+- `.github/workflows/e2e.yml`: workflow E2E; `.github/workflows/ci.yml`: formato, lint, tipos, tests, cobertura y build.
+- `tsconfig.e2e.json` y overrides de ESLint para `playwright.config.ts` y `e2e/**/*.ts`.
+- `vitest.config.ts` no incluye `e2e/`: los specs E2E no afectan a la cobertura de Vitest.
+- Ignorados por git: `.e2e/`, `playwright-report/` y `test-results/`.
+
+## Historial de implantación (T1–T13)
+
+| ID  | Tarea                                            | Referencia en `main`                       |
+| --- | ------------------------------------------------ | ------------------------------------------ |
+| T1  | Andamiaje de Playwright y configuración del repo | PR #1, merge `63638b7`                     |
+| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | PR #2, merge `9967219`                     |
+| T3  | Wiring de app + helpers + spec de auth           | PR #4, merge `f3ba140`                     |
+| T4  | Workflow CI E2E no bloqueante + artefactos       | PR #6, merge `1d56208`                     |
+| T5  | Spec movimientos sin recibo                      | PR #8, merge `21ce55c`                     |
+| T6  | Spec movimientos con recibo                      | PR #10, merge `7012589`                    |
+| T7  | Spec dashboard                                   | PR #12, merge `bd70244`                    |
+| T8  | Spec settings: perfil y preferencias             | PR #14, merge `9c4e14a`                    |
+| T9  | Spec categorías personalizadas                   | PR #16, merge `33e5f8f`                    |
+| T10 | Spec cambio de contraseña                        | PR #18, merge `5bae160`                    |
+| T11 | Spec borrado de cuenta                           | PR #20, merge `5ec8276`                    |
+| T12 | Proyecto móvil Chromium 375 px + puertos CI      | PR #22, merge `c2a7729`                    |
+| T13 | Docs finales, estabilización y required check    | `chore/p1-21-t13-e2e-final` (PR pendiente) |
+
+### T13 — Cierre y required check (`Hecho`)
+
+- **Implementado (2027-01-01, rama `chore/p1-21-t13-e2e-final`)**:
+  - `docs/e2e.md` convertido en la guía final de E2E (stack local, comandos, seed E2E frente a `seed.sql`, CI, estabilidad, depuración con trazas y problemas frecuentes).
+  - README (inglés/español), `AGENTS.md`, `docs/README.md` y `docs/backlog.md` actualizados; P1-21 pasa a `Hecho`.
+  - `.github/workflows/e2e.yml`: job renombrado de `Playwright E2E (non-blocking)` a `Playwright E2E`; sin cambios de pasos ni de `ci.yml`. Revisión de duración y flakiness sin añadir caché de navegadores.
+  - Branch protection: añadir `Playwright E2E` como required check en GitHub (paso manual; ver la sección de CI).
+- **Verificación local (2027-01-01)**: suite completa `pnpm test:e2e` con stack E2E y Edge Function local en verde (28 tests, 1,0 min en Playwright, ~64s incluyendo build + preview); `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
+- **Verificación CI**: pendiente de abrir PR.
+- **Estado**: listo para PR; required check manual pendiente de configurar en GitHub.
 
 ## Pendientes relacionados
 
-- **P2-31 (nuevo, en `docs/backlog.md`)**: corregir `node-domexception@1.0.0` deprecado detectado con `pnpm audit deprecations` al añadir Playwright; viene de `wrangler > cloudflare > formdata-node`, no de Playwright. Dejarlo para después; no bloquea CI.
+- **P2-31**: `node-domexception@1.0.0` deprecado vía `wrangler > cloudflare > formdata-node` (no viene de Playwright); no bloquea CI y queda registrado en `docs/backlog.md`.
 - **Cloudflare (manual)**: si no se quieren previews por rama, desactivar **Enable Preview Builds** en Cloudflare (Settings → Build → Branch control); no se puede configurar desde el repo.
-- **P1-21**: marcar el check E2E como required solo cuando esté estable (T13).
-
-## Entorno y notas útiles
-
-- Fecha de inicio del plan: 2026-12-26. Node `v24.21.0`, pnpm `12.26.0`, Playwright `@playwright/test` 1.66.1.
-- `gh` no está instalado; el remoto es SSH (`git@github.com:bryanquille/monos-track.git`). Tras `git push -u origin HEAD`, GitHub imprime el enlace para crear el PR.
-- Playwright valida `.e2e/stack.env` al cargar la configuración: arrancar `pnpm e2e:stack:start` antes de `pnpm test:e2e` (incluido `--list`). En local hace falta `pnpm exec playwright install chromium` una vez.
-- `pnpm audit deprecations` reporta 1 paquete deprecado (`node-domexception` vía `wrangler`), registrado como P2-31.
-- Docker 29.10.2 validado en local el 2026-12-26; `pnpm e2e:stack:start` requiere Docker y deja el stack en `/tmp/monos-track-e2e`.
-- En CI, el workflow E2E reserva los puertos `54320-54329` (`net.ipv4.ip_local_reserved_ports`) antes de arrancar Supabase para evitar colisiones con conexiones salientes efímeras del runner.

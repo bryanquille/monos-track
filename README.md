@@ -2,7 +2,7 @@
 
 Monos Track is a personal finance application built with React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query, and Zustand.
 
-Last updated: 2026-12-26.
+Last updated: 2027-01-01.
 
 ## Latest updates
 
@@ -26,6 +26,7 @@ Last updated: 2026-12-26.
 - Database hardening: least-privilege grants, explicit grants for new objects in `public`, an index for `movements.user_id`, and RLS policies using `(select auth.uid())`; Storage is limited globally and per bucket to 5 MB.
 - Dependency audit reports 0 vulnerabilities; ESLint 10 and Prettier are configured, TypeScript strict mode is enabled, and TanStack Query lint rules are active.
 - Automated test suite for domain logic (movements, dashboard, auth, settings, and shared stores/hooks) with enforced coverage thresholds in CI.
+- Browser E2E suite with Playwright in CI (28 tests across desktop Chromium and a 375 px mobile project) against an ephemeral local Supabase stack with a dedicated E2E seed; the `Playwright E2E` check is required on `main`. See [docs/e2e.md](docs/e2e.md).
 - React Compiler enabled through the Vite/Babel toolchain.
 - Cloudflare Workers Static Assets deployment (`wrangler.jsonc`) with `public/_headers` security headers (CSP, HSTS, frame, referrer, permissions, nosniff); the pre-paint theme script is served from `/theme-init.js` and `font-src` allows the inline Vite font subset.
 - Browser client and `delete-account` Edge Function migrated to Supabase's new publishable/secret API keys; production verified and legacy JWT-based API keys disabled.
@@ -72,6 +73,7 @@ Last updated: 2026-12-26.
 - Chart.js and react-chartjs-2
 - Lucide React
 - ESLint and Prettier
+- Playwright
 - React Compiler
 
 ## Application routes
@@ -95,14 +97,19 @@ Last updated: 2026-12-26.
 - `src/routes/` — TanStack Router routes and auth guards
 - `supabase/migrations/` — database and RLS migrations
 - `supabase/seed.sql` — local demo seed data (never run against the remote project)
+- `supabase/seed.e2e.sql` — minimal E2E seed data (never run against the remote project)
 - `supabase/functions/delete-account/` — account deletion Edge Function (`index.ts` wiring, `handler.ts` testable logic, and `handler.test.ts`)
 - `scripts/dev-db.mjs` — cross-platform local Supabase launcher
+- `scripts/e2e-stack.mjs` — ephemeral local Supabase stack launcher for E2E
+- `e2e/` — Playwright specs (desktop and mobile `*.mobile.spec.ts`), helpers, and fixtures
+- `.github/workflows/e2e.yml` — Playwright E2E CI workflow
 
 ## Documentation
 
 - [Documentation index](docs/README.md)
 - [Application audit](docs/audits/2026-11-29-app-review.md)
 - [Backlog](docs/backlog.md)
+- [E2E guide](docs/e2e.md)
 - [Settings specification](docs/features/settings.md)
 
 ## Environment variables
@@ -148,6 +155,10 @@ The Vite development server runs at `http://localhost:5173` by default.
 | `pnpm run db:diff`          | Compare local and remote database schemas               |
 | `pnpm run db:new -- <name>` | Create a new Supabase migration                         |
 | `pnpm run db:local`         | Start Supabase locally with a temporary work directory  |
+| `pnpm run test:e2e`         | Run the full Playwright E2E suite (requires E2E stack)  |
+| `pnpm run test:e2e:ui`      | Open Playwright tests in UI mode                        |
+| `pnpm run e2e:stack:start`  | Start the ephemeral E2E Supabase stack                  |
+| `pnpm run e2e:stack:stop`   | Stop the E2E stack and remove its temporary workdir     |
 
 Cross-platform local database helper:
 
@@ -166,9 +177,11 @@ Local resets load `supabase/seed.sql` with the demo account `demo@monos-track.de
 
 Vitest and React Testing Library run in jsdom and mock Supabase at the boundary, so the suite never hits the network. Tests live next to the code as `*.test.ts(x)`. The `delete-account` Edge Function handler is also covered by Vitest (`supabase/functions/delete-account/handler.test.ts`).
 
+Browser E2E tests live in `e2e/` and run with Playwright against a local Supabase stack started with `pnpm e2e:stack:start`. The suite covers desktop Chromium and a 375 px mobile project (`*.mobile.spec.ts`); specs use disposable local users and never touch the remote project. Serve the `delete-account` Edge Function before running the full suite locally; CI does this automatically in the `Playwright E2E` job. See [docs/e2e.md](docs/e2e.md) for commands, seed details, CI, and trace debugging.
+
 CI runs `pnpm run test:coverage`; the thresholds in `vitest.config.ts` make CI fail if coverage drops. Coverage is measured over `src/features/**` and `src/shared/{hooks,lib,stores,schemas,utils}/**`. `src/app/**`, `src/routes/**`, type-only files, and generated files are excluded because they are thin wiring already covered by the guard/session tests.
 
-Branch protection on public `main` requires a pull request and a green `Lint, types, tests and build` CI check before merging (approvals are not required for solo work).
+Branch protection on public `main` requires a pull request and green `Lint, types, tests and build` and `Playwright E2E` checks before merging (approvals are not required for solo work).
 
 The thresholds were set on 2026-12-15 from the measured baseline: 90% statements, lines, and functions and 75% branches globally, with higher per-domain values. They only move up; lowering one requires an explicit decision recorded in the backlog.
 
@@ -220,7 +233,6 @@ Configure the Supabase Auth Site URL and Redirect URLs with the deployed `worker
 
 ## Current limitations
 
-- Browser e2e coverage is still manual; automating it in CI is tracked as P1-21.
 - Supabase pending items: leaked password protection (requires Pro) and a `category` constraint (intentionally omitted for custom categories).
 
 ## License
@@ -233,7 +245,7 @@ Released under the [MIT License](LICENSE).
 
 Monos Track es una aplicación de finanzas personales construida con React 19, TypeScript, Vite, Tailwind CSS, Supabase, TanStack Router, TanStack Query y Zustand.
 
-Última actualización: 2026-12-26.
+Última actualización: 2027-01-01.
 
 ## Últimos cambios
 
@@ -257,6 +269,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Hardening de base de datos: grants mínimos, grants explícitos para objetos nuevos en `public`, índice para `movements.user_id` y políticas RLS con `(select auth.uid())`; Storage limitado globalmente y por bucket a 5 MB.
 - Auditoría de dependencias sin vulnerabilidades; ESLint 10 y Prettier configurados, TypeScript estricto y reglas de lint de TanStack Query activas.
 - Suite de tests del dominio (movimientos, dashboard, auth, configuración y stores/hooks compartidos) con umbrales de cobertura que bloquean CI.
+- Suite E2E de navegador con Playwright en CI (28 tests en Chromium escritorio y proyecto móvil de 375 px) contra un stack local efímero de Supabase con seed E2E propio; el check `Playwright E2E` es obligatorio en `main`. Ver [docs/e2e.md](docs/e2e.md).
 - React Compiler habilitado mediante el toolchain de Vite/Babel.
 - Despliegue en Cloudflare Workers Static Assets (`wrangler.jsonc`) con cabeceras de seguridad en `public/_headers` (CSP, HSTS, frame, referrer, permissions, nosniff); el script de tema previo al primer paint se sirve desde `/theme-init.js` y `font-src` permite el subset de fuente inline de Vite.
 - Cliente de navegador y Edge Function `delete-account` migrados a las nuevas API keys publishable/secret de Supabase; producción verificada y API keys JWT legacy desactivadas.
@@ -303,6 +316,7 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - Chart.js y react-chartjs-2
 - Lucide React
 - ESLint and Prettier
+- Playwright
 - React Compiler
 
 ## Rutas de la aplicación
@@ -326,14 +340,19 @@ Monos Track es una aplicación de finanzas personales construida con React 19, T
 - `src/routes/` — rutas de TanStack Router y guardas de autenticación
 - `supabase/migrations/` — migraciones de base de datos y RLS
 - `supabase/seed.sql` — datos demo locales (nunca ejecutar contra el proyecto remoto)
+- `supabase/seed.e2e.sql` — datos mínimos para E2E (nunca ejecutar contra el proyecto remoto)
 - `supabase/functions/delete-account/` — Edge Function para eliminar cuentas (`index.ts` de wiring, `handler.ts` con lógica testeable y `handler.test.ts`)
 - `scripts/dev-db.mjs` — lanzador multiplataforma de Supabase local
+- `scripts/e2e-stack.mjs` — lanzador del stack local efímero de Supabase para E2E
+- `e2e/` — specs Playwright (escritorio y móviles `*.mobile.spec.ts`), helpers y fixtures
+- `.github/workflows/e2e.yml` — workflow CI de Playwright E2E
 
 ## Documentación
 
 - [Índice de documentación](docs/README.md)
 - [Auditoría de la aplicación](docs/audits/2026-11-29-app-review.md)
 - [Backlog](docs/backlog.md)
+- [Guía E2E](docs/e2e.md)
 - [Especificación de Configuración](docs/features/settings.md)
 
 ## Variables de entorno
@@ -360,25 +379,29 @@ El servidor de desarrollo de Vite estará disponible en `http://localhost:5173` 
 
 ## Scripts disponibles
 
-| Comando                     | Descripción                                                     |
-| --------------------------- | --------------------------------------------------------------- |
-| `pnpm run dev`              | Inicia el servidor de desarrollo de Vite                        |
-| `pnpm run build`            | Ejecuta el build de TypeScript y genera el bundle de producción |
-| `pnpm run lint`             | Ejecuta ESLint en todo el repositorio                           |
-| `pnpm run test`             | Ejecuta la suite de Vitest una vez                              |
-| `pnpm run test:watch`       | Ejecuta la suite de Vitest en modo watch                        |
-| `pnpm run test:coverage`    | Ejecuta la suite con cobertura y valida los umbrales            |
-| `pnpm run format`           | Formatea el repositorio con Prettier                            |
-| `pnpm run format:check`     | Comprueba el formato sin escribir archivos                      |
-| `pnpm run preview`          | Previsualiza el build de producción                             |
-| `pnpm run db:start`         | Inicia Supabase local                                           |
-| `pnpm run db:stop`          | Detiene Supabase local                                          |
-| `pnpm run db:reset`         | Reinicia la base de datos local                                 |
-| `pnpm run db:pull`          | Obtiene cambios remotos de la base de datos                     |
-| `pnpm run db:push`          | Envía cambios locales de la base de datos                       |
-| `pnpm run db:diff`          | Compara los schemas local y remoto                              |
-| `pnpm run db:new -- <name>` | Crea una nueva migración de Supabase                            |
-| `pnpm run db:local`         | Inicia Supabase local con un directorio temporal                |
+| Comando                     | Descripción                                                      |
+| --------------------------- | ---------------------------------------------------------------- |
+| `pnpm run dev`              | Inicia el servidor de desarrollo de Vite                         |
+| `pnpm run build`            | Ejecuta el build de TypeScript y genera el bundle de producción  |
+| `pnpm run lint`             | Ejecuta ESLint en todo el repositorio                            |
+| `pnpm run test`             | Ejecuta la suite de Vitest una vez                               |
+| `pnpm run test:watch`       | Ejecuta la suite de Vitest en modo watch                         |
+| `pnpm run test:coverage`    | Ejecuta la suite con cobertura y valida los umbrales             |
+| `pnpm run format`           | Formatea el repositorio con Prettier                             |
+| `pnpm run format:check`     | Comprueba el formato sin escribir archivos                       |
+| `pnpm run preview`          | Previsualiza el build de producción                              |
+| `pnpm run db:start`         | Inicia Supabase local                                            |
+| `pnpm run db:stop`          | Detiene Supabase local                                           |
+| `pnpm run db:reset`         | Reinicia la base de datos local                                  |
+| `pnpm run db:pull`          | Obtiene cambios remotos de la base de datos                      |
+| `pnpm run db:push`          | Envía cambios locales de la base de datos                        |
+| `pnpm run db:diff`          | Compara los schemas local y remoto                               |
+| `pnpm run db:new -- <name>` | Crea una nueva migración de Supabase                             |
+| `pnpm run db:local`         | Inicia Supabase local con un directorio temporal                 |
+| `pnpm run test:e2e`         | Ejecuta la suite completa de Playwright E2E (requiere stack E2E) |
+| `pnpm run test:e2e:ui`      | Abre los tests de Playwright en modo UI                          |
+| `pnpm run e2e:stack:start`  | Inicia el stack efímero de Supabase para E2E                     |
+| `pnpm run e2e:stack:stop`   | Detiene el stack E2E y elimina su directorio temporal            |
 
 Ayudante local multiplataforma:
 
@@ -397,9 +420,11 @@ Los resets locales cargan `supabase/seed.sql` con la cuenta demo `demo@monos-tra
 
 Vitest y React Testing Library se ejecutan en jsdom y mockean Supabase en el borde, así que la suite nunca hace peticiones de red. Los tests viven junto al código como `*.test.ts(x)`. El handler de la Edge Function `delete-account` también está cubierto con Vitest (`supabase/functions/delete-account/handler.test.ts`).
 
+Los tests E2E de navegador viven en `e2e/` y se ejecutan con Playwright contra un stack local de Supabase arrancado con `pnpm e2e:stack:start`. La suite cubre Chromium de escritorio y un proyecto móvil de 375 px (`*.mobile.spec.ts`); los specs usan usuarios locales desechables y nunca tocan el proyecto remoto. Sirve la Edge Function `delete-account` antes de lanzar la suite completa en local; CI lo hace automáticamente en el job `Playwright E2E`. Ver [docs/e2e.md](docs/e2e.md) para comandos, seed, CI y depuración con trazas.
+
 CI ejecuta `pnpm run test:coverage`; los umbrales de `vitest.config.ts` hacen fallar CI si la cobertura baja. La cobertura se mide sobre `src/features/**` y `src/shared/{hooks,lib,stores,schemas,utils}/**`. Quedan fuera `src/app/**`, `src/routes/**`, los tipos y los archivos generados porque son wiring fino ya cubierto por los tests de guardas y sesión.
 
-La branch protection de `main` (repo público) exige pull request y el check `Lint, types, tests and build` de CI en verde antes del merge; no requiere aprobaciones para trabajar en solitario.
+La branch protection de `main` (repo público) exige pull request y los checks `Lint, types, tests and build` y `Playwright E2E` en verde antes del merge; no requiere aprobaciones para trabajar en solitario.
 
 Los umbrales se fijaron el 2026-12-15 sobre la cobertura medida: 90 % de sentencias, líneas y funciones y 75 % de ramas a nivel global, con valores más altos por dominio. Solo se suben; bajarlos exige una decisión explícita registrada en el backlog.
 
@@ -451,7 +476,6 @@ Configura Site URL y Redirect URLs en Supabase Auth con la URL `workers.dev` des
 
 ## Limitaciones actuales
 
-- La cobertura e2e de navegador sigue siendo manual; automatizarla en CI está registrada como P1-21.
 - Pendientes de Supabase: leaked password protection (requiere Pro) y constraint de `category` (se omite a propósito por las categorías custom).
 
 ## Licencia

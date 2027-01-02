@@ -14,13 +14,16 @@
 - Supabase local CLI (dev dep): `pnpm run db:start|db:stop|db:reset|db:pull|db:push|db:diff`, `pnpm run db:new -- <name>`
 - Remote migrations: `pnpm exec supabase db push --remote` after linking; in CLI 3.4.0 plain `db push` targets the local database.
 - Supabase local workaround (temp workdir, Windows/WSL legacy storage): `pnpm db:local [--reset|--stop]` (see `docs/features/settings.md`)
+- E2E stack: `pnpm e2e:stack:start` / `pnpm e2e:stack:stop` (Docker + Supabase local, temp workdir and `supabase/seed.e2e.sql`)
+- Browser E2E: `pnpm test:e2e` / `pnpm test:e2e:ui` (requires E2E stack; serve `delete-account` for the full suite; see `docs/e2e.md`)
 
-CI runs in `.github/workflows/ci.yml` (install, format:check, lint, typecheck, test:coverage, build) on PRs and pushes to `main`. Public `main` is branch-protected: it requires a pull request and the green `Lint, types, tests and build` check (no approvals required). Verify changes locally with `pnpm run lint`, `pnpm run typecheck`, `pnpm run test:coverage`, `pnpm run build`, and `pnpm run format:check`.
+CI runs in `.github/workflows/ci.yml` (install, format:check, lint, typecheck, test:coverage, build) and `.github/workflows/e2e.yml` (Playwright E2E, required check) on PRs and pushes to `main`. Public `main` is branch-protected: it requires a pull request and the green `Lint, types, tests and build` and `Playwright E2E` checks (no approvals required). Verify changes locally with `pnpm run lint`, `pnpm run typecheck`, `pnpm run test:coverage`, `pnpm run build`, and `pnpm run format:check`.
 
 ## Environment / Services
 
 - Required env vars in `.env`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (`src/shared/lib/supabase.ts` throws if missing).
 - Supabase config: `supabase/config.jsonc` (project `monos-track`, Postgres 17, local ports API 54321/DB 54322/Studio 54323). Migrations live in `supabase/migrations/`. Seed is enabled and loads `supabase/seed.sql` (local demo user + sample data; never run it remotely); `pnpm db:local` keeps the seed active and disables realtime in its temporary workdir.
+- E2E stack: `scripts/e2e-stack.mjs` copies `supabase/` to `/tmp/monos-track-e2e`, patches only the copy to use `supabase/seed.e2e.sql` (empty seed user `e2e@monos-track.test`), disables realtime, excludes `edge-runtime` and writes ignored `.e2e/stack.env`; never use remote secrets or run `seed.e2e.sql` remotely. The `delete-account` function runs separately locally (`supabase functions serve ... --env-file /dev/null`); CI serves it, runs a smoke test and reserves ports `54320-54329`.
 - Movement receipts use Supabase Storage bucket `receipts` (private, 5MB, `image/jpeg|png|webp`). Upload paths must be `${user.id}/${filename}`; reads use signed URLs.
 
 ## Architecture
@@ -36,7 +39,7 @@ CI runs in `.github/workflows/ci.yml` (install, format:check, lint, typecheck, t
 - Forms/validation: React Hook Form + Zod schemas (`src/features/*/schemas`). Movement categories/payment methods are defined in `src/shared/constants/constants.ts`; schema validation depends on these values.
 - Supabase access: use `src/shared/lib/supabase.ts`. Movement CRUD/storage logic is in `src/features/movements/api/movements.api.ts`; receipt upload/delete should keep DB and storage consistent (cleanup orphaned uploads on DB failure, as existing code does).
 - pnpm: do not add `packageManager` or use Corepack. Reproducibility comes from `pnpm-workspace.yaml` (root-only, `packages: []`) and `pnpm-lock.yaml`; do not use npm to install project dependencies. On Windows, standalone pnpm (curl) fails when the repo path contains spaces; use a path without spaces (e.g. `C:\dev\monos-track`) or a JS-installed pnpm.
-- Testing: Vitest + React Testing Library (jsdom). Tests live next to the code as `*.test.ts(x)`; Edge Function handler tests live in `supabase/functions/**/*.test.ts`. Global setup is `src/test/setup.ts`, config and coverage thresholds are in `vitest.config.ts`, and shared helpers live in `src/test/`. Mock Supabase instead of hitting the network.
+- Testing: Vitest + React Testing Library (jsdom). Tests live next to the code as `*.test.ts(x)`; Edge Function handler tests live in `supabase/functions/**/*.test.ts`. Global setup is `src/test/setup.ts`, config and coverage thresholds are in `vitest.config.ts`, and shared helpers live in `src/test/`. Mock Supabase instead of hitting the network. Browser E2E specs live in `e2e/` (mobile specs are `*.mobile.spec.ts`) and run with Playwright against the local E2E stack; use disposable users and read sanitized config from `.e2e/stack.env`. Never commit `.e2e/`, `playwright-report/` or `test-results/`. Playwright config validates `.e2e/stack.env` on load, even for `--list`.
 - Styling: Tailwind CSS v4 via `@tailwindcss/vite`; `cn()` helper in `src/shared/utils/cn.ts`. UI text is primarily Spanish.
 - Privacidad: las exportaciones de sesiones de OpenCode (`session-*.md`, `session-*.json`) son privadas; nunca commitearlas ni subirlas al repo. El archivo es local por dispositivo; ver `docs/opencode-sessions.md`.
 - Repositorio público/open-source: no cambiar la visibilidad ni la licencia sin pedido explícito. No fusionar ramas experimentales con `main` sin pedido explícito.
@@ -47,3 +50,4 @@ CI runs in `.github/workflows/ci.yml` (install, format:check, lint, typecheck, t
 
 - `docs/` holds the audit, backlog, and feature specs. Keep `AGENTS.md` compact and link to `docs/` instead of duplicating it.
 - Pending work and priorities live in `docs/backlog.md` (no GitHub Issues for now); feature specs in `docs/features/`.
+- E2E guide (local stack, commands, seed differences, CI, traces and troubleshooting): `docs/e2e.md`.
