@@ -6,6 +6,7 @@
 
 - [Auditoría de la aplicación — 2026-11-29](audits/2026-11-29-app-review.md)
 - [Backlog](backlog.md)
+- [E2E con Playwright en CI](e2e.md)
 - [Feature: Settings](features/settings.md)
 - [Sesiones de OpenCode (privadas, por dispositivo)](opencode-sessions.md)
 
