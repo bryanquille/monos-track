@@ -213,5 +213,4 @@ Total: **28 tests** (24 de escritorio + 4 móviles).
 
 ## Pendientes relacionados
 
-- **P2-31**: `node-domexception@1.0.0` deprecado vía `wrangler > cloudflare > formdata-node` (no viene de Playwright); no bloquea CI y queda registrado en `docs/backlog.md`.
 - **Cloudflare (manual)**: si no se quieren previews por rama, desactivar **Enable Preview Builds** en Cloudflare (Settings → Build → Branch control); no se puede configurar desde el repo.
