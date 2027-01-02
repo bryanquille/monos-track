@@ -58,7 +58,7 @@
 | T9  | Spec categorías personalizadas                   | T4         | Hecho     | `main` (PR #16, merge `33e5f8f`)         | Fusionado; rama eliminada; CI/E2E en verde   |
 | T10 | Spec cambio de contraseña                        | T4         | Hecho     | `main` (PR #18, merge `5bae160`)         | Fusionado; rama eliminada; CI/E2E en verde   |
 | T11 | Spec borrado de cuenta                           | T4, T10    | Hecho     | `main` (PR #20, merge `5ec8276`)         | Fusionado; rama eliminada; CI/E2E en verde   |
-| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Hecho     | `chore/p1-21-t12-e2e-mobile` @ `2aa550d` | PR pendiente de abrir; E2E CI pendiente      |
+| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Hecho     | `chore/p1-21-t12-e2e-mobile` @ `3b84cff` | PR #22 abierto; CI/E2E en verde              |
 | T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                        | Paso manual de branch protection en GitHub   |
 
 ## Detalle de tareas
@@ -207,12 +207,16 @@
     - Menú móvil: estado inicial oculto, apertura con `aria-expanded`, enlaces visibles y bloqueo `no-scroll`, cierre con el botón y con `Escape`, y restauración del scroll.
     - Alta, edición y borrado de un gasto en la vista móvil de tarjetas: toast, importe/fecha/descripción, tabla de escritorio oculta, modal de edición, persistencia tras recargar, modal de borrado y estado vacío persistente.
     - Ausencia de scroll horizontal (`scrollWidth <= 375 px`) en inicio, login, dashboard con datos y gráfico, movimientos con descripción larga y ajustes, navegando mediante el menú móvil.
-  - Sin cambios en `playwright.config.ts`, en `.github/workflows/ci.yml` ni en `.github/workflows/e2e.yml` (el proyecto móvil ya estaba definido desde T1 y el job E2E sigue siendo no bloqueante).
+  - Sin cambios en `playwright.config.ts` ni en `.github/workflows/ci.yml` (el proyecto móvil ya estaba definido desde T1 y el job E2E sigue siendo no bloqueante).
+  - Fix de estabilidad en `.github/workflows/e2e.yml` (commit `3b84cff`): paso `Reserve Supabase host ports` que ejecuta `sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329` antes de levantar el stack, para evitar que una conexión saliente del runner ocupe un puerto fijo de Supabase dentro del rango efímero de Linux (`32768-60999`).
 - **Verificación local (2027-01-01)**:
   - `pnpm exec playwright test e2e/mobile-flows.mobile.spec.ts --project=mobile-chromium` en verde (4 tests, 21,3 s con build + preview).
   - Edge Function `delete-account` servida en local y suite completa `pnpm test:e2e` en verde (28 tests: 24 `chromium` + 4 `mobile-chromium`, 1,1 min en Playwright, ~67 s incluyendo build + preview).
   - `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Estado**: push OK; PR pendiente de abrir y E2E CI pendiente de validar/anotar duración.
+- **Verificación CI (2027-01-01, PR #22)**:
+  - Run inicial (`cc5e574`): `Lint, types, tests and build` en verde; `Playwright E2E (non-blocking)` falló al iniciar el stack de Supabase por colisión de puertos en el runner.
+  - Tras el fix `3b84cff`: `Lint, types, tests and build` en verde (1m32s) y `Playwright E2E (non-blocking)` en verde (2m04s; job 2m01s) con los 28 tests, incluidos los 4 de `mobile-chromium`.
+- **Estado**: PR #22 abierto con CI y E2E en verde; pendiente de merge.
 
 ### T13 — Docs, backlog, estabilización y required check (`Pendiente`)
 
@@ -236,3 +240,4 @@
 - Playwright valida `.e2e/stack.env` al cargar la configuración: arrancar `pnpm e2e:stack:start` antes de `pnpm test:e2e` (incluido `--list`). En local hace falta `pnpm exec playwright install chromium` una vez.
 - `pnpm audit deprecations` reporta 1 paquete deprecado (`node-domexception` vía `wrangler`), registrado como P2-31.
 - Docker 29.10.2 validado en local el 2026-12-26; `pnpm e2e:stack:start` requiere Docker y deja el stack en `/tmp/monos-track-e2e`.
+- En CI, el workflow E2E reserva los puertos `54320-54329` (`net.ipv4.ip_local_reserved_ports`) antes de arrancar Supabase para evitar colisiones con conexiones salientes efímeras del runner.
