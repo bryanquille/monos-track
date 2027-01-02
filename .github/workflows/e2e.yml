@@ -20,6 +20,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Reserve Supabase host ports
+        run: |
+          # Los puertos fijos de Supabase (54320-54329) caen dentro del rango
+          # efímero de Linux (32768-60999). Sin reservarlos, una conexión
+          # saliente puede ocuparlos justo antes de que Docker publique los
+          # contenedores y `supabase start` falla con "address already in use".
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       - name: Checkout
         uses: actions/checkout@v4
 

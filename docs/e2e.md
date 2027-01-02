@@ -1,7 +1,7 @@
 # E2E en CI — P1-21 (plan y seguimiento)
 
-- Estado global: `En curso` — T1–T11 `Hecho`; T12–T13 `Pendiente`
-- Última actualización: 2026-12-31
+- Estado global: `En curso` — T1–T12 `Hecho`; T13 `Pendiente`
+- Última actualización: 2027-01-01
 - Origen: [Backlog](backlog.md) (P1-21)
 - Objetivo: automatizar los E2E de navegador con Playwright en CI sobre un Supabase local efímero, ejecutados en cada PR, con seed E2E mínimo propio y cobertura de los flujos críticos.
 
@@ -45,21 +45,21 @@
 
 ## Progreso
 
-| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                    | Notas                                        |
-| --- | ------------------------------------------------ | ---------- | --------- | -------------------------------- | -------------------------------------------- |
-| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`)  | Fusionado; rama eliminada                    |
-| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`)  | Fusionado; rama eliminada; validado en local |
-| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`)  | Fusionado; rama eliminada                    |
-| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Hecho     | `main` (PR #6, merge `1d56208`)  | Fusionado; rama eliminada; CI/E2E en verde   |
-| T5  | Spec movimientos sin recibo                      | T4         | Hecho     | `main` (PR #8, merge `21ce55c`)  | Fusionado; rama eliminada; CI/E2E en verde   |
-| T6  | Spec movimientos con recibo                      | T5         | Hecho     | `main` (PR #10, merge `7012589`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T7  | Spec dashboard                                   | T4         | Hecho     | `main` (PR #12, merge `bd70244`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T8  | Spec settings: perfil y preferencias             | T4         | Hecho     | `main` (PR #14, merge `9c4e14a`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T9  | Spec categorías personalizadas                   | T4         | Hecho     | `main` (PR #16, merge `33e5f8f`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T10 | Spec cambio de contraseña                        | T4         | Hecho     | `main` (PR #18, merge `5bae160`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T11 | Spec borrado de cuenta                           | T4, T10    | Hecho     | `main` (PR #20, merge `5ec8276`) | Fusionado; rama eliminada; CI/E2E en verde   |
-| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Pendiente | —                                |                                              |
-| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                | Paso manual de branch protection en GitHub   |
+| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                            | Notas                                        |
+| --- | ------------------------------------------------ | ---------- | --------- | ---------------------------------------- | -------------------------------------------- |
+| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`)          | Fusionado; rama eliminada                    |
+| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`)          | Fusionado; rama eliminada; validado en local |
+| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`)          | Fusionado; rama eliminada                    |
+| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Hecho     | `main` (PR #6, merge `1d56208`)          | Fusionado; rama eliminada; CI/E2E en verde   |
+| T5  | Spec movimientos sin recibo                      | T4         | Hecho     | `main` (PR #8, merge `21ce55c`)          | Fusionado; rama eliminada; CI/E2E en verde   |
+| T6  | Spec movimientos con recibo                      | T5         | Hecho     | `main` (PR #10, merge `7012589`)         | Fusionado; rama eliminada; CI/E2E en verde   |
+| T7  | Spec dashboard                                   | T4         | Hecho     | `main` (PR #12, merge `bd70244`)         | Fusionado; rama eliminada; CI/E2E en verde   |
+| T8  | Spec settings: perfil y preferencias             | T4         | Hecho     | `main` (PR #14, merge `9c4e14a`)         | Fusionado; rama eliminada; CI/E2E en verde   |
+| T9  | Spec categorías personalizadas                   | T4         | Hecho     | `main` (PR #16, merge `33e5f8f`)         | Fusionado; rama eliminada; CI/E2E en verde   |
+| T10 | Spec cambio de contraseña                        | T4         | Hecho     | `main` (PR #18, merge `5bae160`)         | Fusionado; rama eliminada; CI/E2E en verde   |
+| T11 | Spec borrado de cuenta                           | T4, T10    | Hecho     | `main` (PR #20, merge `5ec8276`)         | Fusionado; rama eliminada; CI/E2E en verde   |
+| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Hecho     | `chore/p1-21-t12-e2e-mobile` @ `3b84cff` | PR #22 abierto; CI/E2E en verde              |
+| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                        | Paso manual de branch protection en GitHub   |
 
 ## Detalle de tareas
 
@@ -198,11 +198,25 @@
 - **Verificación CI (2026-12-31, PR #20)**: `Lint, types, tests and build` en verde (1m11s); job `Playwright E2E (non-blocking)` en verde (2m38s). Tras el merge, push a `main`: CI (1m13s) y E2E (1m51s) en verde.
 - **Estado**: fusionado en `main` (PR #20, merge `5ec8276`); rama eliminada.
 
-### T12 — Proyecto móvil Chromium 375 px (`Pendiente`)
+### T12 — Proyecto móvil Chromium 375 px (`Hecho`)
 
-- **Entregables**: specs `*.mobile.spec.ts` o tag `@mobile` con subconjunto acotado.
-- **Casos**: login, menú móvil (abrir/cerrar/Escape), alta/edición/borrado de movimiento y ausencia de scroll horizontal.
-- **Verificación**: ambos proyectos (`chromium` y `mobile-chromium`) en verde en CI; comprobar que la duración total sigue siendo razonable.
+- **Objetivo**: cubrir login, menú móvil (abrir/cerrar/Escape), alta/edición/borrado de movimiento y ausencia de scroll horizontal en el proyecto `mobile-chromium` con viewport 375×667.
+- **Implementado (2027-01-01, rama `chore/p1-21-t12-e2e-mobile`, commit `2aa550d`)**:
+  - `e2e/mobile-flows.mobile.spec.ts` (coincide con `**/*.mobile.spec.ts`: excluido del proyecto `chromium` y ejecutado en `mobile-chromium`) con 4 casos y un usuario desechable por test:
+    - Login desde `/login` hasta el dashboard sin scroll horizontal.
+    - Menú móvil: estado inicial oculto, apertura con `aria-expanded`, enlaces visibles y bloqueo `no-scroll`, cierre con el botón y con `Escape`, y restauración del scroll.
+    - Alta, edición y borrado de un gasto en la vista móvil de tarjetas: toast, importe/fecha/descripción, tabla de escritorio oculta, modal de edición, persistencia tras recargar, modal de borrado y estado vacío persistente.
+    - Ausencia de scroll horizontal (`scrollWidth <= 375 px`) en inicio, login, dashboard con datos y gráfico, movimientos con descripción larga y ajustes, navegando mediante el menú móvil.
+  - Sin cambios en `playwright.config.ts` ni en `.github/workflows/ci.yml` (el proyecto móvil ya estaba definido desde T1 y el job E2E sigue siendo no bloqueante).
+  - Fix de estabilidad en `.github/workflows/e2e.yml` (commit `3b84cff`): paso `Reserve Supabase host ports` que ejecuta `sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329` antes de levantar el stack, para evitar que una conexión saliente del runner ocupe un puerto fijo de Supabase dentro del rango efímero de Linux (`32768-60999`).
+- **Verificación local (2027-01-01)**:
+  - `pnpm exec playwright test e2e/mobile-flows.mobile.spec.ts --project=mobile-chromium` en verde (4 tests, 21,3 s con build + preview).
+  - Edge Function `delete-account` servida en local y suite completa `pnpm test:e2e` en verde (28 tests: 24 `chromium` + 4 `mobile-chromium`, 1,1 min en Playwright, ~67 s incluyendo build + preview).
+  - `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
+- **Verificación CI (2027-01-01, PR #22)**:
+  - Run inicial (`cc5e574`): `Lint, types, tests and build` en verde; `Playwright E2E (non-blocking)` falló al iniciar el stack de Supabase por colisión de puertos en el runner.
+  - Tras el fix `3b84cff`: `Lint, types, tests and build` en verde (1m32s) y `Playwright E2E (non-blocking)` en verde (2m04s; job 2m01s) con los 28 tests, incluidos los 4 de `mobile-chromium`.
+- **Estado**: PR #22 abierto con CI y E2E en verde; pendiente de merge.
 
 ### T13 — Docs, backlog, estabilización y required check (`Pendiente`)
 
@@ -226,3 +240,4 @@
 - Playwright valida `.e2e/stack.env` al cargar la configuración: arrancar `pnpm e2e:stack:start` antes de `pnpm test:e2e` (incluido `--list`). En local hace falta `pnpm exec playwright install chromium` una vez.
 - `pnpm audit deprecations` reporta 1 paquete deprecado (`node-domexception` vía `wrangler`), registrado como P2-31.
 - Docker 29.10.2 validado en local el 2026-12-26; `pnpm e2e:stack:start` requiere Docker y deja el stack en `/tmp/monos-track-e2e`.
+- En CI, el workflow E2E reserva los puertos `54320-54329` (`net.ipv4.ip_local_reserved_ports`) antes de arrancar Supabase para evitar colisiones con conexiones salientes efímeras del runner.
