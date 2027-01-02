@@ -45,21 +45,21 @@
 
 ## Progreso
 
-| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                            | Notas                                        |
-| --- | ------------------------------------------------ | ---------- | --------- | ---------------------------------------- | -------------------------------------------- |
-| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`)          | Fusionado; rama eliminada                    |
-| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`)          | Fusionado; rama eliminada; validado en local |
-| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`)          | Fusionado; rama eliminada                    |
-| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Hecho     | `main` (PR #6, merge `1d56208`)          | Fusionado; rama eliminada; CI/E2E en verde   |
-| T5  | Spec movimientos sin recibo                      | T4         | Hecho     | `main` (PR #8, merge `21ce55c`)          | Fusionado; rama eliminada; CI/E2E en verde   |
-| T6  | Spec movimientos con recibo                      | T5         | Hecho     | `main` (PR #10, merge `7012589`)         | Fusionado; rama eliminada; CI/E2E en verde   |
-| T7  | Spec dashboard                                   | T4         | Hecho     | `main` (PR #12, merge `bd70244`)         | Fusionado; rama eliminada; CI/E2E en verde   |
-| T8  | Spec settings: perfil y preferencias             | T4         | Hecho     | `main` (PR #14, merge `9c4e14a`)         | Fusionado; rama eliminada; CI/E2E en verde   |
-| T9  | Spec categorías personalizadas                   | T4         | Hecho     | `main` (PR #16, merge `33e5f8f`)         | Fusionado; rama eliminada; CI/E2E en verde   |
-| T10 | Spec cambio de contraseña                        | T4         | Hecho     | `main` (PR #18, merge `5bae160`)         | Fusionado; rama eliminada; CI/E2E en verde   |
-| T11 | Spec borrado de cuenta                           | T4, T10    | Hecho     | `main` (PR #20, merge `5ec8276`)         | Fusionado; rama eliminada; CI/E2E en verde   |
-| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Hecho     | `chore/p1-21-t12-e2e-mobile` @ `3b84cff` | PR #22 abierto; CI/E2E en verde              |
-| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                        | Paso manual de branch protection en GitHub   |
+| ID  | Tarea                                            | Depende de | Estado    | Rama / commit                    | Notas                                        |
+| --- | ------------------------------------------------ | ---------- | --------- | -------------------------------- | -------------------------------------------- |
+| T1  | Andamiaje de Playwright y configuración del repo | —          | Hecho     | `main` (PR #1, merge `63638b7`)  | Fusionado; rama eliminada                    |
+| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | T1         | Hecho     | `main` (PR #2, merge `9967219`)  | Fusionado; rama eliminada; validado en local |
+| T3  | Wiring de app + helpers + spec de auth           | T2         | Hecho     | `main` (PR #4, merge `f3ba140`)  | Fusionado; rama eliminada                    |
+| T4  | Workflow CI E2E no bloqueante + artefactos       | T3         | Hecho     | `main` (PR #6, merge `1d56208`)  | Fusionado; rama eliminada; CI/E2E en verde   |
+| T5  | Spec movimientos sin recibo                      | T4         | Hecho     | `main` (PR #8, merge `21ce55c`)  | Fusionado; rama eliminada; CI/E2E en verde   |
+| T6  | Spec movimientos con recibo                      | T5         | Hecho     | `main` (PR #10, merge `7012589`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T7  | Spec dashboard                                   | T4         | Hecho     | `main` (PR #12, merge `bd70244`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T8  | Spec settings: perfil y preferencias             | T4         | Hecho     | `main` (PR #14, merge `9c4e14a`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T9  | Spec categorías personalizadas                   | T4         | Hecho     | `main` (PR #16, merge `33e5f8f`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T10 | Spec cambio de contraseña                        | T4         | Hecho     | `main` (PR #18, merge `5bae160`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T11 | Spec borrado de cuenta                           | T4, T10    | Hecho     | `main` (PR #20, merge `5ec8276`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T12 | Proyecto móvil Chromium 375 px                   | T5, T6, T8 | Hecho     | `main` (PR #22, merge `c2a7729`) | Fusionado; rama eliminada; CI/E2E en verde   |
+| T13 | Docs, backlog, estabilización y required check   | Todas      | Pendiente | —                                | Paso manual de branch protection en GitHub   |
 
 ## Detalle de tareas
 
@@ -216,7 +216,8 @@
 - **Verificación CI (2027-01-01, PR #22)**:
   - Run inicial (`cc5e574`): `Lint, types, tests and build` en verde; `Playwright E2E (non-blocking)` falló al iniciar el stack de Supabase por colisión de puertos en el runner.
   - Tras el fix `3b84cff`: `Lint, types, tests and build` en verde (1m32s) y `Playwright E2E (non-blocking)` en verde (2m04s; job 2m01s) con los 28 tests, incluidos los 4 de `mobile-chromium`.
-- **Estado**: PR #22 abierto con CI y E2E en verde; pendiente de merge.
+  - Tras el merge, push a `main` (`c2a7729`): CI (1m06s) y E2E (2m09s de job; 2m11s de run) en verde.
+- **Estado**: fusionado en `main` (PR #22, merge `c2a7729`); rama eliminada.
 
 ### T13 — Docs, backlog, estabilización y required check (`Pendiente`)
 
