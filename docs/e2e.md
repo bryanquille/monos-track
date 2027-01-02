@@ -140,7 +140,7 @@ Total: **28 tests** (24 de escritorio + 4 móviles).
   5. `pnpm run build` y arranque de `vite preview` en `127.0.0.1:5173` con `--strictPort`; con `E2E_BASE_URL` definido, Playwright no levanta su propio servidor.
   6. `pnpm exec playwright test`.
   7. En caso de fallo: muestra los logs de `delete-account` y de la preview y sube los artefactos `playwright-report` y `playwright-test-results` con retención de 7 días.
-- **Branch protection**: `main` exige pull request y los checks `Lint, types, tests and build` (`.github/workflows/ci.yml`) y `Playwright E2E` en verde; no requiere aprobaciones para trabajar en solitario. El required check `Playwright E2E` es un paso manual en GitHub (Settings → Branches/Rules) que se configura al cerrar T13.
+- **Branch protection**: `main` exige pull request y los checks `Lint, types, tests and build` (`.github/workflows/ci.yml`) y `Playwright E2E` en verde; no requiere aprobaciones para trabajar en solitario. El required check `Playwright E2E` se configuró manualmente en GitHub (Settings → Branches/Rules) al cerrar T13.
 
 ### Estabilidad y duración
 
@@ -182,32 +182,34 @@ Total: **28 tests** (24 de escritorio + 4 móviles).
 
 ## Historial de implantación (T1–T13)
 
-| ID  | Tarea                                            | Referencia en `main`                       |
-| --- | ------------------------------------------------ | ------------------------------------------ |
-| T1  | Andamiaje de Playwright y configuración del repo | PR #1, merge `63638b7`                     |
-| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | PR #2, merge `9967219`                     |
-| T3  | Wiring de app + helpers + spec de auth           | PR #4, merge `f3ba140`                     |
-| T4  | Workflow CI E2E no bloqueante + artefactos       | PR #6, merge `1d56208`                     |
-| T5  | Spec movimientos sin recibo                      | PR #8, merge `21ce55c`                     |
-| T6  | Spec movimientos con recibo                      | PR #10, merge `7012589`                    |
-| T7  | Spec dashboard                                   | PR #12, merge `bd70244`                    |
-| T8  | Spec settings: perfil y preferencias             | PR #14, merge `9c4e14a`                    |
-| T9  | Spec categorías personalizadas                   | PR #16, merge `33e5f8f`                    |
-| T10 | Spec cambio de contraseña                        | PR #18, merge `5bae160`                    |
-| T11 | Spec borrado de cuenta                           | PR #20, merge `5ec8276`                    |
-| T12 | Proyecto móvil Chromium 375 px + puertos CI      | PR #22, merge `c2a7729`                    |
-| T13 | Docs finales, estabilización y required check    | `chore/p1-21-t13-e2e-final` (PR pendiente) |
+| ID  | Tarea                                            | Referencia en `main`             |
+| --- | ------------------------------------------------ | -------------------------------- |
+| T1  | Andamiaje de Playwright y configuración del repo | PR #1, merge `63638b7`           |
+| T2  | `seed.e2e.sql` + script de stack Supabase E2E    | PR #2, merge `9967219`           |
+| T3  | Wiring de app + helpers + spec de auth           | PR #4, merge `f3ba140`           |
+| T4  | Workflow CI E2E no bloqueante + artefactos       | PR #6, merge `1d56208`           |
+| T5  | Spec movimientos sin recibo                      | PR #8, merge `21ce55c`           |
+| T6  | Spec movimientos con recibo                      | PR #10, merge `7012589`          |
+| T7  | Spec dashboard                                   | PR #12, merge `bd70244`          |
+| T8  | Spec settings: perfil y preferencias             | PR #14, merge `9c4e14a`          |
+| T9  | Spec categorías personalizadas                   | PR #16, merge `33e5f8f`          |
+| T10 | Spec cambio de contraseña                        | PR #18, merge `5bae160`          |
+| T11 | Spec borrado de cuenta                           | PR #20, merge `5ec8276`          |
+| T12 | Proyecto móvil Chromium 375 px + puertos CI      | PR #22, merge `c2a7729`          |
+| T13 | Docs finales, estabilización y required check    | `main` (PR #24, merge `4d08a11`) |
 
 ### T13 — Cierre y required check (`Hecho`)
 
-- **Implementado (2027-01-01, rama `chore/p1-21-t13-e2e-final`)**:
+- **Implementado (2027-01-01, rama `chore/p1-21-t13-e2e-final`, PR #24)**:
   - `docs/e2e.md` convertido en la guía final de E2E (stack local, comandos, seed E2E frente a `seed.sql`, CI, estabilidad, depuración con trazas y problemas frecuentes).
   - README (inglés/español), `AGENTS.md`, `docs/README.md` y `docs/backlog.md` actualizados; P1-21 pasa a `Hecho`.
   - `.github/workflows/e2e.yml`: job renombrado de `Playwright E2E (non-blocking)` a `Playwright E2E`; sin cambios de pasos ni de `ci.yml`. Revisión de duración y flakiness sin añadir caché de navegadores.
-  - Branch protection: añadir `Playwright E2E` como required check en GitHub (paso manual; ver la sección de CI).
+  - Branch protection: `Playwright E2E` añadido como required check en GitHub (paso manual al cerrar T13; ver la sección de CI).
 - **Verificación local (2027-01-01)**: suite completa `pnpm test:e2e` con stack E2E y Edge Function local en verde (28 tests, 1,0 min en Playwright, ~64s incluyendo build + preview); `format:check`, `lint`, `typecheck`, `test:coverage` (445 tests en 81 archivos) y `build` OK.
-- **Verificación CI**: pendiente de abrir PR.
-- **Estado**: listo para PR; required check manual pendiente de configurar en GitHub.
+- **Verificación CI (2027-01-02 UTC)**:
+  - PR #24 (`451d04f`): `Lint, types, tests and build` en verde (1m41s) y `Playwright E2E` en verde (run 2m32s; job 2m29s).
+  - Push a `main` tras el merge (`4d08a11`): CI en verde (1m30s) y E2E en verde.
+- **Estado**: fusionado en `main` (PR #24, merge `4d08a11`); rama eliminada.
 
 ## Pendientes relacionados
 
