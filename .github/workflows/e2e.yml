@@ -1,6 +1,6 @@
 name: E2E
 
-# Job E2E no bloqueante hasta T13: no es required check en branch protection.
+# Check requerido en branch protection de main (ver docs/e2e.md).
 on:
   pull_request:
   push:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   e2e:
-    name: Playwright E2E (non-blocking)
+    name: Playwright E2E
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
